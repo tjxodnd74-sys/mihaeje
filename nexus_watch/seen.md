@@ -592,3 +592,5 @@ vidIQ 사용: 2026-11-24 10:37 5크레딧
 2026-11-29 22:25 | 롱폼: 신쌤 클로드 최신 가이드·바이브랩스 AI 장기 기억 9가지·조팀장 10만 이벤트·하쥬/이종범 MAGI-2(4곳 🔥, 제작 제외)·원카 숏드라마 EP.3·스마트대디 AI 영상 싸게·데키랩·찍봇 AI광고·AI리더스랩·커넥트AI랩 XR | 유튜브 | https://www.youtube.com/@youtubeshinssam/videos
 2026-11-29 22:25 | AI타임스 벤지오·탈출 에이전트·아셴브레너·숏드라마 27조·DFly2·유니트리·일레븐랩스·SW주간·클로드 연구 방해 의혹 부인·블프 AI쇼핑·동해 AIDC(제외) / 긱뉴스 agent-kakao·Claude Code 연구 방해 실험(제외) | AI타임스·긱뉴스 | https://www.aitimes.com/news/articleList.html?view_type=sm
 - 2026-11-29 22:25: 18:23 예정분 지연 실행. 내장 브라우저로 유튜브 18개 채널 /videos·/shorts(페이지 안 fetch, lockupViewModel 파싱), AI타임스·긱뉴스 직접 확인 + 웹검색 3건(최근 24시간 결과 없음).
+2026-11-30 09:23 | 삼성전자(알림 제외·기업) | CES 2027서 첫 휴머노이드 공개 예정(로이터 소식통) | https://www.aitimes.com/news/articleList.html?view_type=sm
+2026-11-30 09:23 | CONNECT AI LAB(유튜브·제외) | OPCT·ELDO 브라우저 공개 | https://www.youtube.com/@connect-ai-lab/videos
