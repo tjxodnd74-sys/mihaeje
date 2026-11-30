@@ -1,0 +1,4 @@
+seedance_2_5 t2v 9:16 720p 10s generate_audio (70 credits), no narration
+Prompt: exhausted Korean office worker in grey suit asleep at desk → phone 'ding' → over-the-top victory dance (high kicks, chair spin, desk knee-slide, papers as confetti, coworkers shocked) → mid-jump freeze on sad 'bonk' → cut (8.08s) to him sitting dead-eyed, paper landing on head, coworker deadpan.
+Captions (PIL PNG overlay, white rounded box, black Pretendard-Black 86px, y=190): 0~8.08s "월급 들어온 직장인" / 8.08s~ "1초 뒤" + red "카드값 빠져나감" (switch at scene cut, found with ffmpeg select=gt(scene,0.2))
+Thumbnail: 7.2s mid-air jump frame.
