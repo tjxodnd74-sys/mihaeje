@@ -22,7 +22,8 @@
 ## 목소리(TTS) — 내레이션·대사가 필요할 때만
 - **vidIQ 보이스 'Chris - Warm and Clear'(한국어 남성, voiceId `PDoCXqBQFGsvfO0hNkEs`)만 사용** (2026-11-30 지시)
 - 타입캐스트 쓰지 않음. Higgsfield TTS 절대 금지
-- vidiq_voiceover_generate → mp3 받아서 ffmpeg로 영상에 합치기
+- vidiq_voiceover_generate(scriptLines로 줄별) → mp3. 이 셸에서 assets.vidiq.com·d2ol7oe51mr4n9.cloudfront.net 다운로드가 막히면 Higgsfield sandbox_exec에서 영상·mp3 받아 ffmpeg로 섞고(효과음 40%, 목소리 115%) 거기서 media_upload URL로 PUT
+- 섞기 전 faster-whisper(sandbox에 있음)로 발음 한 번 확인
 
 ## 업로드 (Metricool createScheduledPost, blogId "7758775")
 - instagramData: type REEL, showReelOnFeed true, isAiGenerated true

@@ -1,3 +1,6 @@
 seedance_2_5 t2v 9:16 720p 10s generate_audio (70 credits)
 Korean grandma in floral quilted vest and red rubber gloves making kimchi on an apartment rooftop; zombies climb over the railing; she deadpan smacks them with salted napa cabbages and a chili-paste ladle; zombies land in red kimchi tubs; she tastes a kimchi leaf, unbothered. Cartoonish slapstick, no gore, no on-screen text.
 Top caption: 옥상에서 김장하는데 / 좀비 떼 옴 ㅋㅋㅋ
+Narration (vidIQ Chris PDoCXqBQFGsvfO0hNkEs, 10.0s, mixed in Higgsfield sandbox: bg 40%, voice 115%):
+김장철, 옥상에 손님이 왔다. / 할머니는 손을 멈추지 않는다. / 배추 한 방이면 충분하다. / [deadpan] 음… 간이 딱 맞다.
+Note: assets.vidiq.com and d2ol7oe51mr4n9.cloudfront.net are blocked from this shell — download/mix in Higgsfield sandbox_exec.
