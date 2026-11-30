@@ -1,0 +1,3 @@
+gpt_image_2_6 reveal frame (0.75): top-down POV box on snowy overpass, baby emperor penguin in red Santa hat holding notepad "올해도 / 버텨줘서 / 고마워♡" (Korean rendered correctly).
+seedance_2_5 omni_reference end_image=reveal (84 credits, 12s): truck with tall box tower hits overpass → one box lands at POV → hands open → reveal. +2s freeze (tpad) = 14s. No added text.
+Ref: DgWT6krhHFF (truck box → hippo with "나랑 친구해줘서 고마워").
