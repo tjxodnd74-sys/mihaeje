@@ -1,0 +1,168 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:P;src:url(../fonts/Pretendard-Medium.woff2);font-weight:500}
+@font-face{font-family:P;src:url(../fonts/Pretendard-Bold.woff2);font-weight:700}
+@font-face{font-family:P;src:url(../fonts/Pretendard-ExtraBold.woff2);font-weight:800}
+@font-face{font-family:P;src:url(../fonts/Pretendard-Black.woff2);font-weight:900}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#444;font-family:P,sans-serif;-webkit-font-smoothing:antialiased}
+.k{width:1080px;height:1350px;position:relative;overflow:hidden;background:#FFF8EC;margin-bottom:20px}
+.hd{height:140px;display:flex;align-items:center;justify-content:space-between;padding:0 40px}
+.hd .t{font-size:46px;font-weight:900;letter-spacing:-.04em;color:#1E2A3A}
+.hd .t em{font-style:normal;color:#E8590C}
+.hd .c{font-size:26px;font-weight:800;color:#fff;background:#E8590C;border-radius:40px;padding:10px 22px}
+.pn{position:absolute;left:20px;width:1040px;height:580px;border:6px solid #1E2A3A;border-radius:18px;overflow:hidden;background:#ddd}
+.pn img{width:1028px;height:568px;object-fit:cover;display:block}
+.p1{top:140px}.p2{top:732px}
+.b{position:absolute;z-index:3;background:#fff;border:4px solid #1E2A3A;border-radius:34px;padding:18px 26px;font-size:36px;font-weight:800;line-height:1.32;letter-spacing:-.035em;color:#1E2A3A;box-shadow:0 6px 0 rgba(43,26,20,.25);max-width:560px}
+.b.pg{background:#DDF5EC}
+.b small{display:block;font-size:28px;font-weight:700;color:#1F8A6A;margin-top:6px}
+.b:after{content:"";position:absolute;width:26px;height:26px;background:inherit;border-right:4px solid #1E2A3A;border-bottom:4px solid #1E2A3A;bottom:-16px;transform:rotate(45deg)}
+.b.tl:after{left:60px}.b.tr:after{right:60px}
+.b.no:after{display:none}
+.ft{position:absolute;bottom:6px;right:30px;font-size:22px;font-weight:700;color:#8FA3B5}
+/* cover */
+#k1{background:#1C1A20}
+#k1 .img{position:absolute;left:0;top:0;width:1080px;height:860px;overflow:hidden}
+#k1 .img img{width:1080px;height:860px;object-fit:cover;object-position:50% 0;display:block}
+#k1 .img:after{content:"";position:absolute;left:0;right:0;bottom:0;height:320px;background:linear-gradient(transparent,#1C1A20)}
+#k1 .tag{position:absolute;left:60px;top:46px;background:#FFD43B;color:#111;font-size:30px;font-weight:900;padding:8px 18px;border-radius:10px;letter-spacing:-.02em;z-index:2}
+#k1 .tt{position:absolute;left:56px;right:40px;top:770px;font-size:136px;font-weight:900;line-height:1.1;letter-spacing:-.055em;color:#fff;text-shadow:0 6px 24px rgba(0,0,0,.7)}
+#k1 .tt em{font-style:normal;color:#FFD43B}
+#k1 .hd2{position:absolute;left:60px;right:60px;bottom:44px;display:flex;justify-content:space-between;font-size:26px;font-weight:700;color:#7FE3FF}
+
+/* info */
+
+#k6{background:#FFFFFF}
+#k6 .in{padding:66px 60px 0}
+#k6 .lab{font-size:28px;font-weight:800;color:#E8590C;letter-spacing:.08em}
+#k6 .h{font-size:96px;font-weight:900;line-height:1.14;letter-spacing:-.045em;margin-top:14px;color:#1E2A3A}
+#k6 .h .v{color:#E8590C}
+#k6 .chat{margin-top:44px;display:flex;flex-direction:column;gap:22px}
+#k6 .m{display:flex;align-items:center;gap:18px;animation:inn 6s ease-out infinite both}
+#k6 .m .av{width:96px;height:96px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:900;color:#fff}
+#k6 .m .bb{background:#EEF3F8;border-radius:26px;padding:20px 30px;font-size:48px;font-weight:800;color:#1E2A3A;letter-spacing:-.03em}
+#k6 .m.same .bb b{color:#E8590C}
+#k6 .m.new .bb{background:#FFF0E0;border:4px solid #E8590C}
+#k6 .m:nth-child(1){animation-delay:0s}#k6 .m:nth-child(2){animation-delay:.25s}#k6 .m:nth-child(3){animation-delay:.5s}#k6 .m:nth-child(4){animation-delay:.75s}
+@keyframes inn{0%{transform:translateX(-30px)}8%,to{transform:translateX(0)}}
+#k6 .cp{display:inline-block;margin-left:10px;background:#1E2A3A;color:#FFD43B;font-size:26px;font-weight:900;padding:6px 14px;border-radius:10px;animation:blink 1.2s steps(2) infinite}
+@keyframes blink{50%{opacity:.35}}
+#k6 .rows{margin-top:44px}
+#k6 .r{display:flex;align-items:center;gap:22px;padding:24px 0;border-top:2px solid #EEE}
+#k6 .r .kk{width:150px;flex:none;font-size:36px;font-weight:900;color:#E8590C;letter-spacing:-.04em}
+#k6 .r .v2{font-size:44px;font-weight:800;color:#1E2A3A;letter-spacing:-.035em;line-height:1.3}
+#k6 .src{position:absolute;left:60px;right:60px;bottom:36px;font-size:22px;font-weight:600;color:#8A97A8;line-height:1.5}
+/* last */
+#k7{background:#1E2A3A;color:#fff}
+#k7 .in{padding:90px 64px 0}
+#k7 .lab{font-size:26px;font-weight:800;color:#7FE3FF;letter-spacing:.08em}
+#k7 h1{font-size:104px;font-weight:900;line-height:1.15;letter-spacing:-.045em;margin-top:18px}
+#k7 h1 em{font-style:normal;color:#FFD43B}
+#k7 .row{display:flex;gap:14px;flex-wrap:wrap;margin-top:44px}
+#k7 .chip{background:#2E3D52;border-radius:18px;padding:16px 22px;font-size:34px;font-weight:800}
+#k7 .chip i{font-style:normal;color:#7FE3FF;margin-right:10px}
+#k7 .copy{width:952px;margin-top:110px;border:3px dashed #7FE3FF;border-radius:24px;padding:36px 36px 30px;position:relative;background:#26344A}
+#k7 .copy .tg{position:absolute;top:-20px;left:30px;background:#7FE3FF;color:#1E2A3A;font-size:24px;font-weight:900;padding:4px 16px;border-radius:10px}
+#k7 .copy p{font-size:50px;font-weight:700;line-height:1.5;letter-spacing:-.03em}
+#k7 .copy p b{color:#FFD43B}
+#k7 .bot{position:absolute;left:64px;right:64px;bottom:50px;display:flex;align-items:flex-end;justify-content:space-between}
+#k7 .bot .tx{font-size:38px;font-weight:800;line-height:1.4}
+#k7 .bot .tx span{display:block;font-size:26px;color:#A9B8CC;font-weight:700;margin-top:10px}
+#k7 .bot img{width:230px}
+.b{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both}
+.b.d2{animation-delay:.5s}
+@keyframes pop{from{transform:scale(.9)}to{transform:scale(1)}}
+.st{position:absolute;z-index:4;background:#1E2A3A;color:#FFD43B;font-size:40px;font-weight:900;padding:14px 24px;border-radius:14px;transform:rotate(-3deg);box-shadow:0 6px 0 rgba(0,0,0,.25);letter-spacing:-.03em;animation:stamp 6s ease-out infinite both;animation-delay:.8s}
+@keyframes stamp{0%{transform:rotate(-3deg) scale(1)}3%{transform:rotate(-3deg) scale(1.2)}7%,to{transform:rotate(-3deg) scale(1)}}
+#k7 .copy{margin-top:80px}
+
+.b.bg{min-width:330px;min-height:190px;display:flex;flex-direction:column;justify-content:center}
+#k6 .dock{margin-top:30px;height:150px;border-radius:26px;background:#EEF3F8;display:flex;align-items:center;gap:22px;padding:0 30px;position:relative;overflow:hidden}
+#k6 .dock i{display:block;width:96px;height:96px;border-radius:24px;background:linear-gradient(135deg,#C9D3DE,#AEBBC9);flex:none}
+#k6 .dock i.new{background:linear-gradient(135deg,#FFD43B,#E8590C);box-shadow:0 8px 18px rgba(242,84,91,.4);animation:drop 3s cubic-bezier(.3,1.5,.5,1) infinite both}
+#k6 .dock .arr{font-size:40px;font-weight:900;color:#E8590C;margin-left:6px;animation:nudge 1s ease-in-out infinite}
+@keyframes drop{0%{transform:translateY(-130px) scale(.8)}25%,to{transform:translateY(0) scale(1)}}
+@keyframes nudge{50%{transform:translateX(-10px)}}
+#k6 .r{padding:34px 0}#k6 .r .v2{font-size:44px}#k6 .dock{margin-top:40px}
+</style></head><body>
+
+<div class="k" id="k1">
+ <div class="img"><img src="cover.png"></div>
+ <div class="tag">AI 공감툰</div>
+ <div class="tt">송년회 건배사가<br><em>3번 연속</em><br>똑같았다</div>
+ <div class="hd2"><span>@nexus_studio.kr</span><span>끝까지 보세요</span></div>
+</div>
+<div class="k" id="k2">
+ <div class="hd"><div class="t"><em>신입</em> 지훈 씨</div><div class="c">CASE 1</div></div>
+ <div class="pn p1"><img src="p1.png"></div>
+ <div class="b tl" style="top:166px;left:44px">송년회 건배사<br>짧게 하나만!</div>
+ <div class="b pg tr d2" style="top:166px;right:44px">센스 있는 걸로<br>준비했어요</div>
+ <div class="pn p2"><img src="p2.png"></div>
+ <div class="b tl bg" style="top:744px;left:32px">제가 '올해도~' 하면<br>'고생했다!'</div>
+ <div class="st" style="top:1210px;left:90px">박수 짝짝짝 👏</div>
+ <div class="ft">@nexus_studio.kr</div>
+</div>
+<div class="k" id="k3">
+ <div class="hd"><div class="t"><em>몰래 준비</em> 김 대리</div><div class="c">CASE 2</div></div>
+ <div class="pn p1"><img src="p3.png"></div>
+ <div class="b tl" style="top:166px;left:44px">(식탁 밑에서)<br>건배사 하나만…</div>
+ <div class="b pg tr d2" style="top:166px;right:44px">센스 있는 걸로<br>준비했어요</div>
+ <div class="pn p2"><img src="p4.png"></div>
+ <div class="b tl bg" style="top:744px;left:32px">제가 '올해도~' 하면…</div>
+ <div class="b tr bg d2" style="top:744px;right:32px">어…?<br>방금 들었는데?</div>
+ <div class="ft">@nexus_studio.kr</div>
+</div>
+<div class="k" id="k4">
+ <div class="hd"><div class="t"><em>자신만만</em> 팀장님</div><div class="c">CASE 3</div></div>
+ <div class="pn p1"><img src="p5.png"></div>
+ <div class="b tl" style="top:166px;left:44px">다들 준비가 약하네.<br>내가 하지!</div>
+ <div class="b tr d2" style="top:166px;right:44px">역시 팀장님…!</div>
+ <div class="pn p2"><img src="p6.png"></div>
+ <div class="b tl bg" style="top:744px;left:32px">내가 '올해도~' 하면<br>'고생했다!'</div>
+ <div class="st" style="top:1210px;left:300px">3번 연속 같은 건배사</div>
+ <div class="ft">@nexus_studio.kr</div>
+</div>
+<div class="k" id="k5">
+ <div class="hd"><div class="t"><em>반전</em> 막내 수아 씨</div><div class="c">CASE 4</div></div>
+ <div class="pn p1"><img src="p7.png"></div>
+ <div class="b tl" style="top:166px;left:44px">너… 다들한테<br>똑같이 줬지?</div>
+ <div class="b pg tr d2" style="top:166px;right:44px">다들 똑같이<br>물어보셔서요…</div>
+ <div class="pn p2"><img src="p8.png"></div>
+ <div class="b tl bg" style="top:744px;left:32px">3월 서버 터진 날<br>짜장면 기억하죠?<br>'짜장면~' 하면 '또 먹자!'</div>
+ <div class="st" style="top:1210px;left:420px">팀 전원 빵 터짐</div>
+ <div class="ft">@nexus_studio.kr</div>
+</div>
+<div class="k" id="k6">
+ <div class="in">
+  <div class="lab">WHY · 왜 다 똑같았을까</div>
+  <div class="h">같은 질문엔<br><span class="v">비슷한 답</span>이 나와요</div>
+  <div class="chat">
+   <div class="m same"><div class="av" style="background:#4C6EF5">신입</div><div class="bb">'<b>올해도~</b>' '<b>고생했다!</b>'</div></div>
+   <div class="m same"><div class="av" style="background:#12B886">대리</div><div class="bb">'<b>올해도~</b>' '<b>고생했다!</b>'<span class="cp">복붙?</span></div></div>
+   <div class="m same"><div class="av" style="background:#868E96">팀장</div><div class="bb">'<b>올해도~</b>' '<b>고생했다!</b>'</div></div>
+   <div class="m new"><div class="av" style="background:#E8590C">막내</div><div class="bb">'짜장면~' '또 먹자!' 😂</div></div>
+  </div>
+  <div class="rows">
+   <div class="r"><div class="kk">왜?</div><div class="v2">"건배사 추천해 줘"만 하면<br>누구나 무난한 답을 받기 쉬워요</div></div>
+   <div class="r"><div class="kk">해결</div><div class="v2"><b style="color:#E8590C">우리 팀만 아는 일</b> 하나 넣기</div></div>
+  </div>
+ </div>
+ <div class="src">만화 속 상황은 웃자고 만든 이야기예요. 그림은 AI로 만들었어요.<br>AI 답은 물을 때마다 조금씩 달라요.</div>
+</div>
+<div class="k" id="k7">
+ <div class="in">
+  <div class="lab">HOW TO · 우리 팀만 웃는 건배사</div>
+  <h1>재료는 <em>우리 팀<br>에피소드</em> 하나</h1>
+  <div class="row">
+   <div class="chip"><i>①</i>팀 에피소드</div><div class="chip"><i>②</i>선창·후창</div><div class="chip"><i>③</i>10초 안</div>
+  </div>
+  <div class="copy"><div class="tg">COPY · PASTE</div>
+   <p>송년회 건배사 3개 만들어 줘.<br>우리 팀만 아는 일: <b>(에피소드)</b><br>선창·후창으로, <b>10초</b> 안에.</p>
+  </div>
+ </div>
+ <div class="bot">
+  <div class="tx">뽑은 건 소리 내서<br>한 번 읽어 보기!<span>📌 저장해 두고 송년회 전에 꺼내 보세요<br>@nexus_studio.kr</span></div>
+  <img src="heart.png">
+ </div>
+</div>
+</body></html>
