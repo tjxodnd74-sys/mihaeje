@@ -600,3 +600,6 @@ vidIQ 사용: 2026-11-24 10:37 5크레딧
 - 2026-11-30 10:23: 내장 브라우저로 유튜브 18개 채널 /videos·/shorts(페이지 안 fetch, lockupViewModel 파싱), AI타임스·긱뉴스 직접 확인 + 웹검색 3건(최근 24시간 결과 없음). 새 롱폼 없음. vidIQ 아웃라이어 1회(5크레딧). 바로 제작 없음. 인스타 브라우저 안 엶.
 2026-11-30 11:23 | AI타임스·긱뉴스·유튜브 새 글 없음(긱뉴스 가족 TOTP·UI Pattern Atlas 제외) | 직접 확인 | https://news.hada.io/
 - 2026-11-30 11:23: 내장 브라우저로 유튜브 18개 채널 /videos(페이지 안 fetch, lockupViewModel 파싱), AI타임스·긱뉴스 직접 확인 + 웹검색 3건(최근 24시간 결과 없음). 새 롱폼 없음, 바로 제작 없음
+2026-11-30 12:23 | 와포 AI 브라우저 스노피 출시(참고)·미국 AI 데이터센터 인력난·차이나텔레콤 화웨이 칩·드위치 ACDC(제외) | AI타임스 | https://www.aitimes.com/news/articleList.html?view_type=sm
+2026-11-30 12:23 | 슬롯바운드 AI 1인 개발 게임 약 20억 매출(참고)·Unkernel·Tabernetes(제외) | 긱뉴스 | https://news.hada.io/
+- 2026-11-30 12:23: 내장 브라우저로 유튜브 18개 채널 /videos·/shorts(페이지 안 fetch, lockupViewModel 파싱), AI타임스·긱뉴스 직접 확인 + 웹검색 3건(최근 24시간 결과 없음). 새 롱폼 없음, 바로 제작 없음. 인스타 브라우저 안 엶.
