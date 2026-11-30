@@ -598,3 +598,5 @@ vidIQ 사용: 2026-11-24 10:37 5크레딧
 2026-11-30 10:23 | vidIQ 인스타: danglab.ai 클로드 커넥터 5개·ai_easy_ 챗GPT 네이버 플레이스 분석·kgirlai26 AI 2006 브이로그·SBS 167년 난제 AI(참고) | vidIQ | https://www.instagram.com/reel/DgTxrhlIF4U
 2026-11-30 10:23 | 긱뉴스 AI보다 잘하는 일·AI 일터 살아남기·Hyper Elements(제외) / AI타임스 새 기사 없음 | 긱뉴스 | https://news.hada.io/
 - 2026-11-30 10:23: 내장 브라우저로 유튜브 18개 채널 /videos·/shorts(페이지 안 fetch, lockupViewModel 파싱), AI타임스·긱뉴스 직접 확인 + 웹검색 3건(최근 24시간 결과 없음). 새 롱폼 없음. vidIQ 아웃라이어 1회(5크레딧). 바로 제작 없음. 인스타 브라우저 안 엶.
+2026-11-30 11:23 | AI타임스·긱뉴스·유튜브 새 글 없음(긱뉴스 가족 TOTP·UI Pattern Atlas 제외) | 직접 확인 | https://news.hada.io/
+- 2026-11-30 11:23: 내장 브라우저로 유튜브 18개 채널 /videos(페이지 안 fetch, lockupViewModel 파싱), AI타임스·긱뉴스 직접 확인 + 웹검색 3건(최근 24시간 결과 없음). 새 롱폼 없음, 바로 제작 없음
