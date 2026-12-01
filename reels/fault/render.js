@@ -3,12 +3,12 @@ const { chromium } = require('playwright');
 const { spawn } = require('child_process'); const fs = require('fs');
 (async () => {
   const spec = JSON.parse(fs.readFileSync(process.argv[2])); const out = process.argv[3]; const stills = process.argv.slice(4).map(Number);
-  const srv = spawn('python3', ['-m', 'http.server', '8765', '--directory', '/home/claude/ff/web'], { stdio: 'ignore' }); await new Promise(r => setTimeout(r, 800));
+  const srv = spawn('python3', ['-m', 'http.server', process.env.PORT||'8765', '--directory', '/home/claude/ff/web'], { stdio: 'ignore' }); await new Promise(r => setTimeout(r, 800));
   const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const p = await b.newPage({ viewport: { width: 1080, height: 1920 } });
   p.on('console', m => { if (m.type() === 'error') console.log('ERR', m.text()); }); p.on('pageerror', e => console.log('PAGEERR', e.message));
   await p.addInitScript(s => { window.SPEC = s; }, spec);
-  await p.goto('http://127.0.0.1:8765/' + (spec.page || 'fault.html')); await p.waitForFunction(() => window.__ok === true, null, { timeout: 120000 }); await p.evaluate(() => window.ready());
+  await p.goto('http://127.0.0.1:'+(process.env.PORT||8765)+'/' + (spec.page || 'fault.html')); await p.waitForFunction(() => window.__ok === true, null, { timeout: 120000 }); await p.evaluate(() => window.ready());
   if (stills.length) { for (const t of stills) { await p.evaluate(t => window.seek(t), t); await p.screenshot({ path: `${out}_${t}.jpg`, type: 'jpeg', quality: 80 }); } }
   else {
     const N = Math.round((spec.end || spec.total) * 30);
