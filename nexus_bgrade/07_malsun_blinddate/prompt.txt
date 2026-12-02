@@ -1,0 +1,3 @@
+Trend: 랜덤 소개팅/랜덤 면접 필터 밈 (11/24~12/2, 95만~370만).
+seedance_2_5 omni_reference image_references=말순 할매 frame(415854da) 12s (84). In-video dialogue: 젖먹이네(1.7) 백수구먼(5.4) 아이고 목이야(8.3) 선물은 현금으로 혀(10.5).
+Overlay build.py (cfg.json): POV title, 4-row randomizer panel (나이 23살/직업 유튜버/키 2m 30cm/특기 산타), tick+ding sfx.
