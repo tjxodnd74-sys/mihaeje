@@ -1,0 +1,5 @@
+Format: AI 채널식 "만드는 법" (prompt_what/reelta 구조) — 결과 영상 훅 → 3단계 → 댓글 키워드 DM.
+Voice vidIQ Chris 7 lines (29.07s, 28 vidIQ), music nu-disco 16%, mixed in Higgsfield sandbox. render.py builds silent video locally.
+Guide page: https://nexus-studio.kr/g/quokka/ (nexus-studio repo cloudflare/static/g/quokka).
+ManyChat free plan: comment trigger only on a specific already-published post (any/next post = upgrade).
+Metricool 450655846, 2026-12-02 18:13. Final media eccb8528-c2f1-4051-b62c-7a8abb990298, thumb e81d366a.
