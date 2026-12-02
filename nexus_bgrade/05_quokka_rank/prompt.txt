@@ -1,0 +1,3 @@
+Ref: @wintergrowthdiary 공무원 직급별 겨울 출근룩 강아지(97만, 팔로워 786).
+gpt_image_2_6 x6 (rank1 base, 2-6 with rank1 as reference) ~4.5 credits; grok_video_v15_lite i2v 4s x5 + 5s x1 ~25 credits; vidIQ music nu-disco 118bpm 27s (25 vidIQ).
+Edit: fg 940px at y=250 over blurred bg; header navy bar y118-242 yellow Pretendard-Black 76 "직장인 직급별 겨울 출근룩"; bottom label white 80 + stroke y=1440: 인턴/입사 2년차 사원/7년차 대리/과장/부장/상무님. 3.9s each, last 5s zoom. Music muxed in Higgsfield sandbox (s3 music host blocked locally). Final media 0de28579-c717-48e6-a4a4-d5f789764762, thumb 50ae4017-1269-4fb7-888a-0b518b15a14b.
