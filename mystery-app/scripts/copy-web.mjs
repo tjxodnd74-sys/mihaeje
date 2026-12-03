@@ -37,6 +37,8 @@ for (const f of fs.readdirSync(out)) {
   const p = path.join(out, f);
   let html = fs.readFileSync(p, 'utf8');
   if (html.includes('app-shell.css')) continue;
+  // 앱에서는 방문 통계(Cloudflare beacon)를 뺀다 — 앱은 '수집하는 데이터 없음'으로 신고 (store/data-safety.md)
+  html = html.replace(/<!--\s*Cloudflare Web Analytics[^>]*-->/g, '').replace(/<script[^>]*cloudflareinsights[^>]*><\/script>/g, '');
   const head = `<link rel="stylesheet" href="app-shell.css?v=${shellV}"><script src="app-shell.js?v=${shellV}"></script>`;
   html = html.includes('</head>') ? html.replace('</head>', head + '</head>') : head + html;
   fs.writeFileSync(p, html);

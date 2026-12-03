@@ -78,8 +78,8 @@ keytool -genkeypair -v -keystore mihaeje-upload.jks -alias upload -keyalg RSA -k
    - 처음 올릴 때 "Play 앱 서명" 사용에 동의 (키를 잃어버려도 구글에 재설정 요청 가능)
 3. 스토어 등록정보에 필요한 그림 (임시로 만들어 둠, `mystery-app/store/`)
    - 앱 아이콘 512×512: `play-icon-512.png`
-   - 그래픽 이미지 1024×500: `feature-graphic-1024x500.png`
-   - 휴대폰 스크린샷 2장 이상: 앱을 깔고 직접 찍기
+   - 그래픽 이미지 1024×500: `feature-1024x500.png`
+   - 휴대폰 스크린샷: `screenshots/phone/01~08.png` (이름 순서대로)
 4. 콘솔이 묻는 것들
    - 개인정보처리방침 주소 (웹 페이지 하나 필요 — 진행은 기기 안에만 저장, 의견 보내기에 적은 글·연락처는 구글 폼으로 전송)
    - 데이터 보안 양식 · 콘텐츠 등급 설문 · 타깃 연령 · 광고 없음
