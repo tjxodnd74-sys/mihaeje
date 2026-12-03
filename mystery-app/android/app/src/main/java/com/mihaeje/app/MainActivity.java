@@ -1,4 +1,4 @@
-package kr.nexus.mihaeje;
+package com.mihaeje.app;
 
 import android.net.Uri;
 import android.os.Bundle;

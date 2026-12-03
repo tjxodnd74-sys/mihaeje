@@ -11,7 +11,7 @@ def keystorePath = System.getenv('ANDROID_KEYSTORE_PATH')
 def hasReleaseKey = keystorePath && file(keystorePath).exists()
 
 android {
-    namespace = "kr.nexus.mihaeje"   // 자바 코드 위치일 뿐 — 스토어에 올라가는 id 는 아래 applicationId
+    namespace = "com.mihaeje.app"   // 자바 코드 위치일 뿐 — 스토어에 올라가는 id 는 아래 applicationId
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId appInfo.appId
