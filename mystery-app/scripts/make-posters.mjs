@@ -105,10 +105,10 @@ const T = {
   station: (c) => `<style>
 .bg{object-position:30% center;filter:saturate(.85) brightness(.85) hue-rotate(10deg)}
 .sh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,20,28,.55),rgba(4,20,28,.1) 40%,rgba(3,14,20,.85) 80%,#020b10)}
-.sign{position:absolute;left:70px;right:70px;top:330px;height:300px;border-radius:22px;background:linear-gradient(170deg,#fbfaf4,#e9e6da);border:10px solid #1c3a6e;box-shadow:0 30px 60px rgba(0,0,0,.6),inset 0 0 40px rgba(120,90,40,.25);display:grid;grid-template-columns:150px 1fr;align-items:center;padding:0 30px;box-sizing:border-box}
+.sign{position:absolute;left:70px;right:70px;top:330px;height:300px;border-radius:22px;background:linear-gradient(170deg,#fbfaf4,#e9e6da);border:10px solid #1c3a6e;box-shadow:0 30px 60px rgba(0,0,0,.6),inset 0 0 40px rgba(120,90,40,.25);display:flex;align-items:center;justify-content:center;gap:26px;padding-left:9px;box-sizing:border-box}
 .sign::after{content:"";position:absolute;inset:0;border-radius:12px;background:radial-gradient(circle at 88% 82%,rgba(140,80,30,.35),rgba(140,80,30,0) 18%),radial-gradient(circle at 10% 14%,rgba(140,80,30,.25),rgba(140,80,30,0) 12%)}
-.n{font:900 230px/1 PR;color:#1c3a6e;letter-spacing:-.06em;text-align:center}
-.tt{font:900 58px/1.08 PR;color:#1c3a6e;letter-spacing:-.04em}
+.n{font:900 230px/1 PR;color:#1c3a6e;letter-spacing:0;text-align:center;position:relative;top:var(--ny,0px)}
+.tt{font:900 58px/1.08 PR;color:#1c3a6e;letter-spacing:-.04em;position:relative;top:var(--ty,0px)}
 .tt small{display:block;margin-top:12px;font:700 20px/1 SUIT;letter-spacing:.22em;color:#6a7a96}
 .block{position:absolute;left:0;right:0;bottom:200px;height:44px;background:#e8c33a radial-gradient(circle,#c9a320 5px,transparent 6px) 0 0/22px 22px;opacity:.95}
 .s{left:0;right:0;bottom:126px;margin:0;text-align:center;font:600 30px/1 SUIT;color:#e6f2f5}
@@ -127,13 +127,16 @@ const T = {
 .fade{position:absolute;left:0;right:0;top:430px;height:280px;background:linear-gradient(180deg,rgba(239,230,210,0),#efe6d2)}
 .base{position:absolute;left:0;right:0;top:700px;bottom:0;background:#efe6d2}
 .air{position:absolute;left:0;right:0;height:16px;background:repeating-linear-gradient(-45deg,#c8312c 0 20px,#efe6d2 20px 30px,#1f4f9a 30px 50px,#efe6d2 50px 60px)}
-.post{position:absolute;right:70px;top:560px;width:190px;height:190px;border-radius:50%;border:5px solid rgba(190,30,30,.88);transform:rotate(14deg);display:grid;place-items:center;color:rgba(190,30,30,.92);font:900 54px/1 PR;letter-spacing:.08em;box-shadow:inset 0 0 0 9px rgba(239,230,210,.5),inset 0 0 0 13px rgba(190,30,30,.75)}
+.post{position:absolute;right:60px;top:548px;width:236px;background:#fbf7ec;transform:rotate(7deg);box-shadow:0 10px 24px rgba(60,40,10,.35);font:600 19px/1.55 SUIT;color:#3a3226}
+.post b{display:block;padding:9px 14px;background:#b8322a;color:#fff;font:800 22px/1 SUIT;letter-spacing:.12em}
+.post span{display:block;padding:10px 14px 12px}
+.post i{display:inline-block;width:15px;height:15px;margin-right:8px;border:2px solid #6b5f4c;vertical-align:-2px}
 .t{left:60px;bottom:170px;margin:0;font:900 118px/1 PR;letter-spacing:-.05em;color:#1c2f57}
 .s{left:64px;bottom:112px;margin:0;font:500 28px/1 SUIT;color:#6a5638}
 </style>
 <img class="abs bg" style="left:0;top:0;width:100%;object-fit:cover" src="${cover('letter')}"><div class="fade"></div><div class="base"></div>
 <div class="air" style="top:0"></div><div class="air" style="bottom:0"></div>
-<div class="post">반송</div>
+<div class="post"><b>반송 RETURN</b><span><i></i>수취인 부재<br><i></i>주소 불명<br><i></i>기타</span></div>
 <img class="logo w" style="top:44px;left:52px" src="${LOGO}">
 <h1 class="abs t">반송된<br>편지</h1><p class="abs s">${c.subtitle}</p>
 <div class="grain" style="opacity:.14"></div>`,
@@ -167,14 +170,14 @@ const T = {
 <h1 class="abs t">비가 그친<br><b>사진관</b></h1><p class="abs s">${c.subtitle}</p>
 <div class="grain" style="opacity:.14"></div>`,
 
-  // 8 세탁소 — 사진 꽉 채움, 분홍·하늘 네온 색보정, 네온 제목, 초록 LED 시계
+  // 8 세탁소 — 사진 꽉 채움, 차가운 형광등 빛, 청록 네온 제목, 초록 LED 시계
   laundry: (c) => `<style>
-.bg{object-position:58% center;filter:saturate(1.25) hue-rotate(-28deg) contrast(1.15) brightness(.72)}
-.tint{position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,40,200,.22),rgba(40,200,255,.18));mix-blend-mode:screen}
-.sh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,3,12,.45),rgba(5,3,12,0) 25%,rgba(5,3,12,.1) 50%,rgba(5,3,12,.88) 78%,#05030c)}
+.bg{object-position:58% center;filter:saturate(.75) hue-rotate(12deg) contrast(1.18) brightness(.7)}
+.tint{position:absolute;inset:0;background:linear-gradient(180deg,rgba(60,190,180,.16),rgba(20,60,80,.25));mix-blend-mode:screen}
+.sh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(2,8,10,.45),rgba(2,8,10,0) 25%,rgba(2,8,10,.1) 50%,rgba(2,8,10,.88) 78%,#02080a)}
 .clock{top:48px;right:48px;margin:0;padding:8px 12px;border-radius:6px;background:rgba(0,0,0,.55);font:700 32px/1 SUIT;letter-spacing:.12em;color:#5dff9c;text-shadow:0 0 10px #2bff7a;font-variant-numeric:tabular-nums}
-.neon{left:48px;right:40px;bottom:150px;margin:0;font:800 104px/1.04 PR;letter-spacing:-.03em;color:#ffeefc;text-shadow:0 0 6px #ff4fd8,0 0 18px #ff4fd8,0 0 44px #ff2fc8,0 0 90px #ff2fc8}
-.s{left:52px;bottom:96px;margin:0;font:500 26px/1 SUIT;color:#cfe9ff;text-shadow:0 0 12px rgba(51,224,255,.6)}
+.neon{left:48px;right:40px;bottom:150px;margin:0;font:800 104px/1.04 PR;letter-spacing:-.03em;color:#eafffb;text-shadow:0 0 5px #7fffe6,0 0 16px #2ee6c8,0 0 40px #13b9a3,0 0 80px #0a8f80}
+.s{left:52px;bottom:96px;margin:0;font:500 26px/1 SUIT;color:#bfe3dc}
 </style>
 <img class="fill bg" src="${cover('laundry')}"><div class="tint"></div><div class="sh"></div>
 <img class="logo w" style="top:52px;left:48px" src="${LOGO}"><p class="abs clock">00:00</p>
