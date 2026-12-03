@@ -55,8 +55,9 @@ html.is-app[data-app-page="index"] body>header .game-audio .audio-controls{posit
 .ah-slide{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.01);transition:opacity .9s ease}
 .ah-slide.on{opacity:1;animation:ah-kb 7s ease-out both}
 @keyframes ah-kb{from{transform:scale(1.01)}to{transform:scale(1.07)}}
-.ah-hero-tag{position:absolute;top:58px;left:50%;transform:translateX(-50%);padding:4px 10px;border-radius:4px;background:#e2b86e;color:#1a1408;font-size:12px;font-weight:800;white-space:nowrap;letter-spacing:.01em;box-shadow:0 4px 14px rgba(0,0,0,.4)}
-.ah-dots{display:flex;justify-content:center;gap:6px;margin:12px 0 12px}
+.ah-hero-sub{display:flex;align-items:center;justify-content:space-between;margin:12px 2px}
+.ah-hero-tag{padding:4px 9px;border-radius:4px;background:#e2b86e;color:#1a1408;font-size:12px;font-weight:800;white-space:nowrap}
+.ah-dots{display:flex;gap:6px}
 .ah-dots i{width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.28);transition:width .3s,background .3s}
 .ah-dots i.on{width:18px;background:#e2b86e}
 .ah-hero-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -88,6 +89,7 @@ html.is-app[data-app-page="index"] body>header .game-audio .audio-controls{posit
 .ah-bar>span{display:block;height:100%;background:#e2b86e}
 .ah-card .ah-bar{position:absolute;left:0;right:0;bottom:0;z-index:1;border-radius:0}
 .ah-card-sub{display:block;margin-top:5px;font-size:12px;color:#9a958c}
+.ah-card-sub .ah-stars{font-size:11px;letter-spacing:0}
 
 /* 아래 탭 */
 .ah-tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;display:grid;grid-template-columns:repeat(3,1fr);padding:4px 0 calc(4px + env(safe-area-inset-bottom,0px));background:rgba(9,9,11,.96);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:1px solid rgba(255,255,255,.06)}
@@ -208,3 +210,21 @@ html.is-app[data-app-page="play"] .v2-transfer summary{color:#a8a297}
 /* 게임 안: 창·버튼 모서리와 강조색만 앱답게 (배치·조작은 그대로) */
 html.is-app[data-app-page="play"] .v2-dialog-box{border-radius:16px}
 html.is-app[data-app-page="play"] .v2-hud-btn{border-radius:12px}
+
+/* 순위 줄: 포스터 왼쪽에 큰 테두리 숫자 */
+.ah-rank .ah-card.ranked{flex-basis:178px;display:flex;align-items:flex-end;position:relative}
+.ah-rank .ah-card.ranked .ah-card-img{width:112px;flex:0 0 112px;margin-left:auto}
+.ah-num{position:absolute;left:-4px;bottom:-12px;font:900 150px/1 SUIT,sans-serif;letter-spacing:-.08em;color:#0b0a08;-webkit-text-stroke:3px #e2b86e;z-index:0}
+.ah-rank .ah-card.ranked .ah-card-img{z-index:1}
+/* 시리즈 큰 배너 */
+.ah-spot{padding:0 var(--ah-pad)}
+.ah-spot-card{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:4/3;box-shadow:0 18px 40px rgba(0,0,0,.5),0 0 0 1px rgba(226,184,110,.18)}
+.ah-spot-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ah-spot-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 25%,rgba(0,0,0,.85) 78%)}
+.ah-spot-copy{position:absolute;left:0;right:0;bottom:0;padding:16px}
+.ah-spot-k{margin:0 0 4px;font-size:12px;font-weight:800;color:#e2b86e;letter-spacing:.06em}
+.ah-spot-copy h3{margin:0;font-size:24px;font-weight:900;letter-spacing:-.02em}
+.ah-spot-copy p{margin:4px 0 0;font-size:13px;color:#d6d0c5}
+.ah-spot-eps{display:flex;gap:8px;margin-top:12px;overflow-x:auto;scrollbar-width:none}
+.ah-spot-ep{flex:0 0 auto;display:flex;align-items:center;gap:7px;height:36px;padding:0 13px 0 6px;border-radius:999px;border:0;background:rgba(255,255,255,.16);color:#fff;font:inherit;font-size:13.5px;font-weight:700;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.ah-spot-ep b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#e2b86e;color:#1a1408;font-size:12px}

@@ -123,8 +123,8 @@
       var hero = app.querySelector('.ah-hero'), cur = 0, timer = 0;
       hero.innerHTML = '<div class="ah-hero-card">' + FEAT.map(function (f, i) {
         return '<img class="ah-slide' + (i === 0 ? ' on' : '') + '" src="' + poster(f.c, 720) + '" alt="' + esc(f.c.title) + '" decoding="async"' + (i === 0 ? ' fetchpriority="high"' : ' loading="lazy"') + '>';
-      }).join('') + '<span class="ah-hero-tag"></span></div>' +
-        '<div class="ah-dots">' + FEAT.map(function (f, i) { return '<i' + (i === 0 ? ' class="on"' : '') + '></i>'; }).join('') + '</div>' +
+      }).join('') + '</div>' +
+        '<div class="ah-hero-sub"><span class="ah-hero-tag"></span><span class="ah-dots">' + FEAT.map(function (f, i) { return '<i' + (i === 0 ? ' class="on"' : '') + '></i>'; }).join('') + '</span></div>' +
         '<div class="ah-hero-btns"><a class="ah-play" href="#"><i></i></a><button type="button" class="ah-info"><i></i>정보</button></div>';
       var slides = hero.querySelectorAll('.ah-slide'), dots = hero.querySelectorAll('.ah-dots i'), playBtn = hero.querySelector('.ah-play'), tagEl = hero.querySelector('.ah-hero-tag');
       function show(i) {
@@ -158,7 +158,7 @@
         b.innerHTML = '<span class="ah-card-img"><img src="' + (wide ? cover(c, 480) : poster(c, 360)) + '" alt="' + esc(c.title) + '" loading="lazy" decoding="async">' + badge +
           (wide ? '<span class="ah-card-name">' + esc(c.title) + '</span>' : '') +
           (wide && s ? '<span class="ah-bar"><span style="width:' + Math.min(100, Math.round(100 * s.read / (c.docCount || 7))) + '%"></span></span>' : '') + '</span>' +
-          (wide ? '<span class="ah-card-sub">자료 ' + (s ? s.read : 0) + '/' + (c.docCount || 7) + '</span>' : '');
+          (wide ? '<span class="ah-card-sub">' + (s && s.started && !s.solved ? '자료 ' + s.read + '/' + (c.docCount || 7) : stars(c) + ' · ' + c.minutes + '분') + '</span>' : '');
         b.addEventListener('click', function () { buzz(); openSheet(c); });
         return b;
       }
@@ -180,14 +180,53 @@
         var going = pick.map(function (c) { return { c: c, s: readState(c) }; }).filter(function (x) { return x.s && x.s.started && !x.s.solved; })
           .sort(function (a, b) { return b.s.updatedAt - a.s.updatedAt; }).map(function (x) { return x.c; });
         var r0 = row('이어서 하기', going, true); if (r0) rows.appendChild(r0);
+        // 줄마다 모양을 다르게: 포스터 줄 · 순위 줄(큰 숫자) · 시리즈 큰 배너 · 가로 카드 줄
+        var spotId = 'footsteps', seriesRows = 0;
+        var singles = [];
         col.series.forEach(function (sr) {
           var list = pick.filter(function (c) { return c._series === sr.id; }).sort(function (a, b) { return a._ep - b._ep; });
-          var r = row(sr.title, list, false); if (r) rows.appendChild(r);
+          if (!list.length) return;
+          if (list.length === 1) { singles.push(list[0]); return; } // 한 편짜리 시리즈는 한 줄로 모음
+          if (sr.id === spotId) { rows.appendChild(spot(sr, list)); }
+          else { var r = row(sr.title, list, false); if (r) rows.appendChild(r); }
+          seriesRows++;
+          if (seriesRows === 1) { var top = rank(pick); if (top) rows.appendChild(top); }
         });
+        var r1 = row('한 편으로 끝나는 이야기', singles, false); if (r1) rows.appendChild(r1);
         var easy = pick.slice().sort(function (a, b) { return (a.difficultyLevel || 3) - (b.difficultyLevel || 3) || a.minutes - b.minutes; }).slice(0, 5);
-        var r2 = row('가볍게 풀기 좋은 이야기', easy, false); if (r2) rows.appendChild(r2);
-        var hard = pick.filter(function (c) { return (c.difficultyLevel || 0) >= 4; });
-        var r3 = row('어려운 이야기에 도전', hard, false); if (r3) rows.appendChild(r3);
+        var r2 = row('가볍게 풀기 좋은 이야기', easy, true); if (r2) rows.appendChild(r2);
+      }
+      // 순위 줄: 어려운 순 다섯 편, 포스터 옆에 큰 숫자
+      function rank(pick) {
+        var list = pick.slice().sort(function (a, b) { return (b.difficultyLevel || 3) - (a.difficultyLevel || 3) || b.minutes - a.minutes; }).slice(0, 5);
+        if (list.length < 3) return null;
+        var r = el('section', 'ah-row ah-rank');
+        r.appendChild(el('h3', 'ah-row-t', '어려운 이야기 TOP ' + list.length));
+        var strip = el('div', 'ah-strip');
+        list.forEach(function (c, i) {
+          var b = card(c, false); b.classList.add('ranked');
+          var n = el('span', 'ah-num', String(i + 1)); b.insertBefore(n, b.firstChild);
+          strip.appendChild(b);
+        });
+        r.appendChild(strip);
+        r.style.animationDelay = (rowsDrawn++ * 60) + 'ms';
+        return r;
+      }
+      // 시리즈 큰 배너: 가로 그림 + 시리즈 소개 + 편 버튼
+      function spot(sr, list) {
+        var r = el('section', 'ah-row ah-spot');
+        var c0 = list[0];
+        r.innerHTML = '<div class="ah-spot-card"><img src="' + cover(c0, 960) + '" alt="" loading="lazy"><div class="ah-spot-shade"></div>' +
+          '<div class="ah-spot-copy"><p class="ah-spot-k">시리즈 · ' + list.length + '편</p><h3>' + esc(sr.title) + '</h3><p>' + esc(sr.description || '') + '</p>' +
+          '<div class="ah-spot-eps"></div></div></div>';
+        var eps = r.querySelector('.ah-spot-eps');
+        list.forEach(function (c, i) {
+          var b = el('button', 'ah-spot-ep', '<b>' + (i + 1) + '</b>' + esc(c.title));
+          b.type = 'button'; b.addEventListener('click', function () { buzz(); openSheet(c); });
+          eps.appendChild(b);
+        });
+        r.style.animationDelay = (rowsDrawn++ * 60) + 'ms';
+        return r;
       }
       drawRows();
 
