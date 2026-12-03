@@ -1,12 +1,17 @@
 // 미해제 앱 전용 동작 — 앱(www/)에만 들어간다 (scripts/copy-web.mjs 가 모든 html 에 끼워 넣음)
 // 웹 사이트는 이 파일을 읽지 않는다 · 게임 규칙·진행 저장은 건드리지 않고 겉모습과 말만 앱답게 바꾼다
+// 처음 화면(index)은 OTT 앱처럼 새로 그린다: 추천 포스터 + 시리즈별 옆으로 넘기는 포스터 줄 + 아래에서 올라오는 상세 창 + 아래 탭(홈·내 기록·설정)
 (function () {
   var d = document, h = d.documentElement;
   var page = (location.pathname.split('/').pop() || 'index.html').replace(/\.html$/, '') || 'index';
   h.classList.add('is-app');
   h.dataset.appPage = page;
+  var VER = (navigator.userAgent.match(/MihaejeApp\/([\d.]+)/) || [])[1] || '';
 
   function ready(fn) { d.readyState !== 'loading' ? fn() : d.addEventListener('DOMContentLoaded', fn); }
+  function el(tag, cls, html) { var e = d.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function buzz() { try { navigator.vibrate && navigator.vibrate(8); } catch (e) {} }
 
   // ── 앱에 맞는 말: 브라우저 → 기기 ──
   var WORDS = [
@@ -30,61 +35,198 @@
   var pending = 0;
   function rewordSoon() { if (pending) return; pending = requestAnimationFrame(function () { pending = 0; reword(d.body); }); }
 
-  // ── 로비: 아래 탭 줄 · 카드 전체 누르기 · 안내 탭 링크 ──
-  function lobby() {
-    var nav = d.querySelector('body>header nav');
-    if (!nav) return;
-    var TABS = [['cases', '이야기', '--app-ico-home'], ['vault', '내 기록', '--app-ico-record'], ['guide', '안내', '--app-ico-guide']];
-    var bar = d.createElement('nav');
-    bar.className = 'app-tabbar'; bar.setAttribute('aria-label', '앱 메뉴');
-    TABS.forEach(function (t) {
-      var b = d.createElement('button');
-      b.type = 'button'; b.className = 'app-tab'; b.dataset.page = t[0];
-      b.innerHTML = '<i aria-hidden="true" style="--ico:var(' + t[2] + ')"></i><span>' + t[1] + '</span>';
-      b.addEventListener('click', function () {
-        var src = nav.querySelector('[data-page="' + t[0] + '"]');
-        if (src) src.click();
-        window.scrollTo(0, 0);
-        sync();
-      });
-      bar.appendChild(b);
-    });
-    d.body.appendChild(bar);
-    function sync() {
-      var cur = nav.querySelector('[aria-current="page"]');
-      var id = cur ? cur.dataset.page : 'cases';
-      [].forEach.call(bar.children, function (b) {
-        if (b.dataset.page === id) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
-      });
-    }
-    sync();
-    new MutationObserver(sync).observe(nav, { subtree: true, attributes: true, attributeFilter: ['aria-current'] });
-    // 웹 안에서 '내 기록 보기' 같은 버튼으로 탭이 바뀌어도 맞춘다
-    d.addEventListener('click', function (e) { if (e.target.closest('[data-open],[data-page]')) setTimeout(sync, 0); });
+  // ── 진행 상태 (웹 로비 hub.js 의 readState 와 같은 규칙) ──
+  function readState(c) {
+    try {
+      var s = JSON.parse(localStorage.getItem(c.storageKey));
+      if (!s || typeof s !== 'object') return null;
+      var names = c.docNames || {};
+      var read = Array.isArray(s.read) ? s.read.filter(function (x, i, a) { return Object.prototype.hasOwnProperty.call(names, x) && a.indexOf(x) === i; }) : [];
+      return { started: s.started === true, solved: (s.solved === true || s.ended === true) && (!s.escape || s.escape.escaped === true), read: read.length, updatedAt: Number(s.updatedAt) || 0 };
+    } catch (e) { return null; }
+  }
+  function cover(c, size) { return 'assets/covers/' + c.id + '-' + (size || 480) + '-v2.webp'; }
+  function stars(c) { var n = c.difficultyLevel || (c.difficulty || '').replace(/[^★]/g, '').length || 3; return '<span class="ah-stars" aria-label="난이도 5단계 중 ' + n + '">' + '★'.repeat(n) + '<i>' + '★'.repeat(5 - n) + '</i></span>'; }
 
-    // 카드 아무 데나 눌러도 들어가기
-    d.addEventListener('click', function (e) {
-      var card = e.target.closest('.case-card');
-      if (!card || e.target.closest('a,button')) return;
-      var a = card.querySelector('a.case-action, a.case-art');
-      if (a) location.href = a.href;
+  // ── 처음 화면 (OTT 형) ──
+  function home() {
+    var webHeader = d.querySelector('body>header');
+    var audio = webHeader && webHeader.querySelector('.game-audio');
+    var guideFaq = d.querySelector('#guide .faq');
+    var app = el('div', 'ah'); app.id = 'appHome';
+    app.innerHTML =
+      '<section class="ah-view" data-view="home"><div class="ah-chips" role="group" aria-label="분류"></div><div class="ah-hero"></div><div class="ah-rows"></div></section>' +
+      '<section class="ah-view" data-view="record" hidden><h1 class="ah-h1">내 기록</h1><p class="ah-sub">진행은 이 기기에 저장돼요 앱을 지우면 기록도 함께 지워져요</p><div class="ah-record"></div></section>' +
+      '<section class="ah-view" data-view="settings" hidden><h1 class="ah-h1">설정</h1><div class="ah-set"></div></section>' +
+      '<nav class="ah-tabs" aria-label="앱 메뉴">' +
+        '<button type="button" data-tab="home" aria-current="page"><i style="--ico:var(--app-ico-home)"></i><span>홈</span></button>' +
+        '<button type="button" data-tab="record"><i style="--ico:var(--app-ico-record)"></i><span>내 기록</span></button>' +
+        '<button type="button" data-tab="settings"><i style="--ico:var(--app-ico-gear)"></i><span>설정</span></button>' +
+      '</nav>' +
+      '<div class="ah-sheet-wrap" hidden><div class="ah-sheet-dim"></div><div class="ah-sheet" role="dialog" aria-modal="true"></div></div>';
+    d.body.appendChild(app);
+    // 위 줄은 웹 로비의 header 를 그대로 쓴다(소리 설정 동작 유지) — 메뉴 글자만 숨기고 투명하게
+    addEventListener('scroll', function () { h.classList.toggle('ah-solid', scrollY > 24); }, { passive: true });
+
+    // 탭
+    var tabs = app.querySelector('.ah-tabs');
+    tabs.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-tab]'); if (!b) return; buzz();
+      [].forEach.call(tabs.children, function (x) { if (x === b) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
+      [].forEach.call(app.querySelectorAll('.ah-view'), function (v) { v.hidden = v.dataset.view !== b.dataset.tab; });
+      h.classList.toggle('ah-plain', b.dataset.tab !== 'home');
+      if (b.dataset.tab === 'record') drawRecord();
+      scrollTo(0, 0);
     });
 
-    // 안내 탭 아래: 개인정보처리방침 · 음원 출처 · 버전 (웹에선 꼬리에 있던 것)
-    var guide = d.getElementById('guide');
-    if (guide && !guide.querySelector('.app-guide-links')) {
-      var box = d.createElement('div');
-      box.className = 'app-guide-links';
-      box.innerHTML = '<a href="privacy.html">개인정보처리방침</a>';
-      guide.appendChild(box);
-      var ver = (navigator.userAgent.match(/MihaejeApp\/([\d.]+)/) || [])[1];
-      if (ver) { var p = d.createElement('p'); p.className = 'app-version'; p.textContent = '미해제 ' + ver; guide.appendChild(p); }
+    // 설정
+    var set = app.querySelector('.ah-set');
+    set.innerHTML =
+      '<div class="ah-group"><p class="ah-group-t">소리</p>' +
+        '<button type="button" class="ah-item" data-act="sound"><span>배경음·효과음</span><b class="ah-item-v" data-v="sound"></b></button></div>' +
+      '<div class="ah-group"><p class="ah-group-t">도움말</p><div class="ah-faq"></div></div>' +
+      '<div class="ah-group"><p class="ah-group-t">정보</p>' +
+        '<a class="ah-item" href="privacy.html"><span>개인정보처리방침</span><b>›</b></a>' +
+        '<div class="ah-item"><span>버전</span><b class="ah-item-v">' + esc(VER || '웹') + '</b></div></div>';
+    if (guideFaq) set.querySelector('.ah-faq').appendChild(guideFaq);
+    set.querySelector('[data-act="sound"]').addEventListener('click', function () {
+      var s = audio && audio.querySelector('summary'); if (s) s.click();
+    });
+    function soundLabel() {
+      var v = set.querySelector('[data-v="sound"]'); if (!v || !audio) return;
+      var st = audio.dataset.musicState; v.textContent = st === 'on' || st === 'playing' ? '켜짐' : '꺼짐';
     }
+    if (audio) new MutationObserver(soundLabel).observe(audio, { attributes: true, attributeFilter: ['data-music-state'] });
+    soundLabel();
+
+    Promise.all([fetch('cases.json').then(function (r) { return r.json(); }), fetch('collections.json').then(function (r) { return r.json(); })]).then(function (res) {
+      var cases = res[0], col = res[1], byId = {};
+      cases.forEach(function (c) { byId[c.id] = c; var a = col.assignments && col.assignments[c.id]; c._cat = a && a.categoryId; c._series = a && a.seriesId; c._ep = a && a.seriesEpisode || 0; });
+      window.__appCases = cases;
+      var catSel = 'all';
+
+      // 분류 칩
+      var chips = app.querySelector('.ah-chips');
+      chips.innerHTML = '<button type="button" data-cat="all" aria-pressed="true">전체</button>' + col.categories.map(function (k) { return '<button type="button" data-cat="' + esc(k.id) + '" aria-pressed="false">' + esc(k.title) + '</button>'; }).join('');
+      chips.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-cat]'); if (!b) return; buzz(); catSel = b.dataset.cat;
+        [].forEach.call(chips.children, function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        drawRows();
+      });
+
+      // 추천 포스터
+      var feat = byId.studio || cases[0];
+      var hero = app.querySelector('.ah-hero');
+      hero.innerHTML =
+        '<div class="ah-hero-card"><img src="' + cover(feat, 960) + '" alt="' + esc(feat.imageAlt || '') + '" decoding="async" fetchpriority="high">' +
+        '<div class="ah-hero-shade"></div><div class="ah-hero-copy"><p class="ah-hero-tag">처음이라면 여기부터</p><h2>' + esc(feat.title) + '</h2>' +
+        '<p class="ah-hero-meta">' + esc(feat.genre) + ' · ' + feat.minutes + '분</p>' +
+        '<div class="ah-hero-btns"><a class="ah-play" href="' + esc(feat.href) + '"><i></i>시작</a><button type="button" class="ah-info"><i></i>정보</button></div></div></div>';
+      hero.querySelector('.ah-info').addEventListener('click', function () { openSheet(feat); });
+      hero.querySelector('img').addEventListener('click', function () { openSheet(feat); });
+
+      function card(c, wide) {
+        var s = readState(c), badge = '';
+        if (s && s.solved) badge = '<span class="ah-badge done">완료</span>';
+        else if (s && s.started) badge = '<span class="ah-badge">진행 중</span>';
+        var b = el('button', 'ah-card' + (wide ? ' wide' : ''));
+        b.type = 'button';
+        b.innerHTML = '<span class="ah-card-img"><img src="' + cover(c, wide ? 480 : 480) + '" alt="" loading="lazy" decoding="async">' + badge +
+          '<span class="ah-card-name">' + esc(c.title) + '</span>' +
+          (wide && s ? '<span class="ah-bar"><span style="width:' + Math.min(100, Math.round(100 * s.read / (c.docCount || 7))) + '%"></span></span>' : '') + '</span>' +
+          (wide ? '<span class="ah-card-sub">자료 ' + (s ? s.read : 0) + '/' + (c.docCount || 7) + '</span>' : '');
+        b.addEventListener('click', function () { buzz(); openSheet(c); });
+        return b;
+      }
+      function row(title, list, wide) {
+        if (!list.length) return null;
+        var r = el('section', 'ah-row');
+        r.appendChild(el('h3', 'ah-row-t', esc(title)));
+        var strip = el('div', 'ah-strip' + (wide ? ' wide' : ''));
+        list.forEach(function (c) { strip.appendChild(card(c, wide)); });
+        r.appendChild(strip);
+        return r;
+      }
+      function drawRows() {
+        var rows = app.querySelector('.ah-rows'); rows.innerHTML = '';
+        var pick = cases.filter(function (c) { return catSel === 'all' || c._cat === catSel; });
+        var going = pick.map(function (c) { return { c: c, s: readState(c) }; }).filter(function (x) { return x.s && x.s.started && !x.s.solved; })
+          .sort(function (a, b) { return b.s.updatedAt - a.s.updatedAt; }).map(function (x) { return x.c; });
+        var r0 = row('이어서 하기', going, true); if (r0) rows.appendChild(r0);
+        col.series.forEach(function (sr) {
+          var list = pick.filter(function (c) { return c._series === sr.id; }).sort(function (a, b) { return a._ep - b._ep; });
+          var r = row(sr.title, list, false); if (r) rows.appendChild(r);
+        });
+        var easy = pick.slice().sort(function (a, b) { return (a.difficultyLevel || 3) - (b.difficultyLevel || 3) || a.minutes - b.minutes; }).slice(0, 5);
+        var r2 = row('가볍게 풀기 좋은 이야기', easy, false); if (r2) rows.appendChild(r2);
+        var hard = pick.filter(function (c) { return (c.difficultyLevel || 0) >= 4; });
+        var r3 = row('어려운 이야기에 도전', hard, false); if (r3) rows.appendChild(r3);
+      }
+      drawRows();
+
+      // 내 기록
+      window.__appDrawRecord = function () {
+        var box = app.querySelector('.ah-record'); box.innerHTML = '';
+        var list = cases.map(function (c) { return { c: c, s: readState(c) }; })
+          .sort(function (a, b) { return ((b.s && b.s.updatedAt) || 0) - ((a.s && a.s.updatedAt) || 0); });
+        list.forEach(function (x) {
+          var c = x.c, s = x.s, pct = s ? Math.min(100, Math.round(100 * s.read / (c.docCount || 7))) : 0;
+          var st = s && s.solved ? '끝까지 봤어요' : s && s.started ? '자료 ' + s.read + '/' + (c.docCount || 7) : '아직 시작 전';
+          var a = el('button', 'ah-rec' + (s && s.solved ? ' done' : ''));
+          a.type = 'button';
+          a.innerHTML = '<img src="' + cover(c) + '" alt="" loading="lazy"><span class="ah-rec-txt"><b>' + esc(c.title) + '</b><small>' + st + '</small>' +
+            '<span class="ah-bar"><span style="width:' + (s && s.solved ? 100 : pct) + '%"></span></span></span><span class="ah-rec-go">›</span>';
+          a.addEventListener('click', function () { buzz(); openSheet(c); });
+          box.appendChild(a);
+        });
+      };
+
+      // 다시 돌아왔을 때(이야기 하다가 뒤로) 진행 표시 새로
+      addEventListener('pageshow', function (e) { if (e.persisted) { drawRows(); drawRecord(); } });
+    }).catch(function () {
+      // 목록을 못 읽으면 웹 로비를 그대로 보여 준다
+      h.classList.add('ah-fallback');
+    });
+
+    function drawRecord() { if (window.__appDrawRecord) window.__appDrawRecord(); }
+
+    // 상세 창 (아래에서 올라옴)
+    var wrap = app.querySelector('.ah-sheet-wrap'), sheet = app.querySelector('.ah-sheet');
+    function openSheet(c) {
+      var s = readState(c);
+      var go = s && s.started && !s.solved ? '이어하기' : s && s.solved ? '다시 하기' : '시작하기';
+      var pct = s ? Math.min(100, Math.round(100 * s.read / (c.docCount || 7))) : 0;
+      sheet.innerHTML =
+        '<div class="ah-sheet-img"><img src="' + cover(c, 960) + '" alt="' + esc(c.imageAlt || '') + '"><button type="button" class="ah-x" aria-label="닫기"></button></div>' +
+        '<div class="ah-sheet-body"><p class="ah-sheet-genre">' + esc(c.genre) + '</p><h2>' + esc(c.title) + '</h2><p class="ah-sheet-subt">' + esc(c.subtitle || '') + '</p>' +
+        '<p class="ah-sheet-meta">' + stars(c) + '<span>' + c.minutes + '분</span><span>자료 ' + (c.docCount || 7) + '장</span><span>1인</span></p>' +
+        '<a class="ah-sheet-go" href="' + esc(c.href) + '"><i></i>' + go + '</a>' +
+        (s && s.started && !s.solved ? '<div class="ah-sheet-prog"><span class="ah-bar"><span style="width:' + pct + '%"></span></span><small>자료 ' + s.read + '/' + (c.docCount || 7) + '</small></div>' : '') +
+        '<p class="ah-sheet-desc">' + esc(c.description || '').replace(/\n/g, '<br>') + '</p></div>';
+      wrap.hidden = false;
+      requestAnimationFrame(function () { wrap.classList.add('open'); });
+      sheet.querySelector('.ah-x').addEventListener('click', closeSheet);
+      sheet.querySelector('.ah-sheet-go').addEventListener('click', buzz);
+      history.pushState({ ahSheet: 1 }, '');
+    }
+    function closeSheet(fromPop) {
+      if (wrap.hidden) return;
+      wrap.classList.remove('open');
+      setTimeout(function () { wrap.hidden = true; }, 220);
+      if (fromPop !== true && history.state && history.state.ahSheet) history.back();
+    }
+    wrap.querySelector('.ah-sheet-dim').addEventListener('click', closeSheet);
+    addEventListener('popstate', function () { closeSheet(true); }); // 안드로이드 뒤로 버튼 = 창 닫기
+    // 아래로 끌어 닫기
+    var y0 = null;
+    sheet.addEventListener('touchstart', function (e) { if (sheet.scrollTop <= 0) y0 = e.touches[0].clientY; }, { passive: true });
+    sheet.addEventListener('touchmove', function (e) { if (y0 == null) return; var dy = e.touches[0].clientY - y0; if (dy > 0) sheet.style.transform = 'translateY(' + dy + 'px)'; }, { passive: true });
+    sheet.addEventListener('touchend', function (e) { if (y0 == null) return; var dy = e.changedTouches[0].clientY - y0; y0 = null; sheet.style.transform = ''; if (dy > 90) closeSheet(); });
   }
 
   ready(function () {
     reword(d.body);
     new MutationObserver(rewordSoon).observe(d.body, { childList: true, subtree: true, characterData: true });
-    if (page === 'index') lobby();
+    if (page === 'index') home();
   });
 })();
