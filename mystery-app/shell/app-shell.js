@@ -6,6 +6,8 @@
   var page = (location.pathname.split('/').pop() || 'index.html').replace(/\.html$/, '') || 'index';
   h.classList.add('is-app');
   h.dataset.appPage = page;
+  // 앱을 켤 때 한 번: 검은 화면에 로고가 떠오르는 시작 화면
+  try { if (page === 'index' && !sessionStorage.getItem('ah-splashed')) { h.classList.add('ah-splash'); sessionStorage.setItem('ah-splashed', '1'); } } catch (e) {}
   var VER = (navigator.userAgent.match(/MihaejeApp\/([\d.]+)/) || [])[1] || '';
 
   function ready(fn) { d.readyState !== 'loading' ? fn() : d.addEventListener('DOMContentLoaded', fn); }
@@ -45,6 +47,7 @@
       return { started: s.started === true, solved: (s.solved === true || s.ended === true) && (!s.escape || s.escape.escaped === true), read: read.length, updatedAt: Number(s.updatedAt) || 0 };
     } catch (e) { return null; }
   }
+  function poster(c, size) { return 'app-posters/' + c.id + '-' + (size || 360) + '.webp'; }
   function cover(c, size) { return 'assets/covers/' + c.id + '-' + (size || 480) + '-v2.webp'; }
   function stars(c) { var n = c.difficultyLevel || (c.difficulty || '').replace(/[^★]/g, '').length || 3; return '<span class="ah-stars" aria-label="난이도 5단계 중 ' + n + '">' + '★'.repeat(n) + '<i>' + '★'.repeat(5 - n) + '</i></span>'; }
 
@@ -114,16 +117,37 @@
         drawRows();
       });
 
-      // 추천 포스터
-      var feat = byId.studio || cases[0];
-      var hero = app.querySelector('.ah-hero');
-      hero.innerHTML =
-        '<div class="ah-hero-card"><img src="' + cover(feat, 960) + '" alt="' + esc(feat.imageAlt || '') + '" decoding="async" fetchpriority="high">' +
-        '<div class="ah-hero-shade"></div><div class="ah-hero-copy"><p class="ah-hero-tag">처음이라면 여기부터</p><h2>' + esc(feat.title) + '</h2>' +
-        '<p class="ah-hero-meta">' + esc(feat.genre) + ' · ' + feat.minutes + '분</p>' +
-        '<div class="ah-hero-btns"><a class="ah-play" href="' + esc(feat.href) + '"><i></i>시작</a><button type="button" class="ah-info"><i></i>정보</button></div></div></div>';
-      hero.querySelector('.ah-info').addEventListener('click', function () { openSheet(feat); });
-      hero.querySelector('img').addEventListener('click', function () { openSheet(feat); });
+      // 추천 포스터 (여러 편이 천천히 넘어감 · 옆으로 밀어 넘기기)
+      var FEAT = [['studio', '처음이라면 여기부터'], ['station', '실종 미스터리'], ['pet-home', '따뜻한 이야기'], ['radio', '★5 고난도 도전']]
+        .filter(function (x) { return byId[x[0]]; }).map(function (x) { return { c: byId[x[0]], tag: x[1] }; });
+      var hero = app.querySelector('.ah-hero'), cur = 0, timer = 0;
+      hero.innerHTML = '<div class="ah-hero-card">' + FEAT.map(function (f, i) {
+        return '<img class="ah-slide' + (i === 0 ? ' on' : '') + '" src="' + poster(f.c, 720) + '" alt="' + esc(f.c.title) + '" decoding="async"' + (i === 0 ? ' fetchpriority="high"' : ' loading="lazy"') + '>';
+      }).join('') + '<span class="ah-hero-tag"></span></div>' +
+        '<div class="ah-dots">' + FEAT.map(function (f, i) { return '<i' + (i === 0 ? ' class="on"' : '') + '></i>'; }).join('') + '</div>' +
+        '<div class="ah-hero-btns"><a class="ah-play" href="#"><i></i></a><button type="button" class="ah-info"><i></i>정보</button></div>';
+      var slides = hero.querySelectorAll('.ah-slide'), dots = hero.querySelectorAll('.ah-dots i'), playBtn = hero.querySelector('.ah-play'), tagEl = hero.querySelector('.ah-hero-tag');
+      function show(i) {
+        cur = (i + FEAT.length) % FEAT.length;
+        [].forEach.call(slides, function (x, k) { x.classList.toggle('on', k === cur); });
+        [].forEach.call(dots, function (x, k) { x.classList.toggle('on', k === cur); });
+        var f = FEAT[cur], st = readState(f.c);
+        playBtn.href = f.c.href;
+        playBtn.lastChild.nodeValue = st && st.started && !st.solved ? '이어하기' : '시작';
+        tagEl.textContent = f.tag;
+      }
+      function auto() { clearInterval(timer); timer = setInterval(function () { if (!d.hidden && wrap.hidden && !app.querySelector('[data-view="home"]').hidden) show(cur + 1); }, 6500); }
+      playBtn.appendChild(d.createTextNode('시작'));
+      show(0); auto();
+      hero.querySelector('.ah-info').addEventListener('click', function () { buzz(); openSheet(FEAT[cur].c); });
+      var card0 = hero.querySelector('.ah-hero-card'), sx = null, sy = 0;
+      card0.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+      card0.addEventListener('touchend', function (e) {
+        if (sx == null) return; var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { buzz(); show(cur + (dx < 0 ? 1 : -1)); auto(); }
+        else if (Math.abs(dx) < 8 && Math.abs(dy) < 8) { buzz(); openSheet(FEAT[cur].c); }
+      });
+      card0.addEventListener('click', function (e) { if (e.detail && !('ontouchstart' in window)) openSheet(FEAT[cur].c); });
 
       function card(c, wide) {
         var s = readState(c), badge = '';
@@ -131,8 +155,8 @@
         else if (s && s.started) badge = '<span class="ah-badge">진행 중</span>';
         var b = el('button', 'ah-card' + (wide ? ' wide' : ''));
         b.type = 'button';
-        b.innerHTML = '<span class="ah-card-img"><img src="' + cover(c, wide ? 480 : 480) + '" alt="" loading="lazy" decoding="async">' + badge +
-          '<span class="ah-card-name">' + esc(c.title) + '</span>' +
+        b.innerHTML = '<span class="ah-card-img"><img src="' + (wide ? cover(c, 480) : poster(c, 360)) + '" alt="' + esc(c.title) + '" loading="lazy" decoding="async">' + badge +
+          (wide ? '<span class="ah-card-name">' + esc(c.title) + '</span>' : '') +
           (wide && s ? '<span class="ah-bar"><span style="width:' + Math.min(100, Math.round(100 * s.read / (c.docCount || 7))) + '%"></span></span>' : '') + '</span>' +
           (wide ? '<span class="ah-card-sub">자료 ' + (s ? s.read : 0) + '/' + (c.docCount || 7) + '</span>' : '');
         b.addEventListener('click', function () { buzz(); openSheet(c); });
@@ -145,9 +169,12 @@
         var strip = el('div', 'ah-strip' + (wide ? ' wide' : ''));
         list.forEach(function (c) { strip.appendChild(card(c, wide)); });
         r.appendChild(strip);
+        r.style.animationDelay = (rowsDrawn++ * 60) + 'ms';
         return r;
       }
+      var rowsDrawn = 0;
       function drawRows() {
+        rowsDrawn = 0;
         var rows = app.querySelector('.ah-rows'); rows.innerHTML = '';
         var pick = cases.filter(function (c) { return catSel === 'all' || c._cat === catSel; });
         var going = pick.map(function (c) { return { c: c, s: readState(c) }; }).filter(function (x) { return x.s && x.s.started && !x.s.solved; })
@@ -222,6 +249,11 @@
     sheet.addEventListener('touchstart', function (e) { if (sheet.scrollTop <= 0) y0 = e.touches[0].clientY; }, { passive: true });
     sheet.addEventListener('touchmove', function (e) { if (y0 == null) return; var dy = e.touches[0].clientY - y0; if (dy > 0) sheet.style.transform = 'translateY(' + dy + 'px)'; }, { passive: true });
     sheet.addEventListener('touchend', function (e) { if (y0 == null) return; var dy = e.changedTouches[0].clientY - y0; y0 = null; sheet.style.transform = ''; if (dy > 90) closeSheet(); });
+  }
+
+  if (h.classList.contains('ah-splash')) {
+    setTimeout(function () { h.classList.add('ah-splash-out'); }, 1250);
+    setTimeout(function () { h.classList.remove('ah-splash', 'ah-splash-out'); }, 1800);
   }
 
   ready(function () {

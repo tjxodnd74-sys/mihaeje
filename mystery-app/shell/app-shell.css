@@ -25,8 +25,8 @@ html.is-app[data-app-page="index"]:not(.ah-fallback) body>header,
 html.is-app[data-app-page="index"]:not(.ah-fallback) body>main,
 html.is-app[data-app-page="index"]:not(.ah-fallback) body>footer{display:none!important}
 html.is-app.ah-fallback #appHome{display:none}
-html.is-app[data-app-page="index"]{background:#09090b}
-html.is-app[data-app-page="index"] body{background:#09090b;color:#f2efe9;margin:0;padding:0;min-height:100svh;font-family:SUIT,Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif}
+html.is-app[data-app-page="index"]{background:#0b0a08}
+html.is-app[data-app-page="index"] body{background:radial-gradient(120% 50% at 50% 0%,#1d170d 0%,#0b0a08 60%) fixed,#0b0a08;color:#f2efe9;margin:0;padding:0;min-height:100svh;font-family:SUIT,Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif}
 .ah{--ah-pad:16px;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px));position:relative}
 .ah-view{animation:ah-in .22s ease both}
 @keyframes ah-in{from{opacity:0;transform:translateY(6px)}}
@@ -47,42 +47,45 @@ html.is-app[data-app-page="index"] body>header .game-audio .audio-controls{posit
 .ah-chips{display:flex;gap:8px;padding:calc(62px + env(safe-area-inset-top,0px)) var(--ah-pad) 12px;overflow-x:auto;scrollbar-width:none}
 .ah-chips::-webkit-scrollbar{display:none}
 .ah-chips button{flex:0 0 auto;height:34px;padding:0 15px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:transparent;color:#f2efe9;font:inherit;font-size:14px;font-weight:600}
-.ah-chips button[aria-pressed="true"]{background:#f2efe9;color:#09090b;border-color:#f2efe9}
+.ah-chips button[aria-pressed="true"]{background:#e2b86e;color:#1a1408;border-color:#e2b86e}
 
-/* 추천 포스터 */
-.ah-hero{padding:4px 22px 6px}
-.ah-hero-card{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:3/4;max-height:72svh;margin:0 auto;box-shadow:0 20px 50px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.08)}
-.ah-hero-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:30% center}
-.ah-hero-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.55) 66%,rgba(0,0,0,.92) 100%)}
-.ah-hero-copy{position:absolute;left:0;right:0;bottom:0;padding:0 18px 18px;text-align:center}
-.ah-hero-tag{display:inline-block;margin:0 0 10px;padding:3px 10px;border-radius:4px;background:#e6b35c;color:#17130b;font-size:12px;font-weight:800;letter-spacing:.02em}
-.ah-hero-copy h2{margin:0;font-size:34px;line-height:1.1;font-weight:900;letter-spacing:-.02em;text-shadow:0 2px 16px rgba(0,0,0,.5)}
-.ah-hero-meta{margin:8px 0 14px;font-size:13px;color:#d8d2c7}
+/* 추천 포스터 (여러 편 천천히 넘김 + 아주 느린 확대) */
+.ah-hero{padding:6px 30px 0}
+.ah-hero-card{position:relative;aspect-ratio:2/3;max-height:66svh;margin:0 auto;border-radius:12px;overflow:hidden;background:#000;box-shadow:0 24px 60px rgba(0,0,0,.7),0 0 0 1px rgba(226,184,110,.22)}
+.ah-slide{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.01);transition:opacity .9s ease}
+.ah-slide.on{opacity:1;animation:ah-kb 7s ease-out both}
+@keyframes ah-kb{from{transform:scale(1.01)}to{transform:scale(1.07)}}
+.ah-hero-tag{position:absolute;top:58px;left:50%;transform:translateX(-50%);padding:4px 10px;border-radius:4px;background:#e2b86e;color:#1a1408;font-size:12px;font-weight:800;white-space:nowrap;letter-spacing:.01em;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.ah-dots{display:flex;justify-content:center;gap:6px;margin:12px 0 12px}
+.ah-dots i{width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.28);transition:width .3s,background .3s}
+.ah-dots i.on{width:18px;background:#e2b86e}
 .ah-hero-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .ah-play,.ah-info,.ah-sheet-go{display:flex;align-items:center;justify-content:center;gap:7px;height:46px;border-radius:8px;border:0;font:inherit;font-size:16px;font-weight:800;text-decoration:none;cursor:pointer}
 .ah-play,.ah-sheet-go{background:#fff;color:#09090b}
-.ah-info{background:rgba(110,110,116,.55);color:#fff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.ah-info{background:rgba(110,110,116,.45);color:#fff}
 .ah-play i,.ah-sheet-go i{width:18px;height:18px;background:currentColor;-webkit-mask:var(--app-ico-play) center/contain no-repeat;mask:var(--app-ico-play) center/contain no-repeat}
 .ah-info i{width:19px;height:19px;background:currentColor;-webkit-mask:var(--app-ico-guide) center/contain no-repeat;mask:var(--app-ico-guide) center/contain no-repeat}
 
 /* 포스터 줄 */
 .ah-rows{padding-top:8px}
-.ah-row{margin:22px 0 0}
-.ah-row-t{margin:0 0 9px;padding:0 var(--ah-pad);font-size:17px;font-weight:800;letter-spacing:-.01em}
+.ah-row{margin:24px 0 0;animation:ah-in .35s ease both}
+.ah-row-t{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:0 var(--ah-pad);font-size:17px;font-weight:800;letter-spacing:-.01em}
+.ah-row-t::before{content:"";width:3px;height:15px;border-radius:2px;background:#e2b86e}
 .ah-strip{display:flex;gap:8px;overflow-x:auto;padding:0 var(--ah-pad);scroll-snap-type:x proximity;scroll-padding:0 var(--ah-pad);scrollbar-width:none;overscroll-behavior-x:contain}
 .ah-strip::-webkit-scrollbar{display:none}
-.ah-card{flex:0 0 112px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;scroll-snap-align:start;cursor:pointer}
+.ah-card{flex:0 0 118px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;scroll-snap-align:start;cursor:pointer}
 .ah-card.wide{flex-basis:172px}
 .ah-card-img{position:relative;display:block;aspect-ratio:2/3;border-radius:6px;overflow:hidden;background:#1a1a1e}
 .ah-card.wide .ah-card-img{aspect-ratio:16/10}
 .ah-card-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.ah-card-img::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 48%,rgba(0,0,0,.85))}
+.ah-card.wide .ah-card-img::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 48%,rgba(0,0,0,.85))}
+.ah-card-img{box-shadow:0 0 0 1px rgba(255,255,255,.06)}
 .ah-card-name{position:absolute;left:8px;right:8px;bottom:8px;z-index:1;font-size:13.5px;line-height:1.2;font-weight:800;text-shadow:0 1px 6px rgba(0,0,0,.7);word-break:keep-all}
 .ah-card.wide .ah-card-name{bottom:12px}
-.ah-badge{position:absolute;top:6px;left:6px;z-index:1;padding:2px 6px;border-radius:3px;background:#e6b35c;color:#17130b;font-size:10.5px;font-weight:800}
+.ah-badge{position:absolute;top:6px;left:6px;z-index:1;padding:2px 6px;border-radius:3px;background:#e2b86e;color:#17130b;font-size:10.5px;font-weight:800}
 .ah-badge.done{background:rgba(242,239,233,.92)}
 .ah-bar{display:block;height:3px;background:rgba(255,255,255,.22);border-radius:2px;overflow:hidden}
-.ah-bar>span{display:block;height:100%;background:#e6b35c}
+.ah-bar>span{display:block;height:100%;background:#e2b86e}
 .ah-card .ah-bar{position:absolute;left:0;right:0;bottom:0;z-index:1;border-radius:0}
 .ah-card-sub{display:block;margin-top:5px;font-size:12px;color:#9a958c}
 
@@ -90,7 +93,7 @@ html.is-app[data-app-page="index"] body>header .game-audio .audio-controls{posit
 .ah-tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;display:grid;grid-template-columns:repeat(3,1fr);padding:4px 0 calc(4px + env(safe-area-inset-bottom,0px));background:rgba(9,9,11,.96);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:1px solid rgba(255,255,255,.06)}
 .ah-tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:52px;border:0;background:none;color:#7c7870;font:inherit;font-size:11px;font-weight:600}
 .ah-tabs i{width:24px;height:24px;background:currentColor;-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat}
-.ah-tabs button[aria-current="page"]{color:#fff}
+.ah-tabs button[aria-current="page"]{color:#e2b86e}
 
 /* 내 기록·설정 */
 .ah-h1{margin:0;padding:calc(70px + env(safe-area-inset-top,0px)) var(--ah-pad) 4px;font-size:26px;font-weight:900}
@@ -172,3 +175,36 @@ html.is-app .audio-controls button{border-radius:12px}
 html.is-app .v2-foot{gap:10px}
 html.is-app .v2-foot-btn{text-decoration:none!important;min-height:38px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#cfc8bb;font-size:13px}
 .ah-faq .faq{margin:0!important;padding:0!important;border:0!important;max-width:none!important}
+
+/* 필름 알갱이 (아주 옅게) */
+.ah::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.05;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.ah>*{position:relative;z-index:1}
+.ah>.ah-tabs,.ah>.ah-sheet-wrap{position:fixed;z-index:60}
+.ah>.ah-sheet-wrap{z-index:80}
+
+/* 시작 화면 (앱 켤 때 한 번) */
+html.ah-splash::before{content:"";position:fixed;inset:0;z-index:9998;background:#0b0a08;transition:opacity .5s ease}
+html.ah-splash::after{content:"";position:fixed;left:50%;top:50%;z-index:9999;width:180px;height:72px;margin:-36px 0 0 -90px;background:url("assets/mihaeje-logo-v2.webp") center/contain no-repeat;filter:brightness(0) invert(1) drop-shadow(0 0 18px rgba(226,184,110,.35));animation:ah-logo 1.2s ease both;transition:opacity .5s ease}
+@keyframes ah-logo{0%{opacity:0;transform:scale(.94);letter-spacing:0}35%{opacity:1}100%{opacity:1;transform:scale(1)}}
+html.ah-splash-out::before,html.ah-splash-out::after{opacity:0}
+
+/* ── 이야기 표지(play): 넷플릭스 상세 화면처럼 — 위에 큰 그림, 아래 제목·시작 ── */
+html.is-app[data-app-page="play"] .v2-header:has(+ .v2-intro){position:relative;z-index:5;background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,0))!important;border:0!important}
+html.is-app[data-app-page="play"] .v2-header + .v2-intro{margin-top:calc(-52px - var(--sa-t,0px))}
+html.is-app[data-app-page="play"] .v2-intro{min-height:100svh;display:block;background:#0b0a08}
+html.is-app[data-app-page="play"] .v2-intro::before{background:linear-gradient(180deg,rgba(11,10,8,0) 0%,rgba(11,10,8,0) 30svh,rgba(11,10,8,.85) 46svh,#0b0a08 52svh)}
+html.is-app[data-app-page="play"] .v2-intro .v2-cover{height:56svh;bottom:auto;animation:ah-kb 9s ease-out both}
+html.is-app[data-app-page="play"] .v2-intro-card{padding:42svh 20px calc(28px + env(safe-area-inset-bottom,0px));max-width:none}
+html.is-app[data-app-page="play"] .v2-intro-card .v2-eyebrow{color:#e2b86e;text-shadow:none;font-weight:700;letter-spacing:.04em}
+html.is-app[data-app-page="play"] .v2-intro-card .v2-title{font-size:34px;line-height:1.12;letter-spacing:-.02em;font-weight:900}
+html.is-app[data-app-page="play"] .v2-intro-card .v2-subtitle{color:#e9e1d2}
+html.is-app[data-app-page="play"] .v2-intro-card .v2-meta{color:#a8a297}
+html.is-app[data-app-page="play"] .v2-intro .v2-primary{background:#fff!important;color:#0b0a08!important;border:0!important;border-radius:8px!important;height:52px;font-size:17px;font-weight:800;gap:8px}
+html.is-app[data-app-page="play"] .v2-intro .v2-primary::before{content:"";width:18px;height:18px;background:currentColor;-webkit-mask:var(--app-ico-play) center/contain no-repeat;mask:var(--app-ico-play) center/contain no-repeat}
+html.is-app[data-app-page="play"] .v2-intro .v2-secondary{border-radius:8px!important;background:rgba(110,110,116,.45)!important;color:#fff!important;border:0!important}
+html.is-app[data-app-page="play"] .v2-intro .v2-fine{color:#7f7a71}
+html.is-app[data-app-page="play"] .v2-transfer summary{color:#a8a297}
+
+/* 게임 안: 창·버튼 모서리와 강조색만 앱답게 (배치·조작은 그대로) */
+html.is-app[data-app-page="play"] .v2-dialog-box{border-radius:16px}
+html.is-app[data-app-page="play"] .v2-hud-btn{border-radius:12px}

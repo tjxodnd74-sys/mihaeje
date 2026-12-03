@@ -30,6 +30,7 @@ fs.cpSync(src, out, {
 const shellDir = path.join(appDir, 'shell');
 const shellV = Date.now().toString(36);
 for (const f of ['app-shell.css', 'app-shell.js']) fs.copyFileSync(path.join(shellDir, f), path.join(out, f));
+fs.cpSync(path.join(shellDir, 'posters'), path.join(out, 'app-posters'), { recursive: true }); // 앱 홈 세로 포스터 (scripts/make-posters.mjs)
 let shelled = 0;
 for (const f of fs.readdirSync(out)) {
   if (!f.endsWith('.html')) continue;
