@@ -61,7 +61,7 @@ const T = {
 <img class="fill bg" src="${cover('garage')}"><div class="sh"></div>
 <div class="tape"><span>출입 금지 · 폐업 정비소</span></div>
 <img class="logo w" style="top:44px;left:52px" src="${LOGO}">
-<h1 class="abs t">마지막<b>정비소</b></h1><p class="abs s">${c.subtitle}</p><p class="abs m">NO.001 · 추리 · 알리바이</p><p class="abs r">★★★★★</p>
+<h1 class="abs t">마지막<b>정비소</b></h1><p class="abs s">${c.subtitle}</p>
 <div class="grain"></div>`,
 
   // 2 404호 — 미니멀 괴담: 차가운 청색, 거대한 테두리 숫자 404, 창 하나만 따뜻함, 얇은 제목
@@ -78,7 +78,7 @@ const T = {
 <img class="fill bg" src="${cover('apartment')}"><div class="cold"></div><div class="glow"></div>
 <p class="abs big">404</p>
 <img class="logo w" style="top:46px;left:50%;transform:translateX(-50%);height:28px;opacity:.85" src="${LOGO}">
-<h1 class="abs t">404호의 불빛</h1><div class="line"></div><p class="abs s">${c.subtitle}</p><p class="abs m">NO.002 · 도시괴담</p>
+<h1 class="abs t">404호의 불빛</h1><div class="line"></div><p class="abs s">${c.subtitle}</p>
 <div class="grain"></div>`,
 
   // 3 방송 — 빨강 단색: ON AIR 등, 큰 시각 표시, 파형, 세 줄 제목
@@ -98,7 +98,7 @@ const T = {
 <img class="logo w" style="top:44px;left:52px" src="${LOGO}">
 <p class="abs onair">ON AIR</p><p class="abs tc">02:00</p>
 <svg class="wave" viewBox="0 0 640 90" preserveAspectRatio="none"><path d="M0 45 ${Array.from({ length: 64 }, (_, i) => `L${i * 10 + 5} ${45 + Math.round(Math.sin(i * 1.7) * Math.sin(i * .23) * 38)}`).join(' ')} L640 45" fill="none" stroke="#ff5a5a" stroke-width="3" opacity=".85"/></svg>
-<h1 class="abs t">끝나지<br>않은<br><i>방송</i></h1><p class="abs s">${c.subtitle}</p><p class="abs m">NO.003 · 방송 미스터리</p>
+<h1 class="abs t">끝나지<br>않은<br><i>방송</i></h1><p class="abs s">${c.subtitle}</p>
 <div class="grain"></div>`,
 
   // 4 승강장 — 법랑 표지판: 흰 판에 남색 테두리, 큰 3, 노란 점자블록 띠, 청록색 밤
@@ -118,33 +118,25 @@ const T = {
 <img class="logo w" style="top:46px;left:52px" src="${LOGO}">
 <div class="sign"><div class="n">3</div><div class="tt">세 번째<br>승강장<small>PLATFORM 3</small></div></div>
 <div class="block"></div>
-<p class="abs s">중앙역에 3번 승강장은 없다</p><p class="abs m">NO.004 · 실종 미스터리</p>
+<p class="abs s">중앙역에 3번 승강장은 없다</p>
 <div class="grain"></div>`,
 
-  // 5 편지 — 밝은 종이: 항공우편 띠 테두리, 우표 속 사진, 빨간 반송 도장
+  // 5 편지 — 사진 꽉 채움 + 아래 종이빛, 항공우편 띠는 위아래 가장자리만, 빨간 반송 도장
   letter: (c) => `<style>
-.paper{position:absolute;inset:0;background:#efe6d2 radial-gradient(120% 80% at 50% 30%,#f6efdf,#e2d5ba)}
-.air{position:absolute;inset:0;border:26px solid transparent;border-image:repeating-linear-gradient(-45deg,#c8312c 0 24px,#f6efdf 24px 36px,#1f4f9a 36px 60px,#f6efdf 60px 72px) 26}
-.stampw{position:absolute;left:120px;top:150px;width:480px;height:420px;transform:rotate(-3deg);filter:drop-shadow(0 18px 30px rgba(60,40,10,.35))}
-.stamp{position:absolute;inset:0;padding:22px;background:#fbf8f0;box-sizing:border-box;
--webkit-mask:linear-gradient(#000,#000) content-box,radial-gradient(circle 8px at 12px 12px,transparent 98%,#000 100%) -12px -12px/24px 24px;-webkit-mask-composite:source-over;
-mask:linear-gradient(#000,#000) content-box,radial-gradient(circle 8px at 12px 12px,transparent 98%,#000 100%) -12px -12px/24px 24px;mask-composite:add}
-.stamp::before{content:"";position:absolute;inset:14px;border:1px solid #d8ccb3}
-.stamp img{width:100%;height:100%;object-fit:cover;filter:sepia(.35) saturate(.9) contrast(1.05)}
-.post{position:absolute;right:80px;top:470px;width:200px;height:200px;border-radius:50%;border:5px solid rgba(190,30,30,.85);transform:rotate(14deg);display:grid;place-items:center;color:rgba(190,30,30,.9);font:900 56px/1 PR;letter-spacing:.1em;box-shadow:inset 0 0 0 10px rgba(239,230,210,.4),inset 0 0 0 14px rgba(190,30,30,.7)}
-.post small{position:absolute;bottom:42px;font:700 15px/1 SUIT;letter-spacing:.2em}
-.t{left:70px;bottom:210px;margin:0;font:900 112px/1 PR;letter-spacing:-.05em;color:#1c2f57}
-.lines{position:absolute;left:74px;right:70px;bottom:120px;font:400 24px/1.6 Type;color:#5b4b33;border-top:2px solid #b8a47e;padding-top:14px}
-.m{left:74px;bottom:66px;margin:0;font:700 17px/1 SUIT;letter-spacing:.3em;color:#9a3a2a}
+.bg{height:700px;object-position:50% center;filter:sepia(.3) saturate(.9) contrast(1.08) brightness(.95)}
+.fade{position:absolute;left:0;right:0;top:430px;height:280px;background:linear-gradient(180deg,rgba(239,230,210,0),#efe6d2)}
+.base{position:absolute;left:0;right:0;top:700px;bottom:0;background:#efe6d2}
+.air{position:absolute;left:0;right:0;height:16px;background:repeating-linear-gradient(-45deg,#c8312c 0 20px,#efe6d2 20px 30px,#1f4f9a 30px 50px,#efe6d2 50px 60px)}
+.post{position:absolute;right:70px;top:560px;width:190px;height:190px;border-radius:50%;border:5px solid rgba(190,30,30,.88);transform:rotate(14deg);display:grid;place-items:center;color:rgba(190,30,30,.92);font:900 54px/1 PR;letter-spacing:.08em;box-shadow:inset 0 0 0 9px rgba(239,230,210,.5),inset 0 0 0 13px rgba(190,30,30,.75)}
+.t{left:60px;bottom:170px;margin:0;font:900 118px/1 PR;letter-spacing:-.05em;color:#1c2f57}
+.s{left:64px;bottom:112px;margin:0;font:500 28px/1 SUIT;color:#6a5638}
 </style>
-<div class="paper"></div><div class="air"></div>
-<div class="stampw"><div class="stamp"><img src="${cover('letter')}"></div></div>
-<div class="post">반송<small>RETURN</small></div>
-<img class="logo k" style="top:58px;right:62px;height:30px" src="${LOGO}">
-<h1 class="abs t">반송된 편지</h1>
-<div class="lines">${c.subtitle}</div>
-<p class="abs m">NO.005 · 우체국 · 주소 추적</p>
-<div class="grain" style="opacity:.16"></div>`,
+<img class="abs bg" style="left:0;top:0;width:100%;object-fit:cover" src="${cover('letter')}"><div class="fade"></div><div class="base"></div>
+<div class="air" style="top:0"></div><div class="air" style="bottom:0"></div>
+<div class="post">반송</div>
+<img class="logo w" style="top:44px;left:52px" src="${LOGO}">
+<h1 class="abs t">반송된<br>편지</h1><p class="abs s">${c.subtitle}</p>
+<div class="grain" style="opacity:.14"></div>`,
 
   // 6 보호자 — 따뜻하고 밝게: 크림색, 파란 끈이 제목까지 이어짐, 둥근 글자
   'pet-home': (c) => `<style>
@@ -159,85 +151,67 @@ mask:linear-gradient(#000,#000) content-box,radial-gradient(circle 8px at 12px 1
 <img class="abs bg" style="left:0;top:0;width:100%;object-fit:cover" src="${cover('pet-home')}"><div class="fade"></div><div class="base"></div>
 <svg class="rope" viewBox="0 0 720 1080"><path d="M700 470 C600 560 660 640 610 700 S520 760 600 860 S660 960 560 1010" fill="none" stroke="#2f6fd0" stroke-width="7" stroke-linecap="round" opacity=".9"/></svg>
 <img class="logo k" style="top:44px;left:48px;filter:brightness(0) invert(1);opacity:.95" src="${LOGO}">
-<h1 class="abs t">첫 번째<br>보호자</h1><p class="abs s">파란 끈을 버리지 않은 이유</p><p class="abs m">NO.006 · 반려동물 · 가족</p>`,
+<h1 class="abs t">첫 번째<br>보호자</h1><p class="abs s">파란 끈을 버리지 않은 이유</p>`,
 
-  // 7 사진관 — 필름 한 줄: 구멍 뚫린 네거티브, 주황빛 세 컷, 세로 제목
+  // 7 사진관 — 사진 꽉 채움, 주황 필름빛, 왼쪽 가장자리에만 필름 구멍, 오른쪽 세로 제목
   studio: (c) => `<style>
-.p{background:#120c08}
-.strip{position:absolute;left:58px;top:0;bottom:0;width:420px;background:#1b130c;border-left:2px solid #2a1d12;border-right:2px solid #2a1d12}
-.holes{position:absolute;top:0;bottom:0;width:30px;background:repeating-linear-gradient(180deg,transparent 0 14px,#120c08 14px 34px,transparent 34px 48px);}
-.holes::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(180deg,transparent 0 16px,#e8a85a22 16px 32px,transparent 32px 48px)}
-.f{position:absolute;left:96px;width:344px;height:300px;overflow:hidden;border-radius:4px}
-.f img{width:100%;height:100%;object-fit:cover;filter:sepia(.55) saturate(1.3) hue-rotate(-12deg) contrast(1.1) brightness(.92)}
-.num{position:absolute;left:96px;font:600 15px/1 SUIT;letter-spacing:.2em;color:#e8a85a}
-.t{right:44px;top:110px;margin:0;writing-mode:vertical-rl;font:900 104px/1.15 PR;letter-spacing:.02em;color:#f6e6cf}
-.t b{color:#e8a85a}
-.s{right:44px;bottom:128px;margin:0;font:500 22px/1.4 SUIT;color:#bfa88a;text-align:right;width:180px}
-.m{right:44px;bottom:58px;margin:0;font:700 16px/1 SUIT;letter-spacing:.3em;color:#e8a85a;text-align:right}
+.bg{object-position:26% center;filter:sepia(.45) saturate(1.35) hue-rotate(-10deg) contrast(1.12) brightness(.85)}
+.sh{position:absolute;inset:0;background:linear-gradient(90deg,rgba(18,10,4,.15) 0%,rgba(18,10,4,0) 40%,rgba(18,10,4,.75) 78%,rgba(18,10,4,.92)),linear-gradient(180deg,rgba(0,0,0,0) 70%,rgba(0,0,0,.6))}
+.edge{position:absolute;left:0;top:0;bottom:0;width:46px;background:#120a04 repeating-linear-gradient(180deg,transparent 0 16px,#e9a75c 16px 34px,transparent 34px 52px) 12px 0/22px 100% no-repeat;opacity:.95}
+.t{right:48px;top:96px;margin:0;writing-mode:vertical-rl;font:900 116px/1.12 PR;letter-spacing:.02em;color:#fbeedc;text-shadow:0 4px 24px rgba(0,0,0,.5)}
+.t b{color:#f0a952}
+.s{right:52px;bottom:70px;margin:0;font:500 26px/1.4 SUIT;color:#f3dcbd;text-align:right}
 </style>
-<div class="strip"><div class="holes" style="left:4px"></div><div class="holes" style="right:4px"></div></div>
-<div class="f" style="top:70px"><img src="${scene('studio', 'front')}"></div>
-<div class="f" style="top:400px"><img src="${cover('studio')}" style="object-position:28% center"></div>
-<div class="f" style="top:730px;height:250px"><img src="${scene('studio', 'darkroom')}"></div>
-<img class="logo w" style="top:44px;right:44px;height:24px;opacity:.8;display:none" src="${LOGO}"><img class="logo w" style="bottom:40px;left:96px;height:26px" src="${LOGO}">
-<h1 class="abs t">비가 그친<br><b>사진관</b></h1><p class="abs s">스무 해 동안 기다린 한 장</p><p class="abs m">NO.007 · 암실</p>
+<img class="fill bg" src="${cover('studio')}"><div class="sh"></div><div class="edge"></div>
+<img class="logo w" style="top:44px;left:72px" src="${LOGO}">
+<h1 class="abs t">비가 그친<br><b>사진관</b></h1><p class="abs s">${c.subtitle}</p>
 <div class="grain" style="opacity:.14"></div>`,
 
-  // 8 세탁소 — 네온 간판: 분홍·하늘 네온 글자, 건조기 둥근 창, 초록 시계
+  // 8 세탁소 — 사진 꽉 채움, 분홍·하늘 네온 색보정, 네온 제목, 초록 LED 시계
   laundry: (c) => `<style>
-.p{background:#07060c}
-.win{position:absolute;left:110px;top:120px;width:500px;height:500px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 22px #2a2b33,0 0 0 26px #555866,0 0 0 40px #16171d,0 30px 80px rgba(0,0,0,.8)}
-.win img{width:100%;height:100%;object-fit:cover;object-position:60% center;filter:saturate(1.2) hue-rotate(-20deg) brightness(.8) contrast(1.1)}
-.win::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.28),rgba(255,255,255,0) 35%),radial-gradient(circle,rgba(0,0,0,0) 55%,rgba(0,0,0,.6))}
-.clock{top:52px;right:48px;margin:0;font:700 34px/1 SUIT;letter-spacing:.12em;color:#5dff9c;text-shadow:0 0 10px #2bff7a;font-variant-numeric:tabular-nums}
-.neon{left:0;right:0;top:700px;margin:0;text-align:center;font:800 96px/1.06 PR;letter-spacing:-.02em;color:#ffe9fb;text-shadow:0 0 6px #ff4fd8,0 0 18px #ff4fd8,0 0 42px #ff2fc8,0 0 80px #ff2fc8}
-.h24{left:0;right:0;top:922px;margin:0;text-align:center;font:700 30px/1 SUIT;letter-spacing:.5em;color:#dffcff;text-shadow:0 0 8px #33e0ff,0 0 22px #33e0ff;text-indent:.5em}
-.m{left:0;right:0;bottom:46px;margin:0;text-align:center;font:600 16px/1 SUIT;letter-spacing:.32em;color:#8a7fa6}
+.bg{object-position:58% center;filter:saturate(1.25) hue-rotate(-28deg) contrast(1.15) brightness(.72)}
+.tint{position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,40,200,.22),rgba(40,200,255,.18));mix-blend-mode:screen}
+.sh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,3,12,.45),rgba(5,3,12,0) 25%,rgba(5,3,12,.1) 50%,rgba(5,3,12,.88) 78%,#05030c)}
+.clock{top:48px;right:48px;margin:0;padding:8px 12px;border-radius:6px;background:rgba(0,0,0,.55);font:700 32px/1 SUIT;letter-spacing:.12em;color:#5dff9c;text-shadow:0 0 10px #2bff7a;font-variant-numeric:tabular-nums}
+.neon{left:48px;right:40px;bottom:150px;margin:0;font:800 104px/1.04 PR;letter-spacing:-.03em;color:#ffeefc;text-shadow:0 0 6px #ff4fd8,0 0 18px #ff4fd8,0 0 44px #ff2fc8,0 0 90px #ff2fc8}
+.s{left:52px;bottom:96px;margin:0;font:500 26px/1 SUIT;color:#cfe9ff;text-shadow:0 0 12px rgba(51,224,255,.6)}
 </style>
-<div class="win"><img src="${cover('laundry')}"></div>
-<img class="logo w" style="top:48px;left:48px;height:30px" src="${LOGO}"><p class="abs clock">00:00</p>
-<h1 class="abs neon">자정의<br>무인 세탁소</h1><p class="abs h24">24 HOURS</p><p class="abs m">NO.008 · 생활 미스터리</p>
+<img class="fill bg" src="${cover('laundry')}"><div class="tint"></div><div class="sh"></div>
+<img class="logo w" style="top:52px;left:48px" src="${LOGO}"><p class="abs clock">00:00</p>
+<h1 class="abs neon">자정의<br>무인 세탁소</h1><p class="abs s">${c.subtitle}</p>
 <div class="grain" style="opacity:.08"></div>`,
 
-  // 9 고양이 — 초대장 카드: 크림 종이, 아치 창 사진, 둥근 갈색 제목, 손글씨, 발자국 도장
+  // 9 고양이 — 사진 꽉 채움, 따뜻한 햇빛, 아래 크림빛, 손글씨 한 줄 + 둥근 제목
   'cat-invite': (c) => `<style>
-.p{background:#f3e7d3}
-.card{position:absolute;inset:40px;border:2px solid #c9a57a;border-radius:6px}
-.card::before{content:"";position:absolute;inset:10px;border:1px solid #d9bd97;border-radius:4px}
-.arch{position:absolute;left:150px;top:150px;width:420px;height:470px;border-radius:210px 210px 14px 14px;overflow:hidden;box-shadow:0 14px 34px rgba(90,60,30,.3);border:8px solid #fffaf1}
-.arch img{width:100%;height:100%;object-fit:cover;object-position:44% center;filter:saturate(1.05) brightness(1.04)}
-.inv{left:0;right:0;top:92px;margin:0;text-align:center;font:400 34px/1 Hand;color:#b5784a}
-.t{left:0;right:0;top:668px;margin:0;text-align:center;font:700 92px/1.05 Round;letter-spacing:-.03em;color:#4a2f1c}
-.s{left:0;right:0;top:880px;margin:0;text-align:center;font:500 25px/1 SUIT;color:#8a6a4c}
-.paw{position:absolute;right:92px;top:560px;width:110px;height:110px;border-radius:50%;border:3px solid rgba(190,90,70,.75);transform:rotate(-12deg);display:grid;place-items:center;color:rgba(190,90,70,.85);font:700 18px/1.2 SUIT;text-align:center}
-.m{left:0;right:0;bottom:70px;margin:0;text-align:center;font:600 16px/1 SUIT;letter-spacing:.3em;color:#b39a7c}
+.bg{height:760px;object-position:44% center;filter:saturate(1.08) brightness(1.04) sepia(.1)}
+.fade{position:absolute;left:0;right:0;top:470px;height:300px;background:linear-gradient(180deg,rgba(245,234,214,0),#f5ead6)}
+.base{position:absolute;left:0;right:0;top:760px;bottom:0;background:#f5ead6}
+.inv{left:0;right:0;bottom:392px;margin:0;text-align:center;font:400 40px/1 Hand;color:#b5683c;transform:rotate(-3deg)}
+.t{left:0;right:0;bottom:150px;margin:0;text-align:center;font:700 104px/1.02 Round;letter-spacing:-.04em;color:#4a2f1c}
+.s{left:0;right:0;bottom:96px;margin:0;text-align:center;font:500 27px/1 SUIT;color:#8a6a4c}
+.paw{position:absolute;right:70px;bottom:250px;color:rgba(190,90,70,.8);transform:rotate(-14deg)}
 </style>
-<div class="card"></div>
+<img class="abs bg" style="left:0;top:0;width:100%;object-fit:cover" src="${cover('cat-invite')}"><div class="fade"></div><div class="base"></div>
+<img class="logo w" style="top:44px;left:48px" src="${LOGO}">
 <p class="abs inv">초대합니다</p>
-<div class="arch"><img src="${cover('cat-invite')}"></div>
-<div class="paw"><svg viewBox="0 0 60 60" width="54" height="54" fill="currentColor"><ellipse cx="30" cy="40" rx="13" ry="11"/><ellipse cx="15" cy="24" rx="6" ry="8"/><ellipse cx="25" cy="15" rx="6" ry="8"/><ellipse cx="37" cy="15" rx="6" ry="8"/><ellipse cx="46" cy="24" rx="6" ry="8"/></svg></div>
-<img class="logo k" style="top:84px;left:70px;height:24px;opacity:.6" src="${LOGO}">
-<h1 class="abs t">고양이의<br>초대장</h1><p class="abs s">${c.subtitle}</p><p class="abs m">NO.009 · 따뜻한 미스터리</p>`,
+<svg class="paw" viewBox="0 0 60 60" width="64" height="64" fill="currentColor"><ellipse cx="30" cy="40" rx="13" ry="11"/><ellipse cx="15" cy="24" rx="6" ry="8"/><ellipse cx="25" cy="15" rx="6" ry="8"/><ellipse cx="37" cy="15" rx="6" ry="8"/><ellipse cx="46" cy="24" rx="6" ry="8"/></svg>
+<h1 class="abs t">고양이의<br>초대장</h1><p class="abs s">${c.subtitle}</p>`,
 
-  // 10 오행당 — 한지: 오방색 띠, 둥근 달 속 사진, 검은 굵은 제목
+  // 10 오행당 — 사진 꽉 채움, 등불빛, 아래쪽 오방색 가는 띠 + 빨간 도장, 굵은 흰 제목
   ohang: (c) => `<style>
-.p{background:#ece3d0}
-.hanji{position:absolute;inset:0;background:radial-gradient(100% 70% at 50% 40%,#f3ecdc,#ddd0b6);}
-.hanji::after{content:"";position:absolute;inset:0;opacity:.35;background-image:${GRAIN};mix-blend-mode:multiply}
-.bands{position:absolute;left:60px;right:60px;top:70px;height:26px;display:grid;grid-template-columns:repeat(5,1fr)}
-.bands i:nth-child(1){background:#2e5e9e}.bands i:nth-child(2){background:#c43a2f}.bands i:nth-child(3){background:#d8a531}.bands i:nth-child(4){background:#f7f3ea;box-shadow:inset 0 0 0 1px #cbbd9f}.bands i:nth-child(5){background:#1d1a17}
-.moon{position:absolute;left:135px;top:170px;width:450px;height:450px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 10px #f3ecdc,0 0 0 12px #b9a682,0 20px 50px rgba(60,40,10,.3)}
-.moon img{width:100%;height:100%;object-fit:cover;filter:sepia(.25) saturate(.95)}
-.t{left:0;right:0;top:680px;margin:0;text-align:center;font:900 104px/1.04 PR;letter-spacing:-.05em;color:#1d1a17}
-.s{left:0;right:0;top:910px;margin:0;text-align:center;font:500 25px/1 SUIT;color:#6d5d44}
-.m{left:0;right:0;bottom:56px;margin:0;text-align:center;font:600 16px/1 SUIT;letter-spacing:.3em;color:#8d7a5a}
-.seal{position:absolute;right:92px;top:600px;width:84px;height:84px;background:#b8302a;border-radius:8px;transform:rotate(6deg);display:grid;place-items:center;color:#f7e8dc;font:900 26px/1.05 PR;text-align:center;box-shadow:0 6px 14px rgba(120,20,10,.3)}
+.bg{object-position:50% center;filter:saturate(1.05) contrast(1.1) brightness(.82)}
+.sh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,6,2,.45),rgba(10,6,2,0) 26%,rgba(10,6,2,.08) 48%,rgba(10,6,2,.86) 76%,#0a0602)}
+.bands{position:absolute;left:52px;width:260px;bottom:286px;height:8px;display:grid;grid-template-columns:repeat(5,1fr)}
+.bands i:nth-child(1){background:#3b78c9}.bands i:nth-child(2){background:#d8473a}.bands i:nth-child(3){background:#e2b13a}.bands i:nth-child(4){background:#f4efe4}.bands i:nth-child(5){background:#2a2522;box-shadow:inset 0 0 0 1px #6b5f52}
+.t{left:48px;bottom:140px;margin:0;font:900 116px/1 PR;letter-spacing:-.05em;color:#fbf3e4;text-shadow:0 4px 24px rgba(0,0,0,.5)}
+.s{left:52px;bottom:88px;margin:0;font:500 27px/1 SUIT;color:#e6d6b8}
+.seal{position:absolute;right:56px;bottom:94px;width:78px;height:78px;background:#b8302a;border-radius:8px;transform:rotate(6deg);display:grid;place-items:center;color:#f7e8dc;font:900 24px/1.05 PR;text-align:center;box-shadow:0 6px 14px rgba(0,0,0,.4)}
 </style>
-<div class="hanji"></div><div class="bands"><i></i><i></i><i></i><i></i><i></i></div>
-<div class="moon"><img src="${scene('ohang', 'front')}"></div>
-<div class="seal">오행<br>당</div>
-<img class="logo k" style="top:120px;left:62px;height:22px;opacity:.55" src="${LOGO}">
-<h1 class="abs t">돌아오는<br>계절</h1><p class="abs s">${c.subtitle}</p><p class="abs m">NO.010 · 오행 · 사주</p>`,
+<img class="fill bg" src="${scene('ohang', 'front')}"><div class="sh"></div>
+<img class="logo w" style="top:44px;left:48px" src="${LOGO}">
+<div class="bands"><i></i><i></i><i></i><i></i><i></i></div>
+<h1 class="abs t">돌아오는<br>계절</h1><p class="abs s">${c.subtitle}</p><div class="seal">오행<br>당</div>
+<div class="grain"></div>`,
 };
 
 const b = await chromium.launch();
