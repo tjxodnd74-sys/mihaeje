@@ -1,5 +1,5 @@
 // mystery-site 빌드 결과(dist/client)를 앱에 넣을 www/ 로 복사한다
-// 웹 쪽은 고치지 않는다 — 앱에서만 필요한 일은 MainActivity(안드로이드)에서 한다
+// 웹 쪽은 고치지 않는다 — 앱에서만 필요한 일은 MainActivity(안드로이드)와 shell/(앱 겉모습)에서 한다
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -25,6 +25,23 @@ fs.cpSync(src, out, {
     return !SKIP.has(name) && name !== '.DS_Store';
   },
 });
+
+// 앱 겉모습(shell/app-shell.css·js)을 모든 html 에 끼워 넣는다 — 웹 사이트에는 들어가지 않음
+const shellDir = path.join(appDir, 'shell');
+const shellV = Date.now().toString(36);
+for (const f of ['app-shell.css', 'app-shell.js']) fs.copyFileSync(path.join(shellDir, f), path.join(out, f));
+let shelled = 0;
+for (const f of fs.readdirSync(out)) {
+  if (!f.endsWith('.html')) continue;
+  const p = path.join(out, f);
+  let html = fs.readFileSync(p, 'utf8');
+  if (html.includes('app-shell.css')) continue;
+  const head = `<link rel="stylesheet" href="app-shell.css?v=${shellV}"><script src="app-shell.js?v=${shellV}"></script>`;
+  html = html.includes('</head>') ? html.replace('</head>', head + '</head>') : head + html;
+  fs.writeFileSync(p, html);
+  shelled++;
+}
+console.log(`앱 겉모습 넣음: html ${shelled}개`);
 
 let files = 0, bytes = 0;
 for (const f of fs.readdirSync(out, { recursive: true })) {

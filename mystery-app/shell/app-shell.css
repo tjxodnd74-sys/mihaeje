@@ -1,0 +1,138 @@
+/* 미해제 앱 전용 겉모습 — 앱(www/)에만 들어간다 (scripts/copy-web.mjs 가 모든 html 에 끼워 넣음)
+   웹 사이트(mihaeje.com)는 이 파일을 읽지 않는다 · 모든 규칙은 html.is-app 아래 */
+
+/* ── 공통: 웹페이지 티 빼기 ── */
+html.is-app{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior:none;scrollbar-width:none}
+html.is-app::-webkit-scrollbar,html.is-app body::-webkit-scrollbar{display:none}
+html.is-app body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+html.is-app input,html.is-app textarea,html.is-app [contenteditable]{-webkit-user-select:text;user-select:text}
+html.is-app img{-webkit-user-drag:none;-webkit-touch-callout:none}
+html.is-app a,html.is-app button,html.is-app summary,html.is-app .case-card{-webkit-tap-highlight-color:transparent}
+html.is-app .skip-link{display:none}
+/* 누르면 살짝 눌리는 느낌 */
+html.is-app button:active,html.is-app summary:active,html.is-app .case-card:active,html.is-app .feature-enter:active,html.is-app .app-tab:active{transform:scale(.97);transition:transform .08s}
+html.is-app button,html.is-app summary,html.is-app .case-card,html.is-app .feature-enter{transition:transform .16s ease}
+/* 페이지 넘길 때 하얗게 깜빡이지 않고 부드럽게 */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:app-fade-out .18s ease both}
+::view-transition-new(root){animation:app-fade-in .22s ease both}
+@keyframes app-fade-out{to{opacity:0}}
+@keyframes app-fade-in{from{opacity:0}}
+html.is-app{background:#111317}
+
+/* ── 로비(index) ── */
+html.is-app[data-app-page="index"] body{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
+html.is-app[data-app-page="index"] body>header{position:sticky!important;top:0;z-index:40;height:56px!important;min-height:0!important;padding:0 16px!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px;background:rgba(17,19,23,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.06)}
+html.is-app[data-app-page="index"] body>header .brand{margin:0!important;padding:0!important;width:auto!important;height:auto!important;flex:0 0 auto}
+html.is-app[data-app-page="index"] body>header .brand-logo{position:relative!important;display:block!important;width:auto!important;height:30px!important;overflow:visible!important}
+html.is-app[data-app-page="index"] body>header .brand-logo img{position:static!important;display:block!important;height:30px!important;width:auto!important;max-width:none!important;transform:none!important}
+html.is-app[data-app-page="index"] body>header nav{display:none!important}
+/* 소리 설정: 글자 버튼 → 동그란 아이콘 */
+html.is-app[data-app-page="index"] .game-audio{position:static;margin:0}
+html.is-app[data-app-page="index"] .audio-summary{width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;display:grid;place-items:center;font-size:0;gap:0;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04)}
+html.is-app[data-app-page="index"] .audio-summary>span:not(.audio-indicator){display:none}
+html.is-app[data-app-page="index"] .audio-summary .audio-indicator{display:none}
+html.is-app[data-app-page="index"] .audio-summary::before{content:"";width:20px;height:20px;background:currentColor;color:#e9e3d6;-webkit-mask:var(--app-ico-sound-off) center/contain no-repeat;mask:var(--app-ico-sound-off) center/contain no-repeat}
+html.is-app[data-app-page="index"] .game-audio[data-music-state="on"] .audio-summary::before,html.is-app[data-app-page="index"] .game-audio[data-music-state="playing"] .audio-summary::before{-webkit-mask-image:var(--app-ico-sound);mask-image:var(--app-ico-sound);color:#e6b35c}
+html.is-app[data-app-page="index"] .audio-controls{position:fixed;left:12px;right:12px;top:64px;width:auto;max-width:none;border-radius:18px}
+
+/* 추천 이야기: 화면 가득 배너 → 둥근 카드 */
+html.is-app[data-app-page="index"] main{padding:0!important;margin:0!important;max-width:none!important}
+html.is-app[data-app-page="index"] #cases,html.is-app[data-app-page="index"] #caseList,html.is-app[data-app-page="index"] #vault,html.is-app[data-app-page="index"] #guide{padding-left:0!important;padding-right:0!important;margin-left:0!important;margin-right:0!important;max-width:none!important}
+html.is-app[data-app-page="index"] .feature-story{margin:14px 16px 0;min-height:0;height:min(64svh,520px);border-radius:22px;overflow:hidden;isolation:isolate;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+html.is-app[data-app-page="index"] .feature-copy{padding:0 22px 22px!important;justify-content:flex-end;width:100%!important;max-width:none!important;box-sizing:border-box}
+html.is-app[data-app-page="index"] .feature-story h1{font-size:40px;line-height:1.08}
+html.is-app[data-app-page="index"] .feature-deck{font-size:15px}
+html.is-app[data-app-page="index"] .feature-enter{width:100%!important;max-width:none!important;justify-content:center!important;border-radius:14px!important;min-height:52px;font-weight:700;box-sizing:border-box}
+html.is-app[data-app-page="index"] .feature-enter span{display:none}
+html.is-app[data-app-page="index"] .feature-all{display:none}
+html.is-app[data-app-page="index"] .continue-card{margin:14px 16px 0;border-radius:18px;overflow:hidden}
+
+/* 목록 머리 */
+html.is-app[data-app-page="index"] .section-title{margin:30px 16px 10px;padding:0}
+html.is-app[data-app-page="index"] .section-title h2{font-size:22px}
+html.is-app[data-app-page="index"] .section-title span,html.is-app[data-app-page="index"] .filter-status{display:none}
+html.is-app[data-app-page="index"] .category-filters{display:flex;gap:8px;margin:0;padding:0 16px 4px;border:0;overflow-x:auto;scrollbar-width:none}
+html.is-app[data-app-page="index"] .category-filter{flex:0 0 auto;min-height:36px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:transparent;color:#cfc8bb;font-size:14px;box-shadow:none}
+html.is-app[data-app-page="index"] .category-filter::after{display:none}
+html.is-app[data-app-page="index"] .category-filter[aria-pressed="true"]{background:#efe7d8;border-color:#efe7d8;color:#15171b;font-weight:700}
+html.is-app[data-app-page="index"] #caseList>p,html.is-app[data-app-page="index"] #caseList>.series-note{display:none}
+
+/* 카테고리·시리즈: 세로 목록 → 옆으로 넘기는 줄 */
+html.is-app[data-app-page="index"] .category-section{margin:26px 0 0!important;padding:0!important;border:0!important}
+html.is-app[data-app-page="index"] .category-heading{padding:0 16px;margin:0 0 4px}
+html.is-app[data-app-page="index"] .category-heading .eyebrow,html.is-app[data-app-page="index"] .series-heading .eyebrow,html.is-app[data-app-page="index"] .series-count{display:none}
+html.is-app[data-app-page="index"] .category-heading h2{font-size:21px;margin:0}
+html.is-app[data-app-page="index"] .category-heading p{font-size:13px;margin:4px 0 0;color:#9d978c}
+html.is-app[data-app-page="index"] .series-section{margin:18px 0 0!important;padding:0!important;border:0!important}
+html.is-app[data-app-page="index"] .series-heading{display:block;padding:0 16px;margin:0 0 10px;border:0}
+html.is-app[data-app-page="index"] .series-heading h3{font-size:16px;margin:0;color:#e6b35c}
+html.is-app[data-app-page="index"] .series-description{font-size:12.5px;margin:2px 0 0;color:#8f897e}
+html.is-app[data-app-page="index"] .series-cases{display:flex!important;grid-template-columns:none!important;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding:0 16px;padding:2px 16px 6px;margin:0;scrollbar-width:none}
+html.is-app[data-app-page="index"] .series-cases::-webkit-scrollbar{display:none}
+html.is-app[data-app-page="index"] .case-card{flex:0 0 min(72vw,300px);display:flex!important;flex-direction:column;grid-template-columns:none!important;gap:0;margin:0;padding:0;border:0!important;background:transparent;scroll-snap-align:start;position:relative;align-items:stretch!important;padding:0!important;text-align:left}
+html.is-app[data-app-page="index"] .case-card .case-art{display:block;width:100%;margin:0;border-radius:16px;overflow:hidden;aspect-ratio:4/3;box-shadow:0 10px 24px rgba(0,0,0,.4)}
+html.is-app[data-app-page="index"] .case-card .case-art img{width:100%;height:100%;object-fit:cover;border-radius:0}
+html.is-app[data-app-page="index"] .case-body{padding:10px 2px 0!important;margin:0!important;display:block!important;width:100%!important;text-align:left}
+html.is-app[data-app-page="index"] .case-category{font-size:11.5px;margin:0 0 2px}
+html.is-app[data-app-page="index"] .case-card-title{font-size:17px;margin:0}
+html.is-app[data-app-page="index"] .case-subtitle{font-size:13px;margin:2px 0 0}
+html.is-app[data-app-page="index"] .case-description,html.is-app[data-app-page="index"] .case-action{display:none!important}
+html.is-app[data-app-page="index"] .case-meta{margin:6px 0 0;font-size:12px;gap:8px}
+html.is-app[data-app-page="index"] .case-progress:not(:empty){position:absolute;top:10px;left:10px;margin:0;padding:3px 9px;border-radius:999px;background:rgba(17,19,23,.82);font-size:11.5px}
+/* 카드 전체를 눌러 들어가기 (JS 가 링크를 붙임) */
+html.is-app[data-app-page="index"] .case-card[data-app-href]{cursor:pointer}
+
+/* 이 기기에 저장 안내·꼬리 */
+html.is-app[data-app-page="index"] .home-note{margin:30px 16px 8px;padding:16px 18px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)}
+html.is-app[data-app-page="index"] .home-note>span{display:none}
+html.is-app[data-app-page="index"] .home-note h3{font-size:15px;margin:0 0 4px}
+html.is-app[data-app-page="index"] .home-note p{font-size:13px;line-height:1.6;margin:0 0 6px}
+html.is-app[data-app-page="index"] body>footer{display:none!important}
+/* 내 기록·안내 탭 */
+html.is-app[data-app-page="index"] .page-intro{padding:22px 16px 6px;margin:0}
+html.is-app[data-app-page="index"] .page-intro h1{font-size:26px}
+html.is-app[data-app-page="index"] .storage-note,html.is-app[data-app-page="index"] #vaultContent,html.is-app[data-app-page="index"] .guide-grid,html.is-app[data-app-page="index"] .faq{margin-left:16px;margin-right:16px}
+html.is-app[data-app-page="index"] .app-guide-links{margin:22px 16px 8px;display:grid;gap:8px}
+html.is-app[data-app-page="index"] .app-guide-links a{display:flex;justify-content:space-between;align-items:center;min-height:50px;padding:0 16px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:#ddd6c8;text-decoration:none;font-size:14.5px}
+html.is-app[data-app-page="index"] .app-guide-links a::after{content:"›";font-size:20px;color:#8f897e}
+html.is-app[data-app-page="index"] .app-version{margin:14px 16px 0;font-size:12px;color:#6f6a62}
+
+/* 아래 탭 줄 */
+.app-tabbar{display:none}
+html.is-app .app-tabbar{display:grid;grid-template-columns:repeat(3,1fr);position:fixed;left:0;right:0;bottom:0;z-index:60;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));background:rgba(17,19,23,.94);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:1px solid rgba(255,255,255,.07)}
+html.is-app .app-tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:50px;border:0;background:none;color:#8a847a;font:inherit;font-size:11.5px;letter-spacing:0;padding:0}
+html.is-app .app-tab i{width:24px;height:24px;background:currentColor;-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat}
+html.is-app .app-tab[aria-current="page"]{color:#efe7d8;font-weight:700}
+html.is-app .app-tab[aria-current="page"] i{color:#e6b35c}
+
+/* ── 이야기 화면(play) ── */
+html.is-app[data-app-page="play"] .v2-header{min-height:52px;padding-top:calc(6px + var(--sa-t,0px));padding-bottom:6px;gap:10px}
+html.is-app[data-app-page="play"] .v2-logo{order:2;margin:0 auto}
+html.is-app[data-app-page="play"] .v2-logo img{height:24px!important;width:auto!important}
+html.is-app[data-app-page="play"] .v2-header-right{display:contents}
+html.is-app[data-app-page="play"] .v2-back{order:1;width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;display:grid;place-items:center;font-size:0;border:1px solid rgba(255,255,255,.14);background:rgba(17,19,23,.5);color:#efe7d8;text-decoration:none}
+html.is-app[data-app-page="play"] .v2-back::before{content:"";width:20px;height:20px;background:currentColor;-webkit-mask:var(--app-ico-back) center/contain no-repeat;mask:var(--app-ico-back) center/contain no-repeat}
+html.is-app[data-app-page="play"] .v2-sound{order:3;width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;display:grid;place-items:center;font-size:0;border:1px solid rgba(255,255,255,.14);background:rgba(17,19,23,.5);color:#8a847a}
+html.is-app[data-app-page="play"] .v2-sound::before{content:"";width:20px;height:20px;background:currentColor;-webkit-mask:var(--app-ico-sound-off) center/contain no-repeat;mask:var(--app-ico-sound-off) center/contain no-repeat}
+html.is-app[data-app-page="play"] .v2-sound.on{color:#e6b35c;border-color:rgba(230,179,92,.45)}
+html.is-app[data-app-page="play"] .v2-sound.on::before{-webkit-mask-image:var(--app-ico-sound);mask-image:var(--app-ico-sound)}
+/* 표지 화면: 시작 버튼을 아래에 붙은 큰 버튼으로 */
+html.is-app[data-app-page="play"] .v2-intro .v2-row{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:5}
+html.is-app[data-app-page="play"] .v2-intro .v2-primary{width:100%;min-height:54px;border-radius:14px;font-size:16px;font-weight:700}
+html.is-app[data-app-page="play"] .v2-intro .v2-row{flex-direction:column;align-items:stretch;gap:8px}
+html.is-app[data-app-page="play"] .v2-intro .v2-row .v2-secondary{width:100%;min-height:48px;border-radius:14px}
+
+/* 아이콘 */
+html.is-app{
+  --app-ico-back:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 5l-7 7 7 7'/%3E%3C/svg%3E");
+  --app-ico-sound:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5h3.5L12 5.5v13l-4.5-4H4z' fill='black'/%3E%3Cpath d='M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11'/%3E%3C/svg%3E");
+  --app-ico-sound-off:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5h3.5L12 5.5v13l-4.5-4H4z' fill='black'/%3E%3Cpath d='M16 9.5l5 5M21 9.5l-5 5'/%3E%3C/svg%3E");
+  --app-ico-home:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='3.5' width='16' height='17' rx='2.5'/%3E%3Cpath d='M15 12v.01'/%3E%3Cpath d='M4 3.5h11v17H4'/%3E%3C/svg%3E");
+  --app-ico-record:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3.5h9l4 4v13H6z'/%3E%3Cpath d='M9.5 12h6M9.5 16h4'/%3E%3C/svg%3E");
+  --app-ico-guide:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='M12 11v5.5M12 7.5v.01'/%3E%3C/svg%3E");
+}
+html.is-app .audio-controls button{border-radius:12px}
+/* 이야기 화면 아래 '의견 남기기 · 처음 화면' 밑줄 글자 → 알약 버튼 */
+html.is-app .v2-foot{gap:10px}
+html.is-app .v2-foot-btn{text-decoration:none!important;min-height:38px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#cfc8bb;font-size:13px}
