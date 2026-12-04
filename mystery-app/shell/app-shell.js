@@ -59,10 +59,12 @@
     var app = el('div', 'ah'); app.id = 'appHome';
     app.innerHTML =
       '<section class="ah-view" data-view="home"><div class="ah-chips" role="group" aria-label="분류"></div><div class="ah-hero"></div><div class="ah-daily"></div><div class="ah-rows"></div></section>' +
+      '<section class="ah-view" data-view="book" hidden><h1 class="ah-h1">문제집</h1><p class="ah-sub">이야기 없이 머리만 쓰는 장치 문제예요 한 문제를 풀면 다음 장이 열려요</p><div class="ab-book"></div></section>' +
       '<section class="ah-view" data-view="record" hidden><h1 class="ah-h1">사건 파일</h1><p class="ah-sub">끝까지 푼 이야기는 사건 파일로 모여요 기록은 이 기기에 저장돼요</p><div class="ah-record"></div></section>' +
       '<section class="ah-view" data-view="settings" hidden><h1 class="ah-h1">설정</h1><div class="ah-set"></div></section>' +
       '<nav class="ah-tabs" aria-label="앱 메뉴">' +
         '<button type="button" data-tab="home" aria-current="page"><i style="--ico:var(--app-ico-home);--ico-on:var(--app-ico-home-on)"></i><span>홈</span></button>' +
+        '<button type="button" data-tab="book"><i style="--ico:var(--app-ico-book);--ico-on:var(--app-ico-book-on)"></i><span>문제집</span></button>' +
         '<button type="button" data-tab="record"><i style="--ico:var(--app-ico-record);--ico-on:var(--app-ico-record-on)"></i><span>사건 파일</span></button>' +
         '<button type="button" data-tab="settings"><i style="--ico:var(--app-ico-gear);--ico-on:var(--app-ico-gear-on)"></i><span>설정</span></button>' +
       '</nav>' +
@@ -79,6 +81,7 @@
       [].forEach.call(app.querySelectorAll('.ah-view'), function (v) { v.hidden = v.dataset.view !== b.dataset.tab; });
       h.classList.toggle('ah-plain', b.dataset.tab !== 'home');
       if (b.dataset.tab === 'record') drawRecord();
+      if (b.dataset.tab === 'book' && window.__appDrawBook) window.__appDrawBook();
       scrollTo(0, 0);
     });
 
