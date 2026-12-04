@@ -15,10 +15,10 @@ html.is-app{
   --text:#eceef0;
   --text-2:#aab1b8;
   --fog:#737c85;
-  --paper:#ebe4d2;      /* 쪽지·주요 버튼 */
-  --paper-ink:#24201a;
-  --seal:#b5372c;       /* 봉인·도장 */
-  --seal-hi:#d4574a;
+  --paper:#f1f0ec;      /* 흰 종이·주요 버튼 (누런 크림색은 쓰지 않는다) */
+  --paper-ink:#111214;
+  --seal:#cf2a1f;       /* 고무도장 빨강 */
+  --seal-hi:#e33b2e;
   --brass:#c4a06a;      /* 자물쇠 다이얼만 */
   --sans:AppSans,Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;
   --hand:AppHand,AppSans,sans-serif;
@@ -810,3 +810,11 @@ html.is-app .ev-toast.on{transform:none;opacity:1}
 .sf-now b{font-size:18px;color:#e6e1d6;font-variant-numeric:tabular-nums;margin-left:4px}
 .sf-tip{margin:12px var(--pad) 0;font-size:13px;line-height:1.5;color:var(--text-2);word-break:keep-all}
 .sf-door.shake{animation:ad-shake .42s}
+
+/* 오늘의 자물쇠: 설명 글 없이 장치만 · 위 줄에 이름과 날짜, ? 를 누르면 하는 법 */
+.ad-top{grid-template-columns:40px 1fr 40px}
+.ad-top p{line-height:1.15}
+.ad-top p small{display:block;font-size:11px;font-weight:600;color:var(--fog);letter-spacing:0}
+.ad-q{width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.06);color:var(--text);font-size:17px;font-weight:800}
+.ad-how{margin:10px var(--pad) 0;padding:12px 14px;border-radius:8px;background:rgba(255,255,255,.06);font-size:14px;line-height:1.55;color:var(--text-2);word-break:keep-all}
+.ad-k-order .ad-how{background:rgba(0,0,0,.06);color:#3a352d}

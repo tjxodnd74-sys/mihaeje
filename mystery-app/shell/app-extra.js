@@ -169,7 +169,7 @@
       return mirrored ? '<g transform="translate(200 0) scale(-1 1)">' + face + '</g>' : face;
     }
     function clockSetterHtml(btn) {
-      return '<div class="ad-clockw"><svg class="ad-clock" viewBox="0 0 200 200" role="img" aria-label="바늘을 끌어서 맞추는 시계">' + clockFace(10, 10) + '</svg><p class="ad-clock-read">지금 맞춘 시각 <b></b></p><p class="ad-clock-tip">긴바늘이나 짧은바늘 끝을 잡고 돌려요</p></div><button type="button" class="ad-open">' + btn + '</button>';
+      return '<div class="ad-clockw"><svg class="ad-clock" viewBox="0 0 200 200" role="img" aria-label="바늘을 끌어서 맞추는 시계">' + clockFace(10, 10) + '</svg><p class="ad-clock-read">지금 맞춘 시각 <b></b></p></div><button type="button" class="ad-open">' + btn + '</button>';
     }
     function bindClockSetter(root, submit) {
       var svg = root.querySelector('.ad-clock'), hh = svg.querySelector('.hh'), mh = svg.querySelector('.mh'), read = root.querySelector('.ad-clock-read b');
@@ -300,7 +300,7 @@
           });
           svg += '</svg>';
           var labels = P.asks.map(function (a) { return '<svg viewBox="-14 -40 28 42" class="sh-ico">' + obj(a.obj, a.col, 0, 0, 0.9) + '</svg>'; });
-          return '<div class="sh-wrap">' + svg + '</div><p class="sh-tip">자물쇠 칸 위 그림과 같은 물건만 세요 (' + P.asks.map(function (a) { return a.label; }).join(' · ') + ')</p>' + dialsHtml(P, labels);
+          return '<div class="sh-wrap">' + svg + '</div>' + dialsHtml(P, labels);
         },
         bind: bindDials
       },
@@ -308,7 +308,7 @@
       rub: {
         html: function (P) {
           return '<div class="rb-pad"><div class="rb-ring"></div><canvas class="rb-cv"></canvas><p class="rb-tip">손가락으로 문질러 보세요</p></div>' +
-            '<p class="rb-under">책상 옆 문의 키패드</p>' + keypadHtml(P, 'kp-phone');
+            keypadHtml(P, 'kp-phone');
         },
         bind: function (root, P, submit) {
           var pad = root.querySelector('.rb-pad'), cv = pad.querySelector('canvas'), ctx = cv.getContext('2d');
@@ -376,7 +376,7 @@
             '<rect x="230" y="240" width="40" height="40" rx="4" fill="#8a3a2e"/><circle cx="56" cy="260" r="14" fill="#2f5d8a"/>';
           var tiles = '';
           for (var k = 0; k < 9; k++) { var tx = (k % 3) * 100, ty = Math.floor(k / 3) * 100; tiles += '<button type="button" class="mr-t" data-k="' + k + '" style="--r:' + P.rot[k] * 90 + 'deg" aria-label="사진 조각 ' + (k + 1) + '"><svg viewBox="' + tx + ' ' + ty + ' 100 100">' + scene + '</svg></button>'; }
-          return '<div class="mr-frame"><div class="mr-grid">' + tiles + '</div><p class="mr-tip">조각을 누르면 돌아가요</p></div><div class="mr-after" hidden><p class="ad-h">사진 속은 거울이에요 이 이발소 시계의 진짜 시각은?</p>' + clockSetterHtml('이 시각이 맞다') + '</div>';
+          return '<div class="mr-frame"><div class="mr-grid">' + tiles + '</div></div><div class="mr-after" hidden><p class="ad-h">이발소 시계를 맞춰요</p>' + clockSetterHtml('이 시각이 맞다') + '</div>';
         },
         bind: function (root, P, submit) {
           var rot = P.rot.slice(), grid = root.querySelector('.mr-grid'), after = root.querySelector('.mr-after');
@@ -395,7 +395,7 @@
           for (var n = 0; n < 40; n++) { var a = n * 9, big = n % 5 === 0; ticks += '<line x1="100" y1="' + (big ? 14 : 18) + '" x2="100" y2="26" transform="rotate(' + a + ' 100 100)" class="' + (big ? 'tb' : 'ts') + '"/>' + (big ? '<text x="100" y="40" transform="rotate(' + a + ' 100 100)">' + n + '</text>' : ''); }
           return '<div class="sf-door"><div class="sf-leds"><i></i><i></i><i></i></div><div class="sf-dialw"><div class="sf-mark"></div><svg class="sf-dial" viewBox="0 0 200 200" role="img" aria-label="금고 다이얼"><circle cx="100" cy="100" r="96" class="sf-rim"/><circle cx="100" cy="100" r="88" class="sf-face"/><g class="sf-rot">' + ticks + '<circle cx="100" cy="100" r="44" class="sf-knob"/><circle cx="100" cy="100" r="36" class="sf-knob2"/></g></svg></div>' +
             '<div class="sf-ear"><span class="sf-wave"></span><span class="sf-wave"></span><span class="sf-wave"></span><b>청진기</b></div><p class="sf-now">지금 <b>0</b></p></div>' +
-            '<p class="sf-tip">오른쪽(시계 방향)으로 돌리다 딸깍이 크게 들리면 멈추고 왼쪽으로, 다시 크게 들리면 오른쪽으로</p><button type="button" class="ad-open sf-handle">손잡이 돌리기</button>';
+            '<button type="button" class="ad-open sf-handle">손잡이 돌리기</button>';
         },
         bind: function (root, P, submit) {
           var dial = root.querySelector('.sf-dial'), rotG = dial.querySelector('.sf-rot'), now = root.querySelector('.sf-now b'), ear = root.querySelector('.sf-ear'), leds = root.querySelectorAll('.sf-leds i');
@@ -454,9 +454,8 @@
       var dateLine = (tt.getMonth() + 1) + '월 ' + tt.getDate() + '일 ' + DAYS[tt.getDay()] + '요일 ' + P.kind.name;
       wrap.className = 'ad-wrap ad-k-' + P.type + (P.image ? ' has-photo' : '');
       wrap.innerHTML =
-        '<div class="ad-top"><button type="button" class="ad-x" aria-label="닫기"></button><p>오늘의 자물쇠</p><span></span></div>' +
-        '<div class="ad-body">' + (P.image ? '<div class="ad-scene"><img src="' + P.image + '" alt=""><div><small>' + dateLine + '</small><b>' + esc(P.title) + '</b><span>' + esc(P.how) + '</span></div></div>'
-          : '<div class="ad-head"><small>' + dateLine + '</small><b>' + esc(P.title) + '</b><span>' + esc(P.how) + '</span></div>') +
+        '<div class="ad-top"><button type="button" class="ad-x" aria-label="닫기"></button><p>' + esc(P.kind.name) + '<small>' + (tt.getMonth() + 1) + '월 ' + tt.getDate() + '일 ' + DAYS[tt.getDay()] + '요일</small></p><button type="button" class="ad-q" aria-label="하는 법">?</button></div>' +
+        '<div class="ad-body"><p class="ad-how" hidden>' + esc(P.how) + '</p>' +
         '<div class="ad-game">' + G.html(P) + '<p class="ad-msg" role="status"></p><button type="button" class="ad-hint">힌트 보기</button></div>' +
         '<div class="ad-done" hidden></div></div>';
       wrap.scrollTop = 0;
@@ -494,6 +493,7 @@
       if (rec.hint) game.querySelector('.ad-hint').click();
       if (rec.solved) finish(rec, true, false);
       wrap.querySelector('.ad-x').addEventListener('click', closeDaily);
+      wrap.querySelector('.ad-q').addEventListener('click', function () { var hw = wrap.querySelector('.ad-how'); hw.hidden = !hw.hidden; buzz(); });
 
       function finish(r, already, gotKey) {
         var vv = dailyData(), st = streak(vv), ki = keyInfo();
