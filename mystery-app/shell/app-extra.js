@@ -1,13 +1,15 @@
-// 미해제 앱 — 다시 들어오게 만드는 것들 (app-shell.js 다음에 읽힘, 앱 www/ 에만 들어감)
-// 1) 오늘의 자물쇠: 날짜로 정해지는 3분짜리 번호 추리 (모두 같은 날 같은 문제, 서버 없음) + 연속 도장
-// 2) 사건 파일: 끝까지 푼 이야기 카드 모음 + 업적
-// 3) 다음 이야기 예고: shell/upcoming.json (제목·한 줄·공개일) — 공개일이 없으면 '곧 공개'
+// 미해제 앱 — 다시 들어오게 만드는 것들 (app-shell.js · app-daily.js · app-data.js 다음에 읽힘, 앱 www/ 에만 들어감)
+// 1) 오늘의 자물쇠: 요일마다 쪽지 종류가 바뀌는 3분 추리 (app-daily.js) + 연속 도장
+// 2) 열쇠와 봉인된 문서: 연속 3일째, 그 뒤로 7일마다 열쇠 하나 → 끝까지 푼 이야기의 '그 뒤' 문서 하나를 연다 (app-data.js SECRETS)
+// 3) 숨은 증거품: 이야기 장면 속 물건 셋씩, 찾으면 사건 파일에 모인다 (app-data.js EVIDENCE)
+// 4) 사건 파일: 끝까지 푼 이야기 카드 · 봉인된 문서 · 증거품 · 업적
+// 5) 다음 이야기 예고: shell/upcoming.json (제목·한 줄·공개일) — 공개일이 없으면 '곧 공개'
 // 글 규칙: 마침표 없음 · 정답을 화면에 흘리지 않음 · 금지 표현 없음
 (function () {
-  var d = document;
-  var DKEY = 'mihaeje-daily-v1';
+  var d = document, h = d.documentElement;
+  var DKEY = 'mihaeje-daily-v1', SKEY = 'mihaeje-secrets-v1', EKEY = 'mihaeje-evidence-v1';
   var DAYS = ['일', '월', '화', '수', '목', '금', '토'];
-  var NUM = ['', '하나', '둘', '셋', '넷'];
+  var DATA = window.__appData || { SECRETS: {}, EVIDENCE: [] };
 
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function ymd(t) { return t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate()); }
@@ -15,50 +17,10 @@
   function addDays(s, k) { var t = new Date(s + 'T12:00:00'); t.setDate(t.getDate() + k); return ymd(t); }
   function load(k, def) { try { var v = JSON.parse(localStorage.getItem(k)); return v && typeof v === 'object' ? v : def; } catch (e) { return def; } }
   function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function vib(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} }
 
-  // ── 오늘의 자물쇠: 문제 만들기 ──
-  function hash(str) { var h = 2166136261; for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
-  function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-  function pick(r, L) { var a = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], o = []; for (var i = 0; i < L; i++) o.push(a.splice(Math.floor(r() * a.length), 1)[0]); return o; }
-  function score(g, s) { var a = 0, b = 0; for (var i = 0; i < g.length; i++) { if (g[i] === s[i]) a++; else if (s.indexOf(g[i]) >= 0) b++; } return a * 10 + b; }
-  function all(L) { var out = []; (function rec(cur) { if (cur.length === L) { out.push(cur.slice()); return; } for (var x = 0; x < 10; x++) if (cur.indexOf(x) < 0) { cur.push(x); rec(cur); cur.pop(); } })([]); return out; }
-  var ALL = { 3: null, 4: null };
-  function makePuzzle(day) {
-    var dow = new Date(day + 'T12:00:00').getDay();
-    var L = dow === 0 || dow === 5 || dow === 6 ? 4 : 3; // 금·토·일은 네 자리
-    var maxClues = L === 3 ? 5 : 6, best = null;
-    ALL[L] = ALL[L] || all(L);
-    for (var att = 0; att < 60; att++) {
-      var r = rng(hash('mihaeje-lock|' + day + '|' + att)), secret = pick(r, L), cands = ALL[L], clues = [], tries = 0;
-      while (cands.length > 1 && tries++ < 500 && clues.length < maxClues + 2) {
-        var g = pick(r, L), fb = score(g, secret);
-        if (fb === L * 10) continue;          // 정답 자체는 단서로 안 씀
-        if (Math.floor(fb / 10) + fb % 10 === L) continue; // 숫자를 다 알려 주는 단서는 너무 쉬움
-        var next = cands.filter(function (c) { return score(g, c) === fb; });
-        if (next.length < cands.length && next.length > 0) { clues.push({ g: g, fb: fb }); cands = next; }
-      }
-      if (cands.length === 1 && clues.length >= 4 && clues.length <= maxClues) return { day: day, L: L, secret: secret, clues: clues };
-      if (cands.length === 1 && (!best || Math.abs(clues.length - 5) < Math.abs(best.clues.length - 5))) best = { day: day, L: L, secret: secret, clues: clues };
-    }
-    return best;
-  }
-  function clueText(fb, L) {
-    var a = Math.floor(fb / 10), b = fb % 10, n = a + b;
-    if (n === 0) return '맞는 숫자가 하나도 없다';
-    if (n === 1) return a ? '숫자 하나가 맞고 자리도 맞다' : '숫자 하나가 맞지만 자리가 틀렸다';
-    if (a === n) return '숫자 ' + NUM[n] + '이 맞고 자리도 다 맞다';
-    if (a === 0) return '숫자 ' + NUM[n] + '이 맞지만 자리는 다 틀렸다';
-    return '숫자 ' + NUM[n] + '이 맞고 그중 ' + NUM[a] + '만 자리가 맞다';
-  }
-  // 그날의 장소 (열 편의 세계에서 하나씩 돌아가며)
-  var PLACES = [
-    ['garage', '정비소 공구함'], ['apartment', '404호 우편함'], ['radio', '방송국 테이프 캐비닛'], ['station', '역 물품 보관함'],
-    ['letter', '우체국 사서함'], ['pet-home', '현관 신발장 상자'], ['studio', '사진관 필름 금고'], ['laundry', '빨래방 동전함'],
-    ['cat-invite', '포장 가게 서랍'], ['ohang', '약차집 서랍장']
-  ];
-  function placeOf(day) { var n = Math.round(new Date(day + 'T12:00:00').getTime() / 864e5); return PLACES[((n % PLACES.length) + PLACES.length) % PLACES.length]; }
-
-  // ── 연속 도장 ──
+  // ── 연속 도장 · 열쇠 ──
   function dailyData() { var v = load(DKEY, {}); v.days = v.days || {}; return v; }
   function streak(v) {
     var t = today(), k = v.days[t] && v.days[t].solved ? t : addDays(t, -1), n = 0;
@@ -66,46 +28,119 @@
     return n;
   }
   function solvedCount(v) { var n = 0; for (var k in v.days) if (v.days[k].solved) n++; return n; }
+  // 열쇠: 연속 3일째에 하나, 그 뒤로 연속 7·14·21…일째마다 하나 (끊겨도 모은 열쇠는 남는다)
+  function keyStep(run) { return run === 3 || (run > 3 && run % 7 === 0); }
+  function keyInfo() {
+    var v = dailyData(), days = Object.keys(v.days).filter(function (k) { return v.days[k].solved; }).sort(), earned = 0, run = 0, prev = null;
+    days.forEach(function (k) { run = prev && addDays(prev, 1) === k ? run + 1 : 1; prev = k; if (keyStep(run)) earned++; });
+    var st = streak(v), nextAt = st < 3 ? 3 : (Math.floor(st / 7) + 1) * 7;
+    var sv = load(SKEY, {}), opened = sv.opened || [];
+    return { earned: earned, spare: Math.max(0, earned - opened.length), opened: opened, left: nextAt - st, streak: st };
+  }
 
-  // ── 진행 상태 원본 읽기 (업적용: 힌트 쓴 정도) ──
+  // ── 이야기 진행 원본 (업적·봉인 문서용) ──
   function raw(c) { return load(c.storageKey, null); }
   function finished(c) { var s = raw(c); return !!(s && (s.ended === true || s.solved === true)); }
-  function noHint(c) { var s = raw(c); if (!s || !(s.ended === true || s.solved === true)) return false; var h = s.hints || {}; for (var k in h) if (h[k] > 0) return false; return true; }
+  function noHint(c) { var s = raw(c); if (!s || !(s.ended === true || s.solved === true)) return false; var hh = s.hints || {}; for (var k in hh) if (hh[k] > 0) return false; return true; }
+
+  // ── 증거품 ──
+  function evFound() { var v = load(EKEY, {}); v.found = v.found || {}; return v; }
+  function evKey(e) { return e[0] + '/' + e[1] + '/' + e[4]; }
+  function evOf(id) { return DATA.EVIDENCE.filter(function (e) { return e[0] === id; }); }
+  function evCount(id) { var f = evFound().found; return (id ? evOf(id) : DATA.EVIDENCE).filter(function (e) { return f[evKey(e)]; }).length; }
+
+  // ===== 이야기 화면: 숨은 증거품 자리 넣기 =====
+  if (h.getAttribute('data-app-page') === 'play') {
+    var caseId = new URLSearchParams(location.search).get('case');
+    var mine = evOf(caseId);
+    if (mine.length) {
+      var toastEl = null, toastT = 0;
+      var showToast = function (e, n) {
+        if (!toastEl) { toastEl = d.createElement('div'); toastEl.className = 'ev-toast'; toastEl.setAttribute('role', 'status'); d.body.appendChild(toastEl); }
+        toastEl.innerHTML = '<span class="ev-k">숨은 증거품 ' + n + '/' + mine.length + '</span><b>' + esc(e[4]) + '</b><small>' + esc(e[5]) + '</small>';
+        toastEl.classList.remove('on'); void toastEl.offsetWidth; toastEl.classList.add('on');
+        clearTimeout(toastT); toastT = setTimeout(function () { toastEl.classList.remove('on'); }, 4200);
+      };
+      var place = function () {
+        [].forEach.call(d.querySelectorAll('.v2-stage'), function (stage) {
+          var pan = stage.querySelector('.v2-pan'); if (!pan) return;
+          var sc = stage.dataset.scene, f = evFound().found;
+          mine.forEach(function (e) {
+            if (e[1] !== sc || f[evKey(e)] || pan.querySelector('[data-ev="' + evKey(e) + '"]')) return;
+            var b = d.createElement('button'); b.type = 'button'; b.className = 'ev-spot'; b.dataset.ev = evKey(e);
+            b.setAttribute('aria-label', '숨은 물건'); b.style.left = e[2] + '%'; b.style.top = e[3] + '%';
+            b.addEventListener('click', function (ev) {
+              ev.stopPropagation();
+              var v = evFound(); v.found[evKey(e)] = Date.now(); store(EKEY, v);
+              b.classList.add('got'); setTimeout(function () { b.remove(); }, 700);
+              vib([15, 30, 15]); showToast(e, evCount(caseId));
+            });
+            pan.appendChild(b);
+          });
+        });
+      };
+      var mo = new MutationObserver(function () { place(); });
+      d.addEventListener('DOMContentLoaded', function () { place(); mo.observe(d.body, { childList: true, subtree: true }); });
+    }
+  }
 
   d.addEventListener('ah-ready', function () {
-    var A = window.__ah, app = A.app, esc = A.esc, el = A.el, buzz = A.buzz;
+    var A = window.__ah, app = A.app, el = A.el, buzz = A.buzz;
+    var DL = window.__daily;
 
     // ===== 1. 오늘의 자물쇠 =====
     var slot = app.querySelector('.ah-daily');
     function drawDailyCard() {
-      var v = dailyData(), t = today(), done = v.days[t] && v.days[t].solved, st = streak(v);
+      if (!slot || !DL) return;
+      var v = dailyData(), t = today(), done = v.days[t] && v.days[t].solved, st = streak(v), P = DL.make(t);
       var now = new Date(), mon = new Date(now); mon.setDate(now.getDate() - ((now.getDay() + 6) % 7));
       var dots = '';
       for (var i = 0; i < 7; i++) { var dd = new Date(mon); dd.setDate(mon.getDate() + i); var k = ymd(dd); dots += '<i class="' + (v.days[k] && v.days[k].solved ? 'on' : '') + (k === t ? ' now' : '') + '"><b>' + DAYS[dd.getDay()] + '</b></i>'; }
+      var ki = keyInfo();
       slot.innerHTML = '<button type="button" class="ad-card' + (done ? ' done' : '') + '"><span class="ad-txt"><span class="ad-top-l"><b>오늘의 자물쇠</b><span class="ad-date">' + (now.getMonth() + 1) + '월 ' + now.getDate() + '일 ' + DAYS[now.getDay()] + '</span></span><small>' +
-        (done ? '오늘 것은 열었어요 연속 ' + st + '일째' : st ? '연속 ' + st + '일째 오늘도 이어 가세요' : '쪽지를 보고 번호를 맞히는 3분 추리') + '</small></span>' +
+        (done ? '열었어요 연속 ' + st + '일째' : '오늘은 ' + P.kind.short) + '</small>' +
+        '<small class="ad-key"><i></i>' + (ki.spare ? '열쇠 ' + ki.spare + '개 사건 파일에서 봉인을 열 수 있어요' : (st && !done ? '연속 ' + st + '일째 ' : '') + '다음 열쇠까지 ' + ki.left + '일') + '</small></span>' +
         '<span class="ad-week">' + dots + '</span>' + (done ? '<span class="ad-mark">해제</span>' : '') + '</button>';
       slot.firstChild.addEventListener('click', function () { buzz(); openDaily(); });
     }
     window.__ahDaily = drawDailyCard;
     drawDailyCard();
 
+    function sheetHtml(P) {
+      if (P.type === 'lock') return '<ol class="ad-clues">' + P.clues.map(function (c) {
+        return '<li><span class="ad-g">' + c.g.map(function (x) { return '<i>' + x + '</i>'; }).join('') + '</span><span class="ad-t">' + c.text + '</span></li>';
+      }).join('') + '</ol>';
+      if (P.type === 'symbol') return '<ol class="ad-clues ad-eqs">' + P.clues.map(function (c) { return '<li><span class="ad-eq">' + esc(c.text) + '</span></li>'; }).join('') + '</ol>';
+      if (P.type === 'drawer') {
+        var cells = '';
+        for (var n = 1; n <= P.R * P.C; n++) cells += '<i class="' + (P.red.indexOf(n) >= 0 ? 'red' : P.open.indexOf(n) >= 0 ? 'open' : '') + '"><b>' + n + '</b></i>';
+        return '<div class="ad-cab" style="--c:' + P.C + '">' + cells + '</div>' +
+          '<ol class="ad-clues ad-plain"><li class="ad-rule"><span class="ad-t">붉은 딱지 서랍과 열린 서랍은 비어 있다</span></li><li class="ad-rule"><span class="ad-t">맞닿았다는 건 위아래나 양옆으로 붙어 있다는 뜻</span></li>' +
+          P.clues.map(function (c) { return '<li><span class="ad-t">' + esc(c.text) + '</span></li>'; }).join('') + '</ol>';
+      }
+      return '<div class="ad-wits">' + P.people.map(function (p) {
+        return '<div class="ad-wit"><span class="ad-wit-who"><b>' + p.room + '호</b><small>' + esc(p.role) + '</small></span><p>“' + esc(p.say) + '”</p></div>';
+      }).join('') + '</div><p class="ad-rule-line">한 사람이 했고, 거짓말을 한 사람은 딱 한 명</p>';
+    }
+    function stampText(P) { return P.type === 'drawer' ? P.target + '번 서랍' : P.type === 'witness' ? P.secret.join('') + '호' : P.secret.join(''); }
+
     var wrap = el('div', 'ad-wrap'); wrap.hidden = true; d.body.appendChild(wrap);
     var timer = 0;
     function openDaily() {
-      var day = today(), P = makePuzzle(day), v = dailyData(), rec = v.days[day] || { tries: 0, hint: false, start: Date.now() };
+      var day = today(), P = DL.make(day), v = dailyData(), rec = v.days[day] || { tries: 0, hint: false, start: Date.now() };
       if (!v.days[day]) { v.days[day] = rec; store(DKEY, v); }
-      var place = placeOf(day), tt = new Date(day + 'T12:00:00');
+      var place = P.place, tt = new Date(day + 'T12:00:00');
       var val = []; for (var i = 0; i < P.L; i++) val.push(0);
       wrap.innerHTML =
-        '<div class="ad-top"><button type="button" class="ad-x" aria-label="닫기"></button><p>오늘의 자물쇠</p><span>' + (tt.getMonth() + 1) + '월 ' + tt.getDate() + '일 ' + DAYS[tt.getDay()] + '요일</span></div>' +
-        '<div class="ad-body"><div class="ad-scene"><img src="' + A.cover(A.byId[place[0]] || { id: place[0] }, 960) + '" alt=""><div><small>' + (tt.getMonth() + 1) + '월 ' + tt.getDate() + '일 ' + DAYS[tt.getDay()] + '요일</small><b>' + esc(place[1]) + '</b><span>' + P.L + '자리 번호 같은 숫자는 두 번 쓰지 않아요</span></div></div>' +
-        '<p class="ad-h">자물쇠 옆에 남은 쪽지</p><ol class="ad-clues">' + P.clues.map(function (c) {
-          return '<li><span class="ad-g">' + c.g.map(function (x) { return '<i>' + x + '</i>'; }).join('') + '</span><span class="ad-t">' + clueText(c.fb, P.L) + '</span></li>';
-        }).join('') + '</ol>' +
-        '<div class="ad-lock"><div class="ad-dials">' + val.map(function (x, i) { return '<div class="ad-dial" data-i="' + i + '"><button type="button" class="dn" aria-label="' + (i + 1) + '번째 숫자 내리기"></button><s class="p">9</s><b>0</b><s class="n">1</s><button type="button" class="up" aria-label="' + (i + 1) + '번째 숫자 올리기"></button></div>'; }).join('') + '</div>' +
+        '<div class="ad-top"><button type="button" class="ad-x" aria-label="닫기"></button><p>오늘의 자물쇠</p><span></span></div>' +
+        '<div class="ad-body"><div class="ad-scene"><img src="' + A.cover(A.byId[place[0]] || { id: place[0] }, 960) + '" alt=""><div><small>' + (tt.getMonth() + 1) + '월 ' + tt.getDate() + '일 ' + DAYS[tt.getDay()] + '요일 ' + P.kind.name + '</small><b>' + esc(P.title) + '</b><span>' + esc(P.how) + '</span></div></div>' +
+        '<p class="ad-h">' + esc(P.sheetTitle) + '</p>' + sheetHtml(P) +
+        '<div class="ad-lock"><div class="ad-dials' + (P.labels ? ' labeled' : '') + '">' + val.map(function (x, i) {
+          return '<div class="ad-dial-w">' + (P.labels ? '<span class="ad-lab">' + P.labels[i] + '</span>' : '') + '<div class="ad-dial" data-i="' + i + '"><button type="button" class="dn" aria-label="' + (i + 1) + '번째 숫자 내리기"></button><s class="p">9</s><b>0</b><s class="n">1</s><button type="button" class="up" aria-label="' + (i + 1) + '번째 숫자 올리기"></button></div></div>';
+        }).join('') + '</div>' +
         '<p class="ad-msg" role="status"></p><button type="button" class="ad-open">열기</button><button type="button" class="ad-hint">힌트 한 자리 보기</button></div>' +
         '<div class="ad-done" hidden></div></div>';
+      wrap.scrollTop = 0;
       wrap.hidden = false; requestAnimationFrame(function () { wrap.classList.add('open'); });
       history.pushState({ adOpen: 1 }, '');
       var msg = wrap.querySelector('.ad-msg'), dials = wrap.querySelectorAll('.ad-dial');
@@ -127,40 +162,46 @@
         var vv = dailyData(), r = vv.days[day] || rec;
         r.tries = (r.tries || 0) + 1;
         if (val.join('') === P.secret.join('')) {
+          var before = keyInfo().earned;
           r.solved = true; r.time = Math.round((Date.now() - (r.start || Date.now())) / 1000); vv.days[day] = r; store(DKEY, vv);
-          try { navigator.vibrate && navigator.vibrate([20, 40, 60]); } catch (e) {}
-          finish(r);
+          vib([20, 40, 60]);
+          finish(r, false, keyInfo().earned > before);
         } else {
           vv.days[day] = r; store(DKEY, vv);
           msg.textContent = NO[(r.tries - 1) % NO.length];
           var lk = wrap.querySelector('.ad-lock'); lk.classList.remove('shake'); void lk.offsetWidth; lk.classList.add('shake');
-          try { navigator.vibrate && navigator.vibrate(60); } catch (e) {}
+          vib(60);
         }
       });
       wrap.querySelector('.ad-hint').addEventListener('click', function () {
         var vv = dailyData(), r = vv.days[day] || rec;
-        var pos = hash(day + 'hint') % P.L;
+        var pos = DL.hash(day + 'hint') % P.L;
         r.hint = true; vv.days[day] = r; store(DKEY, vv);
-        msg.textContent = ['첫째', '둘째', '셋째', '넷째'][pos] + ' 자리는 ' + P.secret[pos];
+        msg.textContent = P.hint(pos);
         this.disabled = true; this.textContent = '힌트를 봤어요';
       });
       if (rec.hint) { var hb = wrap.querySelector('.ad-hint'); hb.click(); }
-      if (rec.solved) finish(rec, true);
+      if (rec.solved) finish(rec, true, false);
       wrap.querySelector('.ad-x').addEventListener('click', closeDaily);
 
-      function finish(r, already) {
-        var vv = dailyData(), st = streak(vv);
+      function finish(r, already, gotKey) {
+        var vv = dailyData(), st = streak(vv), ki = keyInfo();
         wrap.querySelector('.ad-lock').hidden = true;
         var box = wrap.querySelector('.ad-done'); box.hidden = false;
         var m = Math.floor((r.time || 0) / 60), s = (r.time || 0) % 60;
-        box.innerHTML = '<div class="ad-stamp' + (r.hint ? ' silver' : '') + (already ? '' : ' pop') + '"><b>해제</b><small>' + P.secret.join('') + '</small></div>' +
+        box.innerHTML = '<div class="ad-stamp' + (r.hint ? ' silver' : '') + (already ? '' : ' pop') + '"><b>해제</b><small>' + esc(stampText(P)) + '</small></div>' +
           '<div class="ad-res"><span><b>' + (r.tries || 1) + '번</b>시도</span>' + (r.time ? '<span><b>' + (m ? m + '분 ' : '') + s + '초</b>걸린 시간</span>' : '') + '<span><b>' + st + '일</b>연속</span></div>' +
+          (gotKey ? '<div class="ad-gotkey"><i></i><span><b>열쇠 하나를 얻었어요</b><small>사건 파일의 봉인된 문서를 하나 열 수 있어요</small></span></div>'
+            : '<p class="ad-keyline"><i></i>다음 열쇠까지 <b>' + ki.left + '일</b></p>') +
           '<p class="ad-next">' + (r.hint ? '힌트를 보고 열었어요 ' : '') + '다음 자물쇠까지 <b class="ad-cd"></b></p>' +
+          (gotKey || ki.spare ? '<button type="button" class="ad-tofile">봉인된 문서 보러 가기</button>' : '') +
           '<button type="button" class="ad-share">결과 자랑하기</button>';
         function cd() { var n = new Date(), z = new Date(n); z.setHours(24, 0, 0, 0); var left = Math.max(0, z - n), hh = Math.floor(left / 36e5), mm = Math.floor(left % 36e5 / 6e4); var e = box.querySelector('.ad-cd'); if (e) e.textContent = hh + '시간 ' + mm + '분'; }
         cd(); clearInterval(timer); timer = setInterval(cd, 30000);
+        var tf = box.querySelector('.ad-tofile');
+        if (tf) tf.addEventListener('click', function () { closeDaily(); setTimeout(function () { var tb = app.querySelector('.ah-tabs [data-tab="record"]'); if (tb) tb.click(); setTimeout(function () { var s2 = app.querySelector('.sd-sec'); if (s2) s2.scrollIntoView({ behavior: 'smooth' }); }, 300); }, 260); });
         box.querySelector('.ad-share').addEventListener('click', function () {
-          var txt = '미해제 오늘의 자물쇠 ' + (tt.getMonth() + 1) + '/' + tt.getDate() + '\n' + (r.tries || 1) + '번 만에 열었다 🔓 연속 ' + st + '일\nhttps://mihaeje.com';
+          var txt = '미해제 오늘의 자물쇠 ' + (tt.getMonth() + 1) + '/' + tt.getDate() + ' ' + P.kind.name + '\n' + (r.tries || 1) + '번 만에 열었다 🔓 연속 ' + st + '일\nhttps://mihaeje.com';
           if (navigator.share) navigator.share({ text: txt }).catch(function () {});
           else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { box.querySelector('.ad-share').textContent = '복사했어요'; });
         });
@@ -174,12 +215,34 @@
       if (fromPop !== true && history.state && history.state.adOpen) history.back();
       drawDailyCard();
     }
-    addEventListener('popstate', function () { closeDaily(true); });
+    addEventListener('popstate', function () { closeDaily(true); closeDoc(true); });
 
-    // ===== 2. 사건 파일 (내 기록 자리) =====
+    // ===== 2. 봉인된 문서 보기 =====
+    var docWrap = el('div', 'sd-wrap'); docWrap.hidden = true; d.body.appendChild(docWrap);
+    function openDoc(c, fresh) {
+      var sdoc = DATA.SECRETS[c.id]; if (!sdoc) return;
+      docWrap.innerHTML = '<div class="sd-dim"></div><div class="sd-box">' +
+        (fresh ? '<div class="sd-seal break"><span>봉인</span></div>' : '') +
+        '<div class="sd-paper' + (fresh ? ' late' : '') + '"><p class="sd-from">' + esc(c.title) + ' 그 뒤</p><h3>' + esc(sdoc.from) + '</h3>' +
+        sdoc.lines.map(function (l) { return '<p class="sd-line">' + esc(l) + '</p>'; }).join('') + '</div>' +
+        '<button type="button" class="sd-close">닫기</button></div>';
+      docWrap.hidden = false; requestAnimationFrame(function () { docWrap.classList.add('open'); });
+      history.pushState({ sdOpen: 1 }, '');
+      docWrap.querySelector('.sd-close').addEventListener('click', function () { closeDoc(); });
+      docWrap.querySelector('.sd-dim').addEventListener('click', function () { closeDoc(); });
+      if (fresh) vib([30, 60, 30]);
+    }
+    function closeDoc(fromPop) {
+      if (docWrap.hidden) return;
+      docWrap.classList.remove('open'); setTimeout(function () { docWrap.hidden = true; }, 220);
+      if (fromPop !== true && history.state && history.state.sdOpen) history.back();
+      if (window.__appDrawRecord) window.__appDrawRecord();
+    }
+
+    // ===== 3. 사건 파일 (내 기록 자리) =====
     function achievements() {
-      var cs = A.cases, col = A.col, v = dailyData();
-      var fin = cs.filter(finished), nh = cs.filter(noHint), st = streak(v), sc = solvedCount(v);
+      var cs = A.cases, col = A.col, v = dailyData(), ki = keyInfo();
+      var fin = cs.filter(finished), nh = cs.filter(noHint), st = streak(v), sc = solvedCount(v), ev = evCount();
       var list = [
         ['first', '첫 사건 종결', '이야기 하나를 끝까지', fin.length, 1],
         ['five', '사건 파일 다섯 장', '이야기 다섯 편을 끝까지', fin.length, 5],
@@ -197,20 +260,27 @@
         if (inS.length > 1) list.push(['series-' + sr.id, sr.title + ' 시리즈', '시리즈 ' + inS.length + '편을 전부 끝까지', inS.filter(finished).length, inS.length]);
       });
       list.push(['lock1', '첫 자물쇠', '오늘의 자물쇠를 처음 열기', sc, 1]);
-      list.push(['lock3', '사흘 연속', '오늘의 자물쇠 3일 연속', st, 3]);
       list.push(['lock7', '일주일 연속', '오늘의 자물쇠 7일 연속', st, 7]);
       list.push(['lock30', '자물쇠 수집가', '오늘의 자물쇠 30번 열기', sc, 30]);
-      return { list: list, fin: fin.length, nh: nh.length, st: st };
+      list.push(['doc1', '첫 봉인 해제', '봉인된 문서 하나 열기', ki.opened.length, 1]);
+      list.push(['docall', '그 뒤 이야기', '봉인된 문서 전부 열기', ki.opened.length, Object.keys(DATA.SECRETS).length]);
+      list.push(['ev1', '눈썰미', '숨은 증거품 하나 찾기', ev, 1]);
+      list.push(['evall', '증거품 수집가', '숨은 증거품 전부 찾기', ev, DATA.EVIDENCE.length]);
+      return { list: list, fin: fin.length, nh: nh.length, st: st, ki: ki, ev: ev };
     }
     window.__appDrawRecord = function () {
-      var box = app.querySelector('.ah-record'), ach = achievements(), cs = A.cases;
+      var box = app.querySelector('.ah-record'), ach = achievements(), cs = A.cases.slice().sort(function (a, b) { return String(a.number).localeCompare(String(b.number)); }), ki = ach.ki;
       var got = ach.list.filter(function (a) { return a[3] >= a[4]; }).length;
+      var nDocs = cs.filter(function (c) { return DATA.SECRETS[c.id]; }).length;
       box.innerHTML =
-        '<div class="af-stats"><div><b>' + ach.fin + '<small>/' + cs.length + '</small></b><span>사건 종결</span></div><div><b>' + ach.nh + '</b><span>힌트 없이 종결</span></div><div><b>' + ach.st + '<small>일</small></b><span>자물쇠 연속</span></div></div>' +
+        '<div class="af-stats"><div><b>' + ach.fin + '<small>/' + cs.length + '</small></b><span>사건 종결</span></div><div><b>' + ki.spare + '<small>개</small></b><span>남은 열쇠</span></div><div><b>' + ach.ev + '<small>/' + DATA.EVIDENCE.length + '</small></b><span>증거품</span></div></div>' +
         '<h3 class="af-h">사건 파일<small>' + ach.fin + '/' + cs.length + '</small></h3><div class="af-grid"></div>' +
+        '<section class="sd-sec"><h3 class="af-h">봉인된 문서<small>' + ki.opened.length + '/' + nDocs + '</small></h3>' +
+        '<p class="af-note">오늘의 자물쇠를 연속 3일째, 그 뒤로 7일마다 열쇠가 하나 생겨요 끝까지 푼 이야기의 그 뒤를 하나씩 열 수 있어요 다음 열쇠까지 ' + ki.left + '일</p><div class="sd-grid"></div></section>' +
+        '<h3 class="af-h">숨은 증거품<small>' + ach.ev + '/' + DATA.EVIDENCE.length + '</small></h3><p class="af-note">이야기 장면 곳곳에 풀이와 상관없는 물건이 셋씩 숨어 있어요 그림을 눌러 찾아보세요</p><div class="ev-list"></div>' +
         '<h3 class="af-h">업적<small>' + got + '/' + ach.list.length + '</small></h3><ul class="af-ach"></ul>';
       var grid = box.querySelector('.af-grid');
-      cs.slice().sort(function (a, b) { return String(a.number).localeCompare(String(b.number)); }).forEach(function (c) {
+      cs.forEach(function (c) {
         var s = raw(c), fin = finished(c), started = s && s.started;
         var b = el('button', 'af-card' + (fin ? ' fin' : started ? ' going' : ' lock'));
         b.type = 'button';
@@ -221,17 +291,55 @@
         b.addEventListener('click', function () { buzz(); A.openSheet(c); });
         grid.appendChild(b);
       });
+      // 봉인된 문서
+      var sg = box.querySelector('.sd-grid');
+      cs.forEach(function (c) {
+        if (!DATA.SECRETS[c.id]) return;
+        var opened = ki.opened.indexOf(c.id) >= 0, fin = finished(c), can = !opened && fin && ki.spare > 0;
+        var b = el('button', 'sd-card' + (opened ? ' opened' : can ? ' can' : fin ? ' wait' : ' locked'));
+        b.type = 'button';
+        b.innerHTML = '<span class="sd-env"><img src="' + A.cover(c, 480) + '" alt="" loading="lazy">' + (opened ? '' : '<span class="sd-wax"><span>봉인</span></span>') + '</span>' +
+          '<span class="sd-t"><b>' + esc(c.title) + '</b><small>' + (opened ? esc(DATA.SECRETS[c.id].from) : can ? '열쇠로 열 수 있어요' : fin ? '열쇠가 필요해요' : '이야기를 끝내면 열려요') + '</small></span>';
+        b.addEventListener('click', function () {
+          buzz();
+          if (opened) return openDoc(c, false);
+          if (can) { var sv = load(SKEY, {}); sv.opened = (sv.opened || []).concat(c.id); store(SKEY, sv); openDoc(c, true); return; }
+          if (!fin) A.openSheet(c);
+          else { b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge'); }
+        });
+        sg.appendChild(b);
+      });
+      // 숨은 증거품
+      var evl = box.querySelector('.ev-list'), F = evFound().found;
+      cs.forEach(function (c) {
+        var items = evOf(c.id); if (!items.length) return;
+        var n = items.filter(function (e) { return F[evKey(e)]; }).length;
+        var row = el('div', 'ev-row');
+        row.innerHTML = '<p class="ev-ep"><b>' + esc(c.title) + '</b><small>' + n + '/' + items.length + '</small></p><div class="ev-items">' + items.map(function (e) {
+          return F[evKey(e)] ? '<span class="ev-it got"><b>' + esc(e[4]) + '</b><small>' + esc(e[5]) + '</small></span>' : '<span class="ev-it"><b>아직 못 찾음</b><small>' + esc(sceneName(c.id, e[1])) + ' 어딘가</small></span>';
+        }).join('') + '</div>';
+        evl.appendChild(row);
+      });
       var ul = box.querySelector('.af-ach');
       ach.list.forEach(function (a) {
         var ok = a[3] >= a[4], cur = Math.min(a[3], a[4]);
-        var ico = /^lock/.test(a[0]) ? 'key' : /^(nohint|detective)$/.test(a[0]) ? 'eye' : a[0] === 'hard' ? 'flame' : /^(cat|series)-/.test(a[0]) ? 'stack' : 'file';
+        var ico = /^lock/.test(a[0]) ? 'key' : /^ev/.test(a[0]) ? 'eye' : /^doc/.test(a[0]) ? 'file' : /^(nohint|detective)$/.test(a[0]) ? 'star' : a[0] === 'hard' ? 'flame' : /^(cat|series)-/.test(a[0]) ? 'stack' : 'file';
         var C = 2 * Math.PI * 31, ring = ok || !cur ? '' : '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="none" stroke="#d4574a" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="' + (C * cur / a[4]).toFixed(1) + ' ' + C.toFixed(1) + '"/></svg>';
         var li = el('li', ok ? 'ok' : '', '<span class="af-badge" style="--ico:var(--app-ico-' + ico + ')">' + ring + '</span><span class="af-at"><b>' + esc(a[1]) + '</b><small>' + esc(a[2]) + '</small></span><span class="af-prog">' + cur + '/' + a[4] + '</span>');
         ul.appendChild(li);
       });
     };
+    // 장면 이름 (증거품 위치 귀띔): 이야기 파일을 열지 않고 아는 이름만
+    var SCENE_NAMES = {
+      'garage/yard': '앞마당', 'garage/office': '사무실', 'garage/shop': '작업장', 'apartment/entrance': 'A동 현관', 'apartment/office': '관리실', 'apartment/unit': '301호',
+      'radio/lobby': '로비', 'radio/studioB': 'B실', 'radio/archive': '보관실', 'station/hall': '중앙역 대합실', 'station/platform': '2번 승강장', 'station/surim': '수림역',
+      'letter/sorting': '구분실', 'letter/breakroom': '집배원 휴게실', 'letter/alley': '골목', 'pet-home/home': '유나의 새집', 'pet-home/clinic': '동물병원', 'pet-home/mom': '엄마 집',
+      'studio/front': '접수실', 'studio/table': '작업대', 'studio/darkroom': '암실', 'laundry/hall': '빨래방', 'laundry/store': '옆 편의점', 'laundry/alley': '뒷골목',
+      'cat-invite/shop': '포장 가게', 'cat-invite/alley': '골목', 'cat-invite/end': '골목 끝', 'ohang/front': '오행당 문 앞', 'ohang/inside': '찻집 안', 'ohang/back': '뒷방'
+    };
+    function sceneName(id, sc) { return SCENE_NAMES[id + '/' + sc] || '장면'; }
 
-    // ===== 3. 다음 이야기 예고 =====
+    // ===== 4. 다음 이야기 예고 =====
     var NEXT = null;
     fetch('app-upcoming.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { NEXT = j; placeNext(); }).catch(function () {});
     function placeNext() {

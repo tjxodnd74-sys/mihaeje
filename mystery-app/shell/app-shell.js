@@ -179,7 +179,7 @@
         var going = pick.map(function (c) { return { c: c, s: readState(c) }; }).filter(function (x) { return x.s && x.s.started && !x.s.solved; })
           .sort(function (a, b) { return b.s.updatedAt - a.s.updatedAt; }).map(function (x) { return x.c; });
         var r0 = row('이어서 하기', going, true); if (r0) rows.appendChild(r0);
-        // 줄마다 모양을 다르게: 포스터 줄 · 순위 줄(큰 숫자) · 시리즈 큰 배너 · 가로 카드 줄
+        // 줄마다 모양을 다르게: 포스터 줄 · 고난도 사건 대장(세로 목록) · 시리즈 큰 배너 · 가로 카드 줄
         var spotId = 'footsteps', seriesRows = 0;
         var singles = [];
         col.series.forEach(function (sr) {
@@ -195,19 +195,25 @@
         var easy = pick.slice().sort(function (a, b) { return (a.difficultyLevel || 3) - (b.difficultyLevel || 3) || a.minutes - b.minutes; }).slice(0, 5);
         var r2 = row('가볍게 풀기 좋은 이야기', easy, true); if (r2) rows.appendChild(r2);
       }
-      // 순위 줄: 어려운 순 다섯 편, 포스터 옆에 큰 숫자
+      // 고난도 사건 대장: 가로 줄 대신 기록부처럼 세로 목록 (번호 · 그림 · 제목 · 난이도 칸 · 상태)
       function rank(pick) {
-        var list = pick.slice().sort(function (a, b) { return (b.difficultyLevel || 3) - (a.difficultyLevel || 3) || b.minutes - a.minutes; }).slice(0, 5);
+        var list = pick.slice().sort(function (a, b) { return (b.difficultyLevel || 3) - (a.difficultyLevel || 3) || b.minutes - a.minutes; }).slice(0, 4);
         if (list.length < 3) return null;
-        var r = el('section', 'ah-row ah-rank');
-        r.appendChild(el('h3', 'ah-row-t', '어려운 이야기 TOP ' + list.length));
-        var strip = el('div', 'ah-strip');
-        list.forEach(function (c, i) {
-          var b = card(c, false); b.classList.add('ranked');
-          var n = el('span', 'ah-num', String(i + 1)); b.insertBefore(n, b.firstChild);
-          strip.appendChild(b);
+        var r = el('section', 'ah-row ah-ledger');
+        r.appendChild(el('h3', 'ah-row-t', '고난도 사건'));
+        var ul = el('div', 'ah-ledger-list');
+        list.forEach(function (c) {
+          var s = readState(c), lv = c.difficultyLevel || 3, bars = '';
+          for (var k = 1; k <= 5; k++) bars += '<i' + (k <= lv ? ' class="on"' : '') + '></i>';
+          var st = s && s.solved ? '<span class="ah-lg-st fin">종결</span>' : s && s.started ? '<span class="ah-lg-st">진행 중</span>' : '';
+          var b = el('button', 'ah-lg');
+          b.type = 'button';
+          b.innerHTML = '<span class="ah-lg-no">' + esc(c.number || '') + '</span><span class="ah-lg-img"><img src="' + cover(c, 480) + '" alt="" loading="lazy"></span>' +
+            '<span class="ah-lg-txt"><b>' + esc(c.title) + '</b><small>' + esc(String(c.genre || '').split(' · ')[0]) + '</small><span class="ah-lg-lv" aria-label="난이도 ' + lv + '">' + bars + '</span></span>' + st;
+          b.addEventListener('click', function () { buzz(); openSheet(c); });
+          ul.appendChild(b);
         });
-        r.appendChild(strip);
+        r.appendChild(ul);
         r.style.animationDelay = (rowsDrawn++ * 60) + 'ms';
         return r;
       }

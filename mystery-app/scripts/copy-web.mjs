@@ -29,7 +29,7 @@ fs.cpSync(src, out, {
 // 앱 겉모습(shell/app-shell.css·js)을 모든 html 에 끼워 넣는다 — 웹 사이트에는 들어가지 않음
 const shellDir = path.join(appDir, 'shell');
 const shellV = Date.now().toString(36);
-for (const f of ['app-shell.css', 'app-shell.js', 'app-extra.js']) fs.copyFileSync(path.join(shellDir, f), path.join(out, f));
+for (const f of ['app-shell.css', 'app-shell.js', 'app-daily.js', 'app-data.js', 'app-extra.js']) fs.copyFileSync(path.join(shellDir, f), path.join(out, f));
 fs.copyFileSync(path.join(shellDir, 'upcoming.json'), path.join(out, 'app-upcoming.json')); // 다음 이야기 예고
 fs.cpSync(path.join(shellDir, 'posters'), path.join(out, 'app-posters'), { recursive: true }); // 앱 홈 세로 포스터 (scripts/make-posters.mjs)
 let shelled = 0;
@@ -40,7 +40,7 @@ for (const f of fs.readdirSync(out)) {
   if (html.includes('app-shell.css')) continue;
   // 앱에서는 방문 통계(Cloudflare beacon)를 뺀다 — 앱은 '수집하는 데이터 없음'으로 신고 (store/data-safety.md)
   html = html.replace(/<!--\s*Cloudflare Web Analytics[^>]*-->/g, '').replace(/<script[^>]*cloudflareinsights[^>]*><\/script>/g, '');
-  const head = `<link rel="stylesheet" href="app-shell.css?v=${shellV}"><script src="app-shell.js?v=${shellV}"></script><script src="app-extra.js?v=${shellV}"></script>`;
+  const head = `<link rel="stylesheet" href="app-shell.css?v=${shellV}"><script src="app-shell.js?v=${shellV}"></script><script src="app-daily.js?v=${shellV}"></script><script src="app-data.js?v=${shellV}"></script><script src="app-extra.js?v=${shellV}"></script>`;
   html = html.includes('</head>') ? html.replace('</head>', head + '</head>') : head + html;
   fs.writeFileSync(p, html);
   shelled++;
