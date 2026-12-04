@@ -58,12 +58,12 @@
     var guideFaq = d.querySelector('#guide .faq');
     var app = el('div', 'ah'); app.id = 'appHome';
     app.innerHTML =
-      '<section class="ah-view" data-view="home"><div class="ah-chips" role="group" aria-label="분류"></div><div class="ah-hero"></div><div class="ah-rows"></div></section>' +
-      '<section class="ah-view" data-view="record" hidden><h1 class="ah-h1">내 기록</h1><p class="ah-sub">진행은 이 기기에 저장돼요 앱을 지우면 기록도 함께 지워져요</p><div class="ah-record"></div></section>' +
+      '<section class="ah-view" data-view="home"><div class="ah-chips" role="group" aria-label="분류"></div><div class="ah-hero"></div><div class="ah-daily"></div><div class="ah-rows"></div></section>' +
+      '<section class="ah-view" data-view="record" hidden><h1 class="ah-h1">사건 파일</h1><p class="ah-sub">끝까지 푼 이야기는 사건 파일로 모여요 기록은 이 기기에 저장돼요</p><div class="ah-record"></div></section>' +
       '<section class="ah-view" data-view="settings" hidden><h1 class="ah-h1">설정</h1><div class="ah-set"></div></section>' +
       '<nav class="ah-tabs" aria-label="앱 메뉴">' +
         '<button type="button" data-tab="home" aria-current="page"><i style="--ico:var(--app-ico-home)"></i><span>홈</span></button>' +
-        '<button type="button" data-tab="record"><i style="--ico:var(--app-ico-record)"></i><span>내 기록</span></button>' +
+        '<button type="button" data-tab="record"><i style="--ico:var(--app-ico-record)"></i><span>사건 파일</span></button>' +
         '<button type="button" data-tab="settings"><i style="--ico:var(--app-ico-gear)"></i><span>설정</span></button>' +
       '</nav>' +
       '<div class="ah-sheet-wrap" hidden><div class="ah-sheet-dim"></div><div class="ah-sheet" role="dialog" aria-modal="true"></div></div>';
@@ -229,9 +229,14 @@
         return r;
       }
       drawRows();
+      // 다른 앱 화면 조각(app-extra.js: 오늘의 자물쇠·사건 파일·다음 이야기)이 쓰도록 꺼내 둔다
+      var _draw = drawRows;
+      drawRows = function () { _draw(); if (window.__ahAfterRows) window.__ahAfterRows(); };
+      window.__ah = { app: app, cases: cases, col: col, byId: byId, readState: readState, openSheet: openSheet, buzz: buzz, esc: esc, el: el, poster: poster, cover: cover, stars: stars, redraw: function () { drawRows(); } };
+      d.dispatchEvent(new CustomEvent('ah-ready'));
 
       // 내 기록
-      window.__appDrawRecord = function () {
+      if (!window.__appDrawRecord) window.__appDrawRecord = function () {
         var box = app.querySelector('.ah-record'); box.innerHTML = '';
         var list = cases.map(function (c) { return { c: c, s: readState(c) }; })
           .sort(function (a, b) { return ((b.s && b.s.updatedAt) || 0) - ((a.s && a.s.updatedAt) || 0); });
@@ -248,7 +253,7 @@
       };
 
       // 다시 돌아왔을 때(이야기 하다가 뒤로) 진행 표시 새로
-      addEventListener('pageshow', function (e) { if (e.persisted) { drawRows(); drawRecord(); } });
+      addEventListener('pageshow', function (e) { if (e.persisted) { drawRows(); drawRecord(); if (window.__ahDaily) window.__ahDaily(); } });
     }).catch(function () {
       // 목록을 못 읽으면 웹 로비를 그대로 보여 준다
       h.classList.add('ah-fallback');
