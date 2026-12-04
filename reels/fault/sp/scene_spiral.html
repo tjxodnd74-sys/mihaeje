@@ -55,7 +55,7 @@ cx.fillStyle = '#f2c200'; cx.fillRect(0, 0, 256, 64); cx.fillStyle = '#111';
 for (let i = -2; i < 10; i++) { cx.beginPath(); cx.moveTo(i * 40, 64); cx.lineTo(i * 40 + 20, 64); cx.lineTo(i * 40 + 44, 0); cx.lineTo(i * 40 + 24, 0); cx.fill(); }
 const stripe = new THREE.CanvasTexture(cv); stripe.wrapS = THREE.RepeatWrapping; stripe.colorSpace = THREE.SRGBColorSpace;
 const RP = M.RP, RI = M.RI, RO = M.RO, K = M.pitch / (Math.PI * 2), TH1 = M.turns * Math.PI * 2;
-const P = (r, th, y) => new THREE.Vector3(r * Math.cos(th), y, -r * Math.sin(th));
+const P = (r, y, th) => new THREE.Vector3(r * Math.cos(th), y, -r * Math.sin(th));
 const hAt = th => -K * th;
 function ribbon(fn, n, m) { // fn(i/n, j/m) -> Vector3 ; grid strip
   const pos = [], uv = [], idx = [];
@@ -65,33 +65,34 @@ function ribbon(fn, n, m) { // fn(i/n, j/m) -> Vector3 ; grid strip
 }
 const N = 220;
 const up = g => { const n = g.attributes.normal; let sy = 0; for (let i = 0; i < n.count; i++) sy += n.getY(i); if (sy < 0) { const ix = g.index.array; for (let i = 0; i < ix.length; i += 3) { const t = ix[i + 1]; ix[i + 1] = ix[i + 2]; ix[i + 2] = t; } g.computeVertexNormals(); } return g; };
-const add = (g, m) => { const o = new THREE.Mesh(g, m); scene.add(o); return o; };
+const SEGS = []; const add = (g, m, h) => { const o = new THREE.Mesh(g, m); scene.add(o); if (h !== undefined) { o.userData.h = h; SEGS.push(o); } return o; };
+const segs = (a0, a1, fn) => { const n = Math.ceil((a1 - a0) / 0.3); for (let k = 0; k < n; k++) { const t0 = a0 + (a1 - a0) * k / n, t1 = a0 + (a1 - a0) * (k + 1) / n; fn(t0, t1, hAt((t0 + t1) / 2)); } };
 // ramp floor (green epoxy) + ramp above (ceiling)
-add(up(ribbon((u, v) => { const th = u * TH1; return P(RI + (RO - RI) * v, hAt(th), th); }, N, 2)), mat(0x46a06a, { roughness: 0.45 }));
+const floorM = mat(0x46a06a, { roughness: 0.45 }); segs(0, TH1, (t0, t1, h) => add(up(ribbon((u, v) => { const th = t0 + u * (t1 - t0); return P(RI + (RO - RI) * v, hAt(th), th); }, 8, 2)), floorM, h));
 const CORE = new THREE.Mesh(new THREE.CylinderGeometry(RI - 0.02, RI - 0.02, M.pitch * 1.6, 48), mat(0x8f9399)); CORE.position.y = -M.pitch * 0.8 + 0.2; scene.add(CORE);
 const CEIL = add(ribbon((u, v) => { const th = 0.7 + u * (TH1 - 0.7); return P(RI + (RO - RI) * v, hAt(th) + M.pitch - 0.25, th); }, N, 2), mat(0x8a8d90));
 // walls
 const WH = M.wallH;
 for (const r of [RI, RO]) {
-  add(ribbon((u, v) => { const th = -0.2 + u * (TH1 + 0.4); return P(r, hAt(th) + v * WH, th); }, N, 2), mat(0xd9dcdf));
+  const wm = mat(0xd9dcdf); segs(-0.2, TH1 + 0.2, (t0, t1, h) => add(ribbon((u, v) => { const th = t0 + u * (t1 - t0); return P(r, hAt(th) + v * WH, th); }, 8, 2), wm, h));
   const st = stripe.clone(); st.needsUpdate = true; st.repeat.set(160, 1);
-  add(ribbon((u, v) => { const th = -0.2 + u * (TH1 + 0.4); return P(r + (r === RI ? 0.02 : -0.02), hAt(th) + 0.05 + v * 0.5, th); }, N, 1), new THREE.MeshStandardMaterial({ map: st, side: THREE.DoubleSide, roughness: 0.7 }));
+  st.repeat.set(4, 1); const stm = new THREE.MeshStandardMaterial({ map: st, side: THREE.DoubleSide, roughness: 0.7 }); segs(-0.2, TH1 + 0.2, (t0, t1, h) => add(ribbon((u, v) => { const th = t0 + u * (t1 - t0); return P(r + (r === RI ? 0.02 : -0.02), hAt(th) + 0.05 + v * 0.5, th); }, 8, 1), stm, h));
 }
 
 // scuff marks on outer wall
 for (let i = 0; i < 26; i++) { const th = 0.3 + i * (TH1 - 0.4) / 26 + Math.sin(i * 7) * 0.05; const r = (i % 2 ? RO - 0.03 : RI + 0.03); const len = 0.6 + (i % 5) * 0.35;
-  add(ribbon((u, v) => { const t2 = th + u * len / r; return P(r, hAt(t2) + 0.35 + v * 0.32 + Math.sin(u * 6 + i) * 0.06, t2); }, 10, 1), new THREE.MeshBasicMaterial({ color: 0x15161a, transparent: true, opacity: 0.85, side: THREE.DoubleSide })); }
+  add(ribbon((u, v) => { const t2 = th + u * len / r; return P(r, hAt(t2) + 0.35 + v * 0.32 + Math.sin(u * 6 + i) * 0.06, t2); }, 10, 1), new THREE.MeshBasicMaterial({ color: 0x15161a, transparent: true, opacity: 0.85, side: THREE.DoubleSide }), hAt(th)); }
 // center dashed line + arrows on floor
-for (let i = 0; i < 40; i++) { const th = i * TH1 / 40; add(ribbon((u, v) => { const t2 = th + u * 0.06; return P(RP - 0.05 + v * 0.1, hAt(t2) + 0.02, t2); }, 2, 1), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide })); }
+for (let i = 0; i < 40; i++) { const th = i * TH1 / 40; add(ribbon((u, v) => { const t2 = th + u * 0.06; return P(RP - 0.05 + v * 0.1, hAt(t2) + 0.02, t2); }, 2, 1), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide }), hAt(th)); }
 // ceiling lights
 for (let i = 0; i < 18; i++) { const th = 0.4 + i * TH1 / 18; const p = P(RP, hAt(th) + WH - 0.08, th); const pl = new THREE.PointLight(0xe8f2ff, 6, 9, 1.6); pl.position.copy(p).add(new THREE.Vector3(0, 1.6, 0)); scene.add(pl); }
 // entrance (flat, h=0) straight along z from +E to 0 at x=RP; exit flat at h=-pitch*turns
 const E = M.entry, X = M.exit, HB = hAt(TH1);
-const flat = (x0, z0, w, d, y, c) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.2, d), mat(c, { roughness: 0.5 })); m.position.set(x0, y - 0.1, z0); scene.add(m); return m; };
+const flat = (x0, z0, w, d, y, c) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.2, d), mat(c, { roughness: 0.5 })); m.position.set(x0, y - 0.1, z0); scene.add(m); m.userData.h = y; SEGS.push(m); return m; };
 flat(RP, E / 2, RO - RI + 2, E, 0, 0x3f7a5a);
 flat(RP, -X / 2, 16, X, HB, 0x3f7a5a);
 const wallBox = (x, y, z, w, h, d, c = 0xa9aaa6) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(c)); m.position.set(x, y, z); scene.add(m); return m; };
-wallBox(RI - 0.15, WH / 2, E / 2, 0.3, WH, E, 0xd9dcdf); wallBox(RO + 0.15, WH / 2, E / 2, 0.3, WH, E, 0xd9dcdf);
+for (const wb of [wallBox(RI - 0.15, WH / 2, E / 2, 0.3, WH, E, 0xd9dcdf), wallBox(RO + 0.15, WH / 2, E / 2, 0.3, WH, E, 0xd9dcdf)]) { wb.userData.h = 0; SEGS.push(wb); }
 const pl0 = new THREE.PointLight(0xe8f2ff, 8, 12, 1.5); pl0.position.set(RP, 2.6, E * 0.5); scene.add(pl0);
 const plB = new THREE.PointLight(0xe8f2ff, 10, 16, 1.4); plB.position.set(RP, HB + 2.8, -X * 0.5); scene.add(plB);
 // exit area parking lines + pillars
@@ -99,7 +100,7 @@ for (let i = -3; i <= 3; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry
 for (const [px, pz] of [[RP - 3.5, -6], [RP + 3.5, -6], [RP - 3.5, -13], [RP + 3.5, -13]]) wallBox(px, HB + 1.5, pz, 0.8, 3, 0.8, 0xd8d6cf);
 // sign at entrance
 const sg = document.createElement('canvas'); sg.width = 512; sg.height = 256; const sx = sg.getContext('2d'); sx.fillStyle = '#1f6b3a'; sx.fillRect(0, 0, 512, 256); sx.fillStyle = '#fff'; sx.font = '900 120px P, sans-serif'; sx.textAlign = 'center'; sx.fillText('B2 ↓', 256, 150); sx.font = '800 50px P, sans-serif'; sx.fillText('서행', 256, 225);
-const sgn = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.8), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sg) })); sgn.material.map.colorSpace = THREE.SRGBColorSpace; sgn.position.set(RO + 0.4, 1.9, 1.2); sgn.rotation.y = -Math.PI / 2; scene.add(sgn);
+const sgn = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.8), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sg) })); sgn.material.map.colorSpace = THREE.SRGBColorSpace; sgn.position.set(RO + 0.4, 1.9, 1.2); sgn.rotation.y = -Math.PI / 2; scene.add(sgn); sgn.userData.h = 0; SEGS.push(sgn);
 // car model (for top-down cut)
 const loader = new GLTFLoader();
 // custom cute car with see-through glass + driver character (local: faces +z, left = +x)
@@ -181,6 +182,7 @@ window.seek = async t => {
   // left of travel: rotate tangent +90deg around y: (tz, 0, -tx)
   const lv = new THREE.Vector3(tan.z, 0, -tan.x).normalize();
   CAR.position.copy(p); CAR.rotation.y = Math.atan2(tan.x, tan.z);
+  for (const o of SEGS) o.visible = o.userData.h <= p.y + 0.5;
   CEIL.visible = false; hood.visible = false; CAR.visible = true;
   // rear car
   const s2 = s - M.gap2; const r2 = pathAt(Math.max(0, s2)); const on2 = false;
@@ -198,6 +200,7 @@ window.seek = async t => {
   else if (ci === 2) { const mid = p.clone().lerp(r2.p, 0.5); cp = mid.clone().add(new THREE.Vector3(mid.x, 0, mid.z).normalize().multiplyScalar(1.5)).add(new THREE.Vector3(0, 8, 0)); ct = mid.clone(); }
   else { cp = p.clone().add(out.clone().multiplyScalar(M.camOut)).add(new THREE.Vector3(0, M.camUp, 0)).add(tan.clone().multiplyScalar(-M.camBack)); ct = p.clone().add(tan.clone().multiplyScalar(1.5)).add(new THREE.Vector3(0, 0.3, 0)); }
   const sh = hon ? Math.sin(t * 80) * 0.12 * (1 - clamp((t - M.honk[0]) / 1)) : 0;
+  if (M.debugCam) { let dd = document.getElementById('dbgx'); if (!dd) { dd = document.createElement('div'); dd.id = 'dbgx'; dd.style.cssText = 'position:absolute;left:20px;top:1500px;font-size:40px;color:#0f0;z-index:9;background:#000'; document.body.appendChild(dd); } dd.textContent = `s=${s.toFixed(2)} th=${th.toFixed(2)} p=${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)} K=${K.toFixed(3)}`; const d = M.debugCam; cp = new THREE.Vector3(d[0], d[1], d[2]); ct = new THREE.Vector3(d[3], d[4], d[5]); }
   cam.position.copy(cp); cam.position.x += sh; cam.fov = (ci === 0 || ci === 3 || ci === 4) ? 54 : 58; camL.position.copy(cam.position); camL.intensity = (ci === 0 || ci === 3 || ci === 4) ? 5 : 0; cam.updateProjectionMatrix(); cam.lookAt(ct);
   renderer.render(scene, cam);
   $('cbg').style.opacity = 0; $('face').style.display = 'none';
