@@ -106,46 +106,14 @@
     window.__ahDaily = drawDailyCard;
     drawDailyCard();
 
-    function sheetHtml(P) {
-      if (P.type === 'lock') return '<ol class="ad-clues">' + P.clues.map(function (c) {
-        return '<li><span class="ad-g">' + c.g.map(function (x) { return '<i>' + x + '</i>'; }).join('') + '</span><span class="ad-t">' + c.text + '</span></li>';
-      }).join('') + '</ol>';
-      if (P.type === 'symbol') return '<ol class="ad-clues ad-eqs">' + P.clues.map(function (c) { return '<li><span class="ad-eq">' + esc(c.text) + '</span></li>'; }).join('') + '</ol>';
-      if (P.type === 'drawer') {
-        var cells = '';
-        for (var n = 1; n <= P.R * P.C; n++) cells += '<i class="' + (P.red.indexOf(n) >= 0 ? 'red' : P.open.indexOf(n) >= 0 ? 'open' : '') + '"><b>' + n + '</b></i>';
-        return '<div class="ad-cab" style="--c:' + P.C + '">' + cells + '</div>' +
-          '<ol class="ad-clues ad-plain"><li class="ad-rule"><span class="ad-t">붉은 딱지 서랍과 열린 서랍은 비어 있다</span></li><li class="ad-rule"><span class="ad-t">맞닿았다는 건 위아래나 양옆으로 붙어 있다는 뜻</span></li>' +
-          P.clues.map(function (c) { return '<li><span class="ad-t">' + esc(c.text) + '</span></li>'; }).join('') + '</ol>';
-      }
-      return '<div class="ad-wits">' + P.people.map(function (p) {
-        return '<div class="ad-wit"><span class="ad-wit-who"><b>' + p.room + '호</b><small>' + esc(p.role) + '</small></span><p>“' + esc(p.say) + '”</p></div>';
-      }).join('') + '</div><p class="ad-rule-line">한 사람이 했고, 거짓말을 한 사람은 딱 한 명</p>';
+    // ── 요일마다 다른 놀이: 머리(사진이 있는 날만 사진) + 단서 + 손으로 푸는 부분 ──
+    function dialsHtml(P) {
+      var h = '';
+      for (var i = 0; i < P.L; i++) h += '<div class="ad-dial-w">' + (P.labels ? '<span class="ad-lab">' + P.labels[i] + '</span>' : '') + '<div class="ad-dial" data-i="' + i + '"><button type="button" class="dn" aria-label="' + (i + 1) + '번째 숫자 내리기"></button><s class="p">9</s><b>0</b><s class="n">1</s><button type="button" class="up" aria-label="' + (i + 1) + '번째 숫자 올리기"></button></div></div>';
+      return '<div class="ad-lock"><div class="ad-dials' + (P.labels ? ' labeled' : '') + '">' + h + '</div></div><button type="button" class="ad-open">열기</button>';
     }
-    function stampText(P) { return P.type === 'drawer' ? P.target + '번 서랍' : P.type === 'witness' ? P.secret.join('') + '호' : P.secret.join(''); }
-
-    var wrap = el('div', 'ad-wrap'); wrap.hidden = true; d.body.appendChild(wrap);
-    var timer = 0;
-    function openDaily() {
-      var day = today(), P = DL.make(day), v = dailyData(), rec = v.days[day] || { tries: 0, hint: false, start: Date.now() };
-      if (!v.days[day]) { v.days[day] = rec; store(DKEY, v); }
-      var tt = new Date(day + 'T12:00:00');
-      var val = []; for (var i = 0; i < P.L; i++) val.push(0);
-      wrap.innerHTML =
-        '<div class="ad-top"><button type="button" class="ad-x" aria-label="닫기"></button><p>오늘의 자물쇠</p><span></span></div>' +
-        '<div class="ad-body"><div class="ad-scene"><img src="' + P.image + '" alt=""><div><small>' + (tt.getMonth() + 1) + '월 ' + tt.getDate() + '일 ' + DAYS[tt.getDay()] + '요일 ' + P.kind.name + '</small><b>' + esc(P.title) + '</b><span>' + esc(P.how) + '</span></div></div>' +
-        '<p class="ad-h">' + esc(P.sheetTitle) + '</p>' + sheetHtml(P) +
-        '<div class="ad-lock"><div class="ad-dials' + (P.labels ? ' labeled' : '') + '">' + val.map(function (x, i) {
-          return '<div class="ad-dial-w">' + (P.labels ? '<span class="ad-lab">' + P.labels[i] + '</span>' : '') + '<div class="ad-dial" data-i="' + i + '"><button type="button" class="dn" aria-label="' + (i + 1) + '번째 숫자 내리기"></button><s class="p">9</s><b>0</b><s class="n">1</s><button type="button" class="up" aria-label="' + (i + 1) + '번째 숫자 올리기"></button></div></div>';
-        }).join('') + '</div>' +
-        '<p class="ad-msg" role="status"></p><button type="button" class="ad-open">열기</button><button type="button" class="ad-hint">힌트 한 자리 보기</button></div>' +
-        '<div class="ad-done" hidden></div></div>';
-      wrap.scrollTop = 0;
-      wrap.hidden = false; requestAnimationFrame(function () { wrap.classList.add('open'); });
-      history.pushState({ adOpen: 1 }, '');
-      var msg = wrap.querySelector('.ad-msg'), dials = wrap.querySelectorAll('.ad-dial');
-      var topBar = wrap.querySelector('.ad-top');
-      wrap.onscroll = function () { topBar.classList.toggle('solid', wrap.scrollTop > 120); };
+    function bindDials(root, P, submit) {
+      var val = [], dials = root.querySelectorAll('.ad-dial'); for (var i = 0; i < P.L; i++) val.push(0);
       function show() { [].forEach.call(dials, function (dl, i) { dl.querySelector('b').textContent = val[i]; dl.querySelector('.p').textContent = (val[i] + 9) % 10; dl.querySelector('.n').textContent = (val[i] + 1) % 10; }); }
       // 원통 다이얼: 아래 숫자를 누르거나 위로 밀면 +1, 위 숫자를 누르거나 아래로 밀면 -1
       function turn(dl, i, k) { val[i] = (val[i] + k + 10) % 10; show(); buzz(); dl.style.setProperty('--from', (k > 0 ? 14 : -14) + 'px'); dl.classList.remove('tick'); void dl.offsetWidth; dl.classList.add('tick'); }
@@ -157,39 +125,215 @@
         dl.addEventListener('touchmove', function (e) { if (y0 == null) return; var dy = e.touches[0].clientY - y0; if (Math.abs(dy) > 26) { turn(dl, i, dy < 0 ? 1 : -1); y0 = e.touches[0].clientY; moved = 1; } }, { passive: true });
         dl.addEventListener('touchend', function (e) { if (moved) e.preventDefault(); y0 = null; });
       });
-      var NO = ['철컥 걸린다 열리지 않는다', '고리가 꿈쩍도 않는다', '다이얼만 헛돌았다', '아니다 쪽지를 다시 본다'];
-      wrap.querySelector('.ad-open').addEventListener('click', function () {
+      root.querySelector('.ad-open').addEventListener('click', function () { submit(val.join(''), root.querySelector('.ad-lock')); });
+    }
+    var GAMES = {
+      lock: {
+        html: function (P) {
+          return '<p class="ad-h">자물쇠 옆에 남은 쪽지</p><ol class="ad-clues">' + P.clues.map(function (c) {
+            return '<li><span class="ad-g">' + c.g.map(function (x) { return '<i>' + x + '</i>'; }).join('') + '</span><span class="ad-t">' + c.text + '</span></li>';
+          }).join('') + '</ol>' + dialsHtml(P);
+        },
+        bind: bindDials
+      },
+      symbol: {
+        html: function (P) {
+          return '<div class="ad-chalk"><p>금고 옆 칠판</p><ol>' + P.clues.map(function (c) { return '<li>' + esc(c.text) + '</li>'; }).join('') + '</ol><i class="ad-chalk-stick"></i></div>' + dialsHtml(P);
+        },
+        bind: bindDials
+      },
+      clock: {
+        html: function (P) {
+          var ticks = '', nums = '';
+          for (var k = 0; k < 60; k++) { var a = k * 6 * Math.PI / 180, r1 = k % 5 ? 88 : 83; ticks += '<line x1="' + (100 + Math.sin(a) * r1).toFixed(1) + '" y1="' + (100 - Math.cos(a) * r1).toFixed(1) + '" x2="' + (100 + Math.sin(a) * 92).toFixed(1) + '" y2="' + (100 - Math.cos(a) * 92).toFixed(1) + '" class="' + (k % 5 ? 'mi' : 'ma') + '"/>'; }
+          for (var n = 1; n <= 12; n++) { var b = n * 30 * Math.PI / 180; nums += '<text x="' + (100 + Math.sin(b) * 70).toFixed(1) + '" y="' + (100 - Math.cos(b) * 70 + 5).toFixed(1) + '">' + n + '</text>'; }
+          return '<div class="ad-report"><div class="ad-report-h"><b>목격자 진술서</b><span>미루동 연립 관리실</span></div><p class="ad-report-q">거실 벽시계가 멈춰 있던 시각</p><ol>' +
+            P.clues.map(function (c) { return '<li>' + esc(c.text) + '</li>'; }).join('') + '</ol></div>' +
+            '<div class="ad-clockw"><svg class="ad-clock" viewBox="0 0 200 200" role="img" aria-label="바늘을 끌어서 맞추는 시계"><circle cx="100" cy="100" r="96" class="rim"/><circle cx="100" cy="100" r="92" class="face"/>' + ticks + nums +
+            '<line class="hh" x1="100" y1="100" x2="100" y2="52"/><line class="mh" x1="100" y1="100" x2="100" y2="22"/><circle cx="100" cy="100" r="4.5" class="pin"/></svg>' +
+            '<p class="ad-clock-read">지금 맞춘 시각 <b></b></p><p class="ad-clock-tip">긴바늘이나 짧은바늘 끝을 잡고 돌려요</p></div><button type="button" class="ad-open">이 시각이 맞다</button>';
+        },
+        bind: function (root, P, submit) {
+          var svg = root.querySelector('.ad-clock'), hh = svg.querySelector('.hh'), mh = svg.querySelector('.mh'), read = root.querySelector('.ad-clock-read b');
+          var h = 10, m = 10, drag = null;
+          function draw() {
+            var ma = m * 6, ha = (h % 12) * 30 + m * 0.5;
+            mh.setAttribute('transform', 'rotate(' + ma + ' 100 100)'); hh.setAttribute('transform', 'rotate(' + ha + ' 100 100)');
+            read.textContent = h + '시 ' + (m < 10 ? '0' : '') + m + '분';
+          }
+          function ang(e) { var b = svg.getBoundingClientRect(), x = e.clientX - b.left - b.width / 2, y = e.clientY - b.top - b.height / 2; return (Math.atan2(x, -y) * 180 / Math.PI + 360) % 360; }
+          svg.addEventListener('pointerdown', function (e) {
+            var a = ang(e), ma = m * 6, ha = (h % 12) * 30 + m * 0.5;
+            var dm = Math.min(Math.abs(a - ma), 360 - Math.abs(a - ma)), dh = Math.min(Math.abs(a - ha), 360 - Math.abs(a - ha));
+            var b = svg.getBoundingClientRect(), dist = Math.hypot(e.clientX - b.left - b.width / 2, e.clientY - b.top - b.height / 2) / (b.width / 2);
+            drag = dm <= dh || dist > 0.62 ? (dh < dm && dist < 0.62 ? 'h' : 'm') : 'h';
+            svg.setPointerCapture(e.pointerId); move(e);
+          });
+          function move(e) {
+            if (!drag) return;
+            var a = ang(e);
+            if (drag === 'm') { var nm = Math.round(a / 30) % 12 * 5; if (nm !== m) { m = nm; buzz(); } }
+            else { var nh = Math.round(a / 30) % 12; nh = nh === 0 ? 12 : nh; if (nh !== h) { h = nh; buzz(); } }
+            draw();
+          }
+          svg.addEventListener('pointermove', move);
+          svg.addEventListener('pointerup', function () { drag = null; });
+          svg.addEventListener('pointercancel', function () { drag = null; });
+          draw();
+          root.querySelector('.ad-open').addEventListener('click', function () { submit(h + ':' + m, root.querySelector('.ad-clockw')); });
+        }
+      },
+      drawer: {
+        html: function (P) {
+          var cells = '';
+          for (var n = 1; n <= P.R * P.C; n++) cells += '<button type="button" class="ad-dr' + (P.red.indexOf(n) >= 0 ? ' red' : P.open.indexOf(n) >= 0 ? ' open' : '') + '" data-n="' + n + '" aria-label="' + n + '번 서랍"><b>' + n + '</b></button>';
+          return '<div class="ad-notice"><p class="ad-notice-h">관리실 안내</p><p class="ad-notice-r">붉은 딱지 서랍과 이미 열린 서랍은 비어 있습니다 맞닿았다는 건 위아래나 양옆으로 붙어 있다는 뜻입니다</p><ol>' +
+            P.clues.map(function (c) { return '<li>' + esc(c.text) + '</li>'; }).join('') + '</ol></div>' +
+            '<div class="ad-cab2" style="--c:' + P.C + '">' + cells + '</div><p class="ad-cab-tip">열쇠가 들었을 서랍을 눌러 열어요</p>';
+        },
+        bind: function (root, P, submit) {
+          [].forEach.call(root.querySelectorAll('.ad-dr'), function (b) {
+            b.addEventListener('click', function () {
+              var n = +b.dataset.n;
+              if (b.classList.contains('red') || b.classList.contains('open') || b.classList.contains('tried')) { setMsg(b.classList.contains('tried') ? '이미 열어 본 서랍이에요' : '비어 있는 서랍이에요'); return; }
+              b.classList.add('pulled');
+              if (n === P.target) { b.classList.add('key'); setTimeout(function () { submit(P.answer, null); }, 650); }
+              else { b.classList.add('tried'); submit(String(n).padStart(2, '0'), b.parentNode); }
+            });
+          });
+        }
+      },
+      witness: {
+        html: function (P) {
+          var floors = '';
+          for (var f = 6; f >= 1; f--) {
+            var ps = P.people.map(function (p, i) { return { p: p, i: i }; }).filter(function (x) { return x.p.floor === f; });
+            floors += '<div class="ad-fl' + (ps.length ? '' : ' empty') + '"><span class="ad-fl-n">' + f + '층</span>' + (ps.length ? ps.map(function (x) {
+              return '<button type="button" class="ad-door" data-i="' + x.i + '"><span class="ad-door-p"><b>' + x.p.room + '호</b><small>' + esc(x.p.role) + '</small></span><span class="ad-bub">' + esc(x.p.say) + '</span></button>';
+            }).join('') : '<span class="ad-fl-dark">불 꺼진 집</span>') + '</div>';
+          }
+          return '<p class="ad-event">' + esc(P.event) + '</p><div class="ad-bldg">' + floors + '</div><p class="ad-rule-line">한 사람이 했고, 거짓말을 한 사람은 딱 한 명이에요 했다고 생각하는 집을 눌러요</p><button type="button" class="ad-open" disabled>집을 골라요</button>';
+        },
+        bind: function (root, P, submit) {
+          var pick = -1, go = root.querySelector('.ad-open');
+          [].forEach.call(root.querySelectorAll('.ad-door'), function (b) {
+            b.addEventListener('click', function () {
+              pick = +b.dataset.i; buzz();
+              [].forEach.call(root.querySelectorAll('.ad-door'), function (x) { x.classList.toggle('sel', x === b); });
+              go.disabled = false; go.textContent = P.people[pick].room + '호가 했다';
+            });
+          });
+          go.addEventListener('click', function () { if (pick >= 0) submit(String(P.people[pick].room), root.querySelector('.ad-bldg')); });
+        }
+      },
+      order: {
+        html: function (P) {
+          var items = ['생수 하나', '세탁 코인', '인화 한 장', '등기 우편', '소화제', '식빵 반 줄', '안개꽃 한 단', '못 한 봉지'];
+          var start = P.shops.map(function (_, i) { return i; }); if (start.join('') === P.answer) start.reverse(); // 처음부터 정답 순서로 놓이지 않게
+          return '<div class="ad-memo"><p>주머니에서 같이 나온 메모</p><ol>' + P.clues.map(function (c) { return '<li>' + esc(c.text) + '</li>'; }).join('') + '</ol></div>' +
+            '<p class="ad-h ad-h-dark">들른 순서대로 위에서부터 놓아요 두 장을 차례로 누르면 자리가 바뀌어요</p><ol class="ad-rcpts">' + start.map(function (i) {
+              return '<li><button type="button" class="ad-rc" data-i="' + i + '"><span class="ad-rc-no"></span><span class="ad-rc-b"><b>' + esc(P.shops[i]) + '</b><small>' + items[SHOPS_IDX(P.shops[i])] + '</small></span><span class="ad-rc-bar"></span></button></li>';
+            }).join('') + '</ol><button type="button" class="ad-open">이 순서가 맞다</button>';
+        },
+        bind: function (root, P, submit) {
+          var list = root.querySelector('.ad-rcpts'), sel = null;
+          function nums() { [].forEach.call(list.querySelectorAll('.ad-rc-no'), function (n, k) { n.textContent = k + 1; }); }
+          list.addEventListener('click', function (e) {
+            var b = e.target.closest('.ad-rc'); if (!b) return; buzz();
+            if (!sel) { sel = b; b.classList.add('sel'); return; }
+            if (sel === b) { b.classList.remove('sel'); sel = null; return; }
+            var la = sel.parentNode, lb = b.parentNode; la.appendChild(b); lb.appendChild(sel);
+            sel.classList.remove('sel'); [sel, b].forEach(function (x) { x.classList.remove('swap'); void x.offsetWidth; x.classList.add('swap'); }); sel = null; nums();
+          });
+          nums();
+          root.querySelector('.ad-open').addEventListener('click', function () { submit([].map.call(list.querySelectorAll('.ad-rc'), function (b) { return b.dataset.i; }).join(''), list); });
+        }
+      },
+      'switch': {
+        html: function (P) {
+          var lamps = '', sw = '', plate = '';
+          for (var f = 4; f >= 0; f--) lamps += '<div class="ad-lamp' + (P.start[f] ? ' on' : '') + '" data-f="' + f + '"><i></i><span>' + (f + 1) + '층</span></div>';
+          for (var j = 0; j < P.wires.length; j++) {
+            sw += '<button type="button" class="ad-sw" data-j="' + j + '" aria-pressed="false"><span class="ad-sw-k"><i></i></span><b>' + String.fromCharCode(65 + j) + '</b></button>';
+            plate += '<li><b>' + String.fromCharCode(65 + j) + '</b><span>' + P.wires[j].map(function (x) { return (x + 1) + '층'; }).join(' ') + '</span></li>';
+          }
+          return '<div class="ad-panel"><div class="ad-lamps">' + lamps + '</div><div class="ad-plate"><p>배선표 스위치를 올리면 적힌 층 불이 켜졌다 꺼졌다 바뀐다</p><ul>' + plate + '</ul></div>' +
+            '<div class="ad-sws">' + sw + '</div></div><button type="button" class="ad-open">전원 넣기</button>';
+        },
+        bind: function (root, P, submit) {
+          var ups = P.wires.map(function () { return 0; });
+          function lamps(st) { [].forEach.call(root.querySelectorAll('.ad-lamp'), function (l) { l.classList.toggle('on', !!st[+l.dataset.f]); }); }
+          [].forEach.call(root.querySelectorAll('.ad-sw'), function (b) {
+            b.addEventListener('click', function () { var j = +b.dataset.j; ups[j] ^= 1; b.setAttribute('aria-pressed', ups[j] ? 'true' : 'false'); buzz(); lamps(P.start); root.querySelector('.ad-panel').classList.remove('tested'); });
+          });
+          root.querySelector('.ad-open').addEventListener('click', function () {
+            var st = DL.switchResult(P, ups), panel = root.querySelector('.ad-panel'); panel.classList.add('tested'); lamps(st);
+            var on = st.filter(function (x) { return x; }).length; submit(ups.join(''), panel, on ? on + '개 층만 불이 들어왔다' : '불이 하나도 안 들어왔다');
+          });
+        }
+      }
+    };
+    var SHOP_LIST = ['편의점', '빨래방', '사진관', '우체국', '약국', '빵집', '꽃집', '철물점'];
+    function SHOPS_IDX(n) { return Math.max(0, SHOP_LIST.indexOf(n)); }
+    var setMsg = function () {};
+
+    var wrap = el('div', 'ad-wrap'); wrap.hidden = true; d.body.appendChild(wrap);
+    var timer = 0;
+    function openDaily() {
+      var day = today(), P = DL.make(day), v = dailyData(), rec = v.days[day] || { tries: 0, hint: false, start: Date.now() };
+      if (!v.days[day]) { v.days[day] = rec; store(DKEY, v); }
+      var tt = new Date(day + 'T12:00:00'), G = GAMES[P.type] || GAMES.lock;
+      var dateLine = (tt.getMonth() + 1) + '월 ' + tt.getDate() + '일 ' + DAYS[tt.getDay()] + '요일 ' + P.kind.name;
+      wrap.className = 'ad-wrap ad-k-' + P.type + (P.image ? ' has-photo' : '');
+      wrap.innerHTML =
+        '<div class="ad-top"><button type="button" class="ad-x" aria-label="닫기"></button><p>오늘의 자물쇠</p><span></span></div>' +
+        '<div class="ad-body">' + (P.image ? '<div class="ad-scene"><img src="' + P.image + '" alt=""><div><small>' + dateLine + '</small><b>' + esc(P.title) + '</b><span>' + esc(P.how) + '</span></div></div>'
+          : '<div class="ad-head"><small>' + dateLine + '</small><b>' + esc(P.title) + '</b><span>' + esc(P.how) + '</span></div>') +
+        '<div class="ad-game">' + G.html(P) + '<p class="ad-msg" role="status"></p><button type="button" class="ad-hint">힌트 보기</button></div>' +
+        '<div class="ad-done" hidden></div></div>';
+      wrap.scrollTop = 0;
+      wrap.hidden = false; requestAnimationFrame(function () { wrap.classList.add('open'); });
+      history.pushState({ adOpen: 1 }, '');
+      var msg = wrap.querySelector('.ad-msg'), game = wrap.querySelector('.ad-game');
+      setMsg = function (t) { msg.textContent = t; };
+      var topBar = wrap.querySelector('.ad-top');
+      wrap.onscroll = function () { topBar.classList.toggle('solid', wrap.scrollTop > 120); };
+      var NO = { lock: ['철컥 걸린다 열리지 않는다', '고리가 꿈쩍도 않는다', '다이얼만 헛돌았다', '아니다 쪽지를 다시 본다'], symbol: ['금고 문이 꿈쩍도 않는다', '다이얼만 헛돌았다', '칠판을 다시 본다'],
+        clock: ['진술과 안 맞는다', '그 시각은 아니었다고 한다', '진술서를 다시 읽는다'], drawer: ['비어 있다', '먼지만 있다', '여기도 아니다'], witness: ['그 집은 아니었다', '말이 안 맞는다', '증언을 다시 듣는다'],
+        order: ['순서가 안 맞는다', '영수증 시각이 꼬인다', '메모를 다시 본다'], 'switch': [] };
+      function submit(ans, shakeEl, extra) {
         var vv = dailyData(), r = vv.days[day] || rec;
         r.tries = (r.tries || 0) + 1;
-        if (val.join('') === P.secret.join('')) {
+        if (ans === P.answer) {
           var before = keyInfo().earned;
           r.solved = true; r.time = Math.round((Date.now() - (r.start || Date.now())) / 1000); vv.days[day] = r; store(DKEY, vv);
           vib([20, 40, 60]);
-          finish(r, false, keyInfo().earned > before);
+          setTimeout(function () { finish(r, false, keyInfo().earned > before); }, P.type === 'switch' ? 700 : 0);
         } else {
           vv.days[day] = r; store(DKEY, vv);
-          msg.textContent = NO[(r.tries - 1) % NO.length];
-          var lk = wrap.querySelector('.ad-lock'); lk.classList.remove('shake'); void lk.offsetWidth; lk.classList.add('shake');
+          var L = NO[P.type] || NO.lock;
+          msg.textContent = extra || L[(r.tries - 1) % L.length];
+          if (shakeEl) { shakeEl.classList.remove('shake'); void shakeEl.offsetWidth; shakeEl.classList.add('shake'); }
           vib(60);
         }
-      });
-      wrap.querySelector('.ad-hint').addEventListener('click', function () {
+      }
+      G.bind(game, P, submit);
+      game.querySelector('.ad-hint').addEventListener('click', function () {
         var vv = dailyData(), r = vv.days[day] || rec;
-        var pos = DL.hash(day + 'hint') % P.L;
         r.hint = true; vv.days[day] = r; store(DKEY, vv);
-        msg.textContent = P.hint(pos);
+        msg.textContent = P.hint();
         this.disabled = true; this.textContent = '힌트를 봤어요';
       });
-      if (rec.hint) { var hb = wrap.querySelector('.ad-hint'); hb.click(); }
+      if (rec.hint) game.querySelector('.ad-hint').click();
       if (rec.solved) finish(rec, true, false);
       wrap.querySelector('.ad-x').addEventListener('click', closeDaily);
 
       function finish(r, already, gotKey) {
         var vv = dailyData(), st = streak(vv), ki = keyInfo();
-        wrap.querySelector('.ad-lock').hidden = true;
+        wrap.querySelector('.ad-game').hidden = true;
         var box = wrap.querySelector('.ad-done'); box.hidden = false;
         var m = Math.floor((r.time || 0) / 60), s = (r.time || 0) % 60;
-        box.innerHTML = '<div class="ad-stamp' + (r.hint ? ' silver' : '') + (already ? '' : ' pop') + '"><b>해제</b><small>' + esc(stampText(P)) + '</small></div>' +
+        box.innerHTML = '<div class="ad-stamp' + (r.hint ? ' silver' : '') + (already ? '' : ' pop') + '"><b>해제</b><small>' + esc(P.stamp) + '</small></div>' +
           '<div class="ad-res"><span><b>' + (r.tries || 1) + '번</b>시도</span>' + (r.time ? '<span><b>' + (m ? m + '분 ' : '') + s + '초</b>걸린 시간</span>' : '') + '<span><b>' + st + '일</b>연속</span></div>' +
           (gotKey ? '<div class="ad-gotkey"><i></i><span><b>열쇠 하나를 얻었어요</b><small>사건 파일의 봉인된 문서를 하나 열 수 있어요</small></span></div>'
             : '<p class="ad-keyline"><i></i>다음 열쇠까지 <b>' + ki.left + '일</b></p>') +
