@@ -891,3 +891,8 @@ html.is-app .ev-toast.on{transform:none;opacity:1}
 .ab-c.lock{color:#3c4248}
 .ab-c.lock b{opacity:.6}
 .ab-c.nudge{animation:ad-shake .35s}
+.mr-note{margin:18px var(--pad) 0;padding:10px 14px;border-radius:8px;background:var(--paper);color:var(--paper-ink);font-size:14px;font-weight:700}
+.mr-note + .mr-frame{margin-top:10px}
+.fm-card{width:auto}
+.mr-note{margin:18px var(--pad) 0;padding:10px 14px;border-radius:8px;background:var(--paper);color:var(--paper-ink);font-size:14px;font-weight:700}
+.mr-note + .mr-frame{margin-top:10px}

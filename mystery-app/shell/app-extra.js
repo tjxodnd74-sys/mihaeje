@@ -210,23 +210,25 @@
       // 필름 겹치기 — 위 필름을 끌어 아래 필름에 겹친다 (중급부터 뒤집기)
       film: {
         html: function (P) {
-          var w = 22 + P.L * 56 + 8;
           function svg(segsList, xf) {
+            var w = 22 + segsList.length * 56 + 8;
             var g = ''; segsList.forEach(function (segs, k) { segs.forEach(function (sg) { g += segPath(sg, 22 + k * 56, 26, 38, 62); }); });
             var holes = ''; for (var i = 0; i * 20 + 17 < w; i++) holes += '<rect x="' + (8 + i * 20) + '" y="5" width="9" height="7" rx="1.5"/><rect x="' + (8 + i * 20) + '" y="102" width="9" height="7" rx="1.5"/>';
             var t = xf === 'x' ? ' transform="translate(' + w + ' 0) scale(-1 1)"' : xf === 'xy' ? ' transform="translate(' + w + ' 114) scale(-1 -1)"' : '';
             return '<svg viewBox="0 0 ' + w + ' 114" aria-hidden="true"><rect class="fm-base" x="0" y="0" width="' + w + '" height="114" rx="4"/><g class="fm-holes">' + holes + '</g><g class="fm-ink"' + t + '>' + g + '</g></svg>';
           }
-          return '<div class="fm-stage" style="--fw:' + Math.min(100, w / 3.1) + '%"><div class="fm-card fa">' + svg(P.A, '') + '</div><div class="fm-card fb">' + svg(P.B, P.flip) + '</div></div>' +
+          return '<div class="fm-stage"><div class="fm-card fa" data-w="' + (30 + P.A.length * 56) + '">' + svg(P.A, '') + '</div><div class="fm-card fb" data-w="' + (30 + P.B.length * 56) + '">' + svg(P.B, P.flip) + '</div></div>' +
             '<div class="fm-tools"><button type="button" class="fm-fx">좌우 뒤집기</button><button type="button" class="fm-fy">위아래 뒤집기</button><button type="button" class="fm-reset">제자리</button></div>' + dialsHtml(P);
         },
         bind: function (root, P, submit) {
           var st = root.querySelector('.fm-stage'), a = st.querySelector('.fa'), b = st.querySelector('.fb'), fx = false, fy = false, x = 0, y = 0, drag = null;
-          var needX = P.flip.indexOf('x') >= 0, needY = P.flip.indexOf('y') >= 0;
+          var needX = P.flip.indexOf('x') >= 0, needY = P.flip.indexOf('y') >= 0, unit = 1;
+          function size() { var maxW = Math.max(+a.dataset.w, +b.dataset.w); unit = (st.clientWidth - 32) / maxW; a.style.width = (+a.dataset.w * unit) + 'px'; b.style.width = (+b.dataset.w * unit) + 'px'; }
+          function tx() { return -(P.shift || 0) * 56 * unit; }
           function place() { b.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + (fx ? -1 : 1) + ',' + (fy ? -1 : 1) + ')'; }
-          function home() { x = Math.max(0, st.clientWidth - b.offsetWidth - 32); y = st.clientHeight - b.offsetHeight - 32; st.classList.remove('aligned'); place(); }
+          function home() { size(); x = Math.max(0, st.clientWidth - b.offsetWidth - 32) / 2; y = st.clientHeight - b.offsetHeight - 32; st.classList.remove('aligned'); place(); }
           function check() {
-            if (fx === needX && fy === needY && Math.abs(x) < 16 && Math.abs(y) < 16) { x = 0; y = 0; place(); if (!st.classList.contains('aligned')) { st.classList.add('aligned'); vib([10, 30, 10]); } }
+            if (fx === needX && fy === needY && Math.abs(x - tx()) < 16 && Math.abs(y) < 16) { x = tx(); y = 0; place(); if (!st.classList.contains('aligned')) { st.classList.add('aligned'); vib([10, 30, 10]); } }
             else st.classList.remove('aligned');
           }
           b.addEventListener('pointerdown', function (e) { drag = { sx: e.clientX - x, sy: e.clientY - y }; b.setPointerCapture(e.pointerId); b.classList.add('lift'); });
@@ -238,7 +240,7 @@
           root.querySelector('.fm-reset').addEventListener('click', function () { fx = fy = false; home(); });
           requestAnimationFrame(home);
           bindDials(root, P, submit);
-          root.__film = { state: function () { return { x: x, y: y, fx: fx, fy: fy }; } };
+          root.__film = { state: function () { return { x: x, y: y, fx: fx, fy: fy, tx: tx() }; } };
         }
       },
       // 손전등 — 어두운 판을 훑으면 숨은 숫자가 비친다
@@ -298,7 +300,11 @@
           var S = 300, svg = '<svg viewBox="0 0 300 300" class="ct-svg" aria-label="모양이 흩어진 판">';
           P.items.forEach(function (it) { svg += shape(it.shape, it.hex, it.x * S, it.y * S, it.sz * S, it.rot); });
           svg += '</svg>';
-          var labels = P.asks.map(function (a) { return '<svg viewBox="-12 -12 24 24" class="ct-ico" aria-label="' + a.label + '">' + shape(a.shape, a.hex, 0, 0, 10, 0) + '</svg>'; });
+          var labels = P.asks.map(function (a) {
+            var inner = a.kind === 'shape' ? shape(a.shape, 'none', 0, 0, 9.5, 0).replace('fill="none"', 'fill="none" stroke="#1d1f23" stroke-width="2.2" stroke-linejoin="round"')
+              : a.kind === 'color' ? '<circle cx="0" cy="0" r="10" fill="' + a.hex + '"/><path d="M0-6v12M-5.2-3l10.4 6M-5.2 3l10.4-6" stroke="#fff" stroke-width="2" stroke-linecap="round"/>' : shape(a.shape, a.hex, 0, 0, 10, 0);
+            return '<svg viewBox="-12 -12 24 24" class="ct-ico" aria-label="' + a.label + '">' + inner + '</svg>';
+          });
           return '<div class="ct-board">' + svg + '</div>' + dialsHtml(P, labels);
         },
         bind: bindDials
@@ -319,9 +325,11 @@
             ic.font = '700 22px AppSans, sans-serif'; ic.fillText(P.start + '에서 출발', W * 0.08, H * 0.24);
             var n = P.arrows.length, cols = Math.min(n, 6), cw = (W * 0.84) / cols;
             P.arrows.forEach(function (a, i) {
-              var cx = W * 0.08 + cw * i + cw / 2, cy = H * 0.6, L = Math.min(cw, 56) * 0.36, dx = { '→': 1, '←': -1 }[a] || 0, dy = { '↓': 1, '↑': -1 }[a] || 0;
+              var ch = a.charAt(0), dbl = a.length > 1;
+              var cx = W * 0.08 + cw * i + cw / 2, cy = H * 0.6, L = Math.min(cw, 56) * 0.36, dx = { '→': 1, '←': -1 }[ch] || 0, dy = { '↓': 1, '↑': -1 }[ch] || 0;
               ic.lineWidth = 5; ic.beginPath(); ic.moveTo(cx - dx * L, cy - dy * L); ic.lineTo(cx + dx * L, cy + dy * L); ic.stroke();
-              var hx = cx + dx * L, hy = cy + dy * L, px = -dy, py = dx; ic.beginPath(); ic.moveTo(hx - dx * 11 + px * 9, hy - dy * 11 + py * 9); ic.lineTo(hx, hy); ic.lineTo(hx - dx * 11 - px * 9, hy - dy * 11 - py * 9); ic.stroke();
+              var px = -dy, py = dx;
+              [0, dbl ? 10 : -1].forEach(function (back) { if (back < 0) return; var hx = cx + dx * (L - back), hy = cy + dy * (L - back); ic.beginPath(); ic.moveTo(hx - dx * 11 + px * 9, hy - dy * 11 + py * 9); ic.lineTo(hx, hy); ic.lineTo(hx - dx * 11 - px * 9, hy - dy * 11 - py * 9); ic.stroke(); });
             });
             gra = d.createElement('canvas'); gra.width = cv.width; gra.height = cv.height;
             var gc = gra.getContext('2d'); gc.fillStyle = 'rgba(52,54,60,.86)'; gc.fillRect(0, 0, gra.width, gra.height); gc.lineCap = 'round';
@@ -358,11 +366,11 @@
       mirror: {
         html: function (P) {
           var g = P.g, cell = 300 / g;
-          var face = '<rect width="300" height="300" fill="#1d2126"/><g transform="translate(25 25) scale(1.25)">' + clockFace(P.h, P.m, P.mirrored) + '</g>' +
+          var face = '<rect width="300" height="300" fill="#1d2126"/><g transform="translate(25 25) scale(1.25)">' + clockFace(P.dh, P.dm, P.mirrored) + '</g>' +
             '<g' + (P.mirrored ? ' transform="translate(300 0) scale(-1 1)"' : '') + '><text x="150" y="292" text-anchor="middle" font-family="sans-serif" font-weight="800" font-size="13" letter-spacing="3" fill="#8c949c">MIRU CLOCK</text><rect x="12" y="12" width="34" height="8" rx="2" fill="#cf2a1f"/></g>';
           var tiles = '';
           for (var k = 0; k < g * g; k++) { var tx = (k % g) * cell, ty = Math.floor(k / g) * cell; tiles += '<button type="button" class="mr-t" data-k="' + k + '" style="--r:' + P.rot[k] * 90 + 'deg" aria-label="조각 ' + (k + 1) + '"><svg viewBox="' + tx + ' ' + ty + ' ' + cell + ' ' + cell + '">' + face + '</svg></button>'; }
-          return '<div class="mr-frame"><div class="mr-grid" style="--g:' + g + '">' + tiles + '</div></div><div class="mr-after" hidden>' + clockSetterHtml('이 시각이 맞다') + '</div>';
+          return (P.fast ? '<p class="mr-note">이 시계는 ' + P.fast + '분 빠르게 맞춰져 있다</p>' : '') + '<div class="mr-frame"><div class="mr-grid" style="--g:' + g + '">' + tiles + '</div></div><div class="mr-after" hidden>' + clockSetterHtml('이 시각이 맞다') + '</div>';
         },
         bind: function (root, P, submit) {
           var rot = P.rot.slice(), grid = root.querySelector('.mr-grid'), after = root.querySelector('.mr-after');
@@ -390,7 +398,12 @@
           function numOf(t) { return ((Math.round(-t / 9) % 40) + 40) % 40; }
           function ang(e) { var b = dial.getBoundingClientRect(); return Math.atan2(e.clientX - b.left - b.width / 2, -(e.clientY - b.top - b.height / 2)) * 180 / Math.PI; }
           function pulse(big) { ear.classList.remove('hit', 'tick'); void ear.offsetWidth; ear.classList.add(big ? 'hit' : 'tick'); }
-          function onNum(n2, dd) { var big = stage < N && dd === need(stage) && n2 === P.combo[stage]; click(big ? 0.12 : 0.025, big ? 420 : 2200, big ? 0.06 : 0.015); pulse(big); if (big) vib(25); }
+          function onNum(n2, dd) {
+            var big = stage < N && dd === need(stage) && n2 === P.combo[stage];
+            // 고급: 근처 눈금(±1·2)에서도 중간 크기 딸깍이 난다
+            var dist = stage < N ? Math.min((n2 - P.combo[stage] + 40) % 40, (P.combo[stage] - n2 + 40) % 40) : 99, mid = !big && P.noisy && dist > 0 && dist <= 2;
+            click(big ? 0.12 : mid ? 0.07 : 0.025, big ? 420 : mid ? 700 : 2200, big ? 0.06 : mid ? 0.04 : 0.015); pulse(big || mid); if (big) vib(25); else if (mid) vib(10);
+          }
           function turnTo(t) {
             var dd = t > theta ? 1 : -1, before = num;
             if (dir && dd !== dir && moved > 4) {
