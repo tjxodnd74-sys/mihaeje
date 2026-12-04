@@ -16,7 +16,7 @@ canvas{position:absolute;inset:0}
 .fx{position:absolute;font-weight:900;color:#fff;-webkit-text-stroke:10px #000;paint-order:stroke fill;z-index:4;white-space:nowrap;display:none}
 #mirror{position:absolute;left:50%;top:520px;width:380px;height:110px;transform:translateX(-50%);border-radius:30px;background:#20252c;border:8px solid #111;overflow:hidden;z-index:3;box-shadow:0 10px 24px rgba(0,0,0,.5)}
 #mirror .hl{position:absolute;top:30px;width:50px;height:50px;border-radius:50%;background:radial-gradient(#fffbe0,#ffe14a 45%,rgba(255,225,74,0) 70%);opacity:0}
-#brand{position:absolute;left:0;right:0;top:1250px;text-align:center;font-size:46px;font-weight:900;color:#fff;-webkit-text-stroke:9px #000;paint-order:stroke fill;opacity:0;z-index:5}
+#brand{position:absolute;left:0;right:0;top:1720px;text-align:center;font-size:46px;font-weight:900;color:#fff;-webkit-text-stroke:9px #000;paint-order:stroke fill;opacity:0;z-index:5}
 #flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:6;pointer-events:none}
 </style>
 <script type="importmap">{"imports":{"three":"./three/build/three.module.js","three/addons/":"./three/examples/jsm/"}}</script>
@@ -39,6 +39,7 @@ canvas{position:absolute;inset:0}
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 const S = window.SPEC, M = S.m;
 const W = 1080, H = 1920;
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
@@ -101,11 +102,51 @@ const sg = document.createElement('canvas'); sg.width = 512; sg.height = 256; co
 const sgn = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.8), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sg) })); sgn.material.map.colorSpace = THREE.SRGBColorSpace; sgn.position.set(RO + 0.4, 1.9, 1.2); sgn.rotation.y = -Math.PI / 2; scene.add(sgn);
 // car model (for top-down cut)
 const loader = new GLTFLoader();
-const CAR = await new Promise(r => loader.load('glb/sedan.glb', g => r(g.scene)));
-{ const bb = new THREE.Box3().setFromObject(CAR); const s = 4.6 / (bb.max.z - bb.min.z); CAR.scale.setScalar(s); scene.add(CAR); }
+// custom cute car with see-through glass + driver character (local: faces +z, left = +x)
+const CAR = new THREE.Group(); scene.add(CAR);
+const sm = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.45, ...o });
+const body = new THREE.Mesh(new RoundedBoxGeometry(1.84, 0.72, 4.1, 4, 0.22), sm(0xe2483a)); body.position.y = 0.68; CAR.add(body);
+const glassM = new THREE.MeshStandardMaterial({ color: 0xbfe6ff, transparent: true, opacity: 0.18, roughness: 0.05, depthWrite: false, side: THREE.DoubleSide });
+const cab = new THREE.Mesh(new THREE.BoxGeometry(1.64, 0.62, 2.0), glassM); cab.position.set(0, 1.34, -0.25); CAR.add(cab);
+const roof = new THREE.Mesh(new RoundedBoxGeometry(1.7, 0.1, 2.1, 3, 0.04), sm(0xe2483a)); roof.position.set(0, 1.68, -0.25); CAR.add(roof);
+for (const [x, z] of [[0.8, 0.72], [-0.8, 0.72], [0.8, -1.22], [-0.8, -1.22]]) { const pl = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.64, 0.08), sm(0xc23a2e)); pl.position.set(x, 1.36, z); CAR.add(pl); }
+for (const [x, z] of [[0.86, 1.3], [-0.86, 1.3], [0.86, -1.32], [-0.86, -1.32]]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.28, 20), sm(0x22252b)); w.rotation.z = Math.PI / 2; w.position.set(x, 0.36, z); CAR.add(w); const hc = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.3, 14), sm(0xcfd3d8)); hc.rotation.z = Math.PI / 2; hc.position.set(x, 0.36, z); CAR.add(hc); }
+for (const x of [0.55, -0.55]) { const hl = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.14, 0.05), new THREE.MeshBasicMaterial({ color: 0xfff6d0 })); hl.position.set(x, 0.78, 2.06); CAR.add(hl); const tl = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.12, 0.05), new THREE.MeshBasicMaterial({ color: 0xff3030 })); tl.position.set(x, 0.82, -2.06); CAR.add(tl); }
+// driver
+const DRV = new THREE.Group(); DRV.position.set(0.42, 0, -0.1); CAR.add(DRV);
+const skin = sm(0xffd3ad, { roughness: 0.6 });
+const head = new THREE.Mesh(new THREE.SphereGeometry(0.27, 32, 24), skin); head.position.set(0, 1.3, 0); DRV.add(head);
+for (const x of [-0.17, 0.17]) { const ear = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 10), skin); ear.position.set(x * 1.45, 1.32, -0.02); DRV.add(ear); }
+const hair = new THREE.Mesh(new THREE.SphereGeometry(0.28, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.42), sm(0x3a2a22)); hair.position.set(0, 1.31, -0.02); hair.rotation.x = -0.25; DRV.add(hair);
+const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.25, 6, 12), sm(0x4f7dd6)); torso.position.set(0, 0.92, -0.05); DRV.add(torso);
+const SW = new THREE.Group(); SW.position.set(0, 1.0, 0.42); SW.rotation.x = -0.9; DRV.add(SW);
+SW.add(new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.03, 8, 24), sm(0x22252b)));
+const hands = []; for (const a of [2.4, 0.74]) { const h = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 10), skin); h.position.set(Math.cos(a) * 0.17, Math.sin(a) * 0.17, 0.02); SW.add(h); hands.push(h); }
+const fcv = document.createElement('canvas'); fcv.width = fcv.height = 256; const fctx = fcv.getContext('2d');
+const faceTex = new THREE.CanvasTexture(fcv); faceTex.colorSpace = THREE.SRGBColorSpace;
+const facePl = new THREE.Mesh(new THREE.CircleGeometry(0.2, 32), new THREE.MeshBasicMaterial({ map: faceTex, transparent: true })); facePl.position.set(0, 1.28, 0.262); DRV.add(facePl);
+const sweatM = new THREE.MeshStandardMaterial({ color: 0x7cc8ff, roughness: 0.2 });
+const drops = []; for (const [x, y] of [[0.22, 1.5], [-0.25, 1.42], [0.28, 1.25]]) { const d = new THREE.Mesh(new THREE.SphereGeometry(0.028, 12, 10), sweatM); d.scale.set(1, 1.5, 1); d.position.set(x * 0.9, y, 0.2); DRV.add(d); drops.push(d); }
+function drawFace(fe) {
+  const c = fctx; c.clearRect(0, 0, 256, 256); c.lineCap = 'round'; c.strokeStyle = '#000'; c.fillStyle = '#000';
+  const X = v => 128 + v * 0.62, Y = v => 128 + v * 0.62;
+  c.globalAlpha = 0.55; c.fillStyle = '#ff9e9e'; for (const x of [-70, 70]) { c.beginPath(); c.ellipse(X(x), Y(40), 18, 11, 0, 0, Math.PI * 2); c.fill(); } c.globalAlpha = 1; c.fillStyle = '#000';
+  const dot = (x, y, r) => { c.beginPath(); c.arc(X(x), Y(y), r, 0, Math.PI * 2); c.fill(); };
+  const big = (x, y, r, pr) => { c.fillStyle = '#fff'; c.beginPath(); c.arc(X(x), Y(y), r, 0, Math.PI * 2); c.fill(); c.lineWidth = 6; c.stroke(); c.fillStyle = '#000'; dot(x, y, pr); };
+  const wavy = y => { c.lineWidth = 7; c.beginPath(); c.moveTo(X(-40), Y(y)); for (let i = 0; i < 4; i++) c.quadraticCurveTo(X(-35 + i * 20), Y(y - 12), X(-30 + i * 20), Y(y)); c.stroke(); };
+  if (fe === 'calm') { dot(-55, -20, 10); dot(55, -20, 10); c.lineWidth = 7; c.beginPath(); c.moveTo(X(-30), Y(50)); c.quadraticCurveTo(X(0), Y(72), X(30), Y(50)); c.stroke(); }
+  if (fe === 'tense') { dot(-55, -20, 11); dot(55, -20, 11); c.lineWidth = 7; c.beginPath(); c.moveTo(X(-85), Y(-60)); c.lineTo(X(-30), Y(-48)); c.moveTo(X(85), Y(-60)); c.lineTo(X(30), Y(-48)); c.stroke(); wavy(60); }
+  if (fe === 'scared') { big(-55, -22, 20, 7); big(55, -22, 20, 7); wavy(66); }
+  if (fe === 'panic') { big(-55, -28, 23, 5); big(55, -28, 23, 5); c.fillStyle = '#5a1d1d'; c.beginPath(); c.ellipse(X(0), Y(68), 19, 24, 0, 0, Math.PI * 2); c.fill(); c.lineWidth = 6; c.stroke(); }
+  if (fe === 'relief') { c.lineWidth = 8; c.beginPath(); c.moveTo(X(-80), Y(-18)); c.quadraticCurveTo(X(-55), Y(-40), X(-30), Y(-18)); c.moveTo(X(30), Y(-18)); c.quadraticCurveTo(X(55), Y(-40), X(80), Y(-18)); c.stroke(); c.lineWidth = 7; c.beginPath(); c.moveTo(X(-26), Y(58)); c.quadraticCurveTo(X(0), Y(70), X(26), Y(58)); c.stroke(); }
+  faceTex.needsUpdate = true;
+  const n = { calm: 0, tense: 1, scared: 3, panic: 3, relief: 1 }[fe]; drops.forEach((d, i) => d.visible = i < n);
+}
+drawFace('calm');
 const CAR2 = await new Promise(r => loader.load('glb/suv.glb', g => r(g.scene)));
 { const bb = new THREE.Box3().setFromObject(CAR2); const s2 = 4.6 / (bb.max.z - bb.min.z); CAR2.scale.setScalar(s2); scene.add(CAR2); }
 const HL = []; for (const sx of [-0.6, 0.6]) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 8), new THREE.MeshBasicMaterial({ color: 0xfff6c0 })); scene.add(m); HL.push([m, sx]); }
+const camL = new THREE.PointLight(0xffffff, 0, 8, 1.2); scene.add(camL);
 const HLL = new THREE.PointLight(0xfff2b0, 0, 10, 1.5); scene.add(HLL);
 const hood = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.1, 1.7), mat(0xd94a3a, { side: THREE.FrontSide })); scene.add(hood);
 // path: s (distance) -> pos, tangent
@@ -134,6 +175,7 @@ const EX = {
 };
 let curFace = '';
 window.seek = async t => {
+  { let f0 = 'calm'; for (const [a, f] of M.face) if (t >= a) f0 = f; if (f0 !== curFace) { drawFace(f0); curFace = f0; } }
   const s = sAt(t); const { p, t: tan, th } = pathAt(s);
   const left = new THREE.Vector3(-tan.z, 0, tan.x).normalize().multiplyScalar(-1); // vector to the left of travel
   // left of travel: rotate tangent +90deg around y: (tz, 0, -tx)
@@ -141,28 +183,29 @@ window.seek = async t => {
   CAR.position.copy(p); CAR.rotation.y = Math.atan2(tan.x, tan.z);
   CEIL.visible = false; hood.visible = false; CAR.visible = true;
   // rear car
-  const s2 = s - M.gap2; const r2 = pathAt(Math.max(0, s2)); const on2 = t >= M.car2T && t < M.car2End;
+  const s2 = s - M.gap2; const r2 = pathAt(Math.max(0, s2)); const on2 = false;
   CAR2.visible = on2; CAR2.position.copy(r2.p); CAR2.rotation.y = Math.atan2(r2.t.x, r2.t.z);
   const hon = inR(t, M.honk); const fl = hon ? (Math.sin(t * 30) > 0 ? 1 : 0.2) : 0.35;
   for (const [m, sx] of HL) { const lv2 = new THREE.Vector3(r2.t.z, 0, -r2.t.x).normalize(); m.visible = on2; m.position.copy(r2.p).add(r2.t.clone().multiplyScalar(2.3)).add(lv2.multiplyScalar(sx)).add(new THREE.Vector3(0, 0.7, 0)); m.scale.setScalar(hon ? 1.6 : 1); }
-  HLL.intensity = on2 ? 6 * fl : 0; HLL.position.copy(r2.p).add(r2.t.clone().multiplyScalar(3.5)).add(new THREE.Vector3(0, 1, 0));
+  HLL.intensity = (t > M.honk[0] - 0.6 && t < M.honk[1] + 0.5) ? 9 * fl : 0; HLL.position.copy(r2.p).add(r2.t.clone().multiplyScalar(3.5)).add(new THREE.Vector3(0, 1, 0));
   // camera shots
-  const close = M.close.some(r => inR(t, r));
+  const ci = M.close.findIndex(r => inR(t, r)); const close = false;
   let cp, ct;
+  const out = new THREE.Vector3(p.x, 0, p.z).normalize();
   if (t < M.wideEnd) { const u = ease(t / M.wideEnd); cp = p.clone().add(new THREE.Vector3(lerp(5, 3.5, u), lerp(8.5, 9.5, u), lerp(7, 5.5, u))); ct = p.clone().add(new THREE.Vector3(-1.2, 0, -2.5)); }
-  else { const out = new THREE.Vector3(p.x, 0, p.z).normalize(); cp = p.clone().add(out.multiplyScalar(M.camOut)).add(new THREE.Vector3(0, M.camUp, 0)).add(tan.clone().multiplyScalar(-M.camBack)); ct = p.clone().add(tan.clone().multiplyScalar(1.5)).add(new THREE.Vector3(0, 0.3, 0)); }
+  else if (ci === 0 || ci === 3 || ci === 4) { const hw = p.clone().add(lv.clone().multiplyScalar(0.42)).add(new THREE.Vector3(0, 1.3, 0)).add(tan.clone().multiplyScalar(-0.1)); cp = hw.clone().add(new THREE.Vector3(tan.x, 0, tan.z).normalize().multiplyScalar(2.3)).add(lv.clone().multiplyScalar(0.1)).add(new THREE.Vector3(0, 0.05, 0)); ct = hw.clone().add(new THREE.Vector3(0, 0.05, 0)).add(lv.clone().multiplyScalar(-0.15)); }
+  else if (ci === 1) { cp = p.clone().add(tan.clone().multiplyScalar(6.5)).add(new THREE.Vector3(0, 4.2, 0)); ct = p.clone().add(new THREE.Vector3(0, 0.6, 0)); }
+  else if (ci === 2) { const mid = p.clone().lerp(r2.p, 0.5); cp = mid.clone().add(new THREE.Vector3(mid.x, 0, mid.z).normalize().multiplyScalar(1.5)).add(new THREE.Vector3(0, 8, 0)); ct = mid.clone(); }
+  else { cp = p.clone().add(out.clone().multiplyScalar(M.camOut)).add(new THREE.Vector3(0, M.camUp, 0)).add(tan.clone().multiplyScalar(-M.camBack)); ct = p.clone().add(tan.clone().multiplyScalar(1.5)).add(new THREE.Vector3(0, 0.3, 0)); }
   const sh = hon ? Math.sin(t * 80) * 0.12 * (1 - clamp((t - M.honk[0]) / 1)) : 0;
-  cam.position.copy(cp); cam.position.x += sh; cam.fov = 58; cam.updateProjectionMatrix(); cam.lookAt(ct);
+  cam.position.copy(cp); cam.position.x += sh; cam.fov = (ci === 0 || ci === 3 || ci === 4) ? 54 : 58; camL.position.copy(cam.position); camL.intensity = (ci === 0 || ci === 3 || ci === 4) ? 5 : 0; cam.updateProjectionMatrix(); cam.lookAt(ct);
   renderer.render(scene, cam);
-  // close-up overlay
-  $('cbg').style.opacity = close ? 1 : 0;
-  const F = $('face');
-  if (close) { F.style.left = '240px'; F.style.top = '620px'; F.style.width = '600px'; F.style.height = '600px'; }
-  else { F.style.left = '700px'; F.style.top = '560px'; F.style.width = '320px'; F.style.height = '320px'; }
-  // overlays
+  $('cbg').style.opacity = 0; $('face').style.display = 'none';
   // face
   let fe = 'calm'; for (const [a, f] of M.face) if (t >= a) fe = f;
-  if (fe !== curFace) { $('eyes').innerHTML = EX[fe].e; $('mouth').innerHTML = EX[fe].m; $('sweat').innerHTML = EX[fe].s; curFace = fe; }
+  if (fe !== curFace) { drawFace(fe); curFace = fe; }
+  head.position.y = 1.3 + (fe === 'panic' ? Math.sin(t * 60) * 0.015 : 0); DRV.rotation.y = fe === 'scared' ? Math.sin(t * 3) * 0.15 : 0; SW.rotation.z = (th > 0.05 && th < TH1 - 0.05) ? 0.9 + Math.sin(t * 5) * 0.08 : 0;
+  drops.forEach((d, i) => { d.position.y = [1.5, 1.42, 1.25][i] - ((t * 0.6 + i * 0.3) % 1) * 0.12; });
   const fs = (fe === 'panic' ? 1 + 0.06 * Math.sin(t * 60) : 1); const fy = fe === 'relief' ? 0 : Math.sin(t * 20) * (fe === 'scared' ? 6 : fe === 'tense' ? 3 : 0);
   $('face').style.transform = `translateY(${fy}px) scale(${fs})`;
   // fx texts
