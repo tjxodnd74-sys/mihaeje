@@ -62,9 +62,9 @@
       '<section class="ah-view" data-view="record" hidden><h1 class="ah-h1">사건 파일</h1><p class="ah-sub">끝까지 푼 이야기는 사건 파일로 모여요 기록은 이 기기에 저장돼요</p><div class="ah-record"></div></section>' +
       '<section class="ah-view" data-view="settings" hidden><h1 class="ah-h1">설정</h1><div class="ah-set"></div></section>' +
       '<nav class="ah-tabs" aria-label="앱 메뉴">' +
-        '<button type="button" data-tab="home" aria-current="page"><i style="--ico:var(--app-ico-home)"></i><span>홈</span></button>' +
-        '<button type="button" data-tab="record"><i style="--ico:var(--app-ico-record)"></i><span>사건 파일</span></button>' +
-        '<button type="button" data-tab="settings"><i style="--ico:var(--app-ico-gear)"></i><span>설정</span></button>' +
+        '<button type="button" data-tab="home" aria-current="page"><i style="--ico:var(--app-ico-home);--ico-on:var(--app-ico-home-on)"></i><span>홈</span></button>' +
+        '<button type="button" data-tab="record"><i style="--ico:var(--app-ico-record);--ico-on:var(--app-ico-record-on)"></i><span>사건 파일</span></button>' +
+        '<button type="button" data-tab="settings"><i style="--ico:var(--app-ico-gear);--ico-on:var(--app-ico-gear-on)"></i><span>설정</span></button>' +
       '</nav>' +
       '<div class="ah-sheet-wrap" hidden><div class="ah-sheet-dim"></div><div class="ah-sheet" role="dialog" aria-modal="true"></div></div>';
     d.body.appendChild(app);
@@ -85,12 +85,12 @@
     // 설정
     var set = app.querySelector('.ah-set');
     set.innerHTML =
-      '<div class="ah-group"><p class="ah-group-t">소리</p>' +
-        '<button type="button" class="ah-item" data-act="sound"><span>배경음·효과음</span><b class="ah-item-v" data-v="sound"></b></button></div>' +
+      '<div class="ah-group"><p class="ah-group-t">소리</p><div class="ah-list">' +
+        '<button type="button" class="ah-item" data-act="sound"><span>배경음과 효과음</span><b class="ah-item-v" data-v="sound"></b></button></div></div>' +
       '<div class="ah-group"><p class="ah-group-t">도움말</p><div class="ah-faq"></div></div>' +
-      '<div class="ah-group"><p class="ah-group-t">정보</p>' +
-        '<a class="ah-item" href="privacy.html"><span>개인정보처리방침</span><b>›</b></a>' +
-        '<div class="ah-item"><span>버전</span><b class="ah-item-v">' + esc(VER || '웹') + '</b></div></div>';
+      '<div class="ah-group"><p class="ah-group-t">정보</p><div class="ah-list">' +
+        '<a class="ah-item" href="privacy.html"><span>개인정보처리방침</span><i class="ah-go"></i></a>' +
+        '<div class="ah-item"><span>버전</span><b class="ah-item-v">' + esc(VER || '웹') + '</b></div></div></div>';
     if (guideFaq) set.querySelector('.ah-faq').appendChild(guideFaq);
     set.querySelector('[data-act="sound"]').addEventListener('click', function () {
       var s = audio && audio.querySelector('summary'); if (s) s.click();
@@ -151,14 +151,13 @@
 
       function card(c, wide) {
         var s = readState(c), badge = '';
-        if (s && s.solved) badge = '<span class="ah-badge done">완료</span>';
+        if (s && s.solved) badge = '<span class="ah-badge done">종결</span>';
         else if (s && s.started) badge = '<span class="ah-badge">진행 중</span>';
         var b = el('button', 'ah-card' + (wide ? ' wide' : ''));
         b.type = 'button';
         b.innerHTML = '<span class="ah-card-img"><img src="' + (wide ? cover(c, 480) : poster(c, 360)) + '" alt="' + esc(c.title) + '" loading="lazy" decoding="async">' + badge +
-          (wide ? '<span class="ah-card-name">' + esc(c.title) + '</span>' : '') +
-          (wide && s ? '<span class="ah-bar"><span style="width:' + Math.min(100, Math.round(100 * s.read / (c.docCount || 7))) + '%"></span></span>' : '') + '</span>' +
-          (wide ? '<span class="ah-card-sub">' + (s && s.started && !s.solved ? '자료 ' + s.read + '/' + (c.docCount || 7) : stars(c) + ' · ' + c.minutes + '분') + '</span>' : '');
+          (wide && s && s.started && !s.solved ? '<span class="ah-bar"><span style="width:' + Math.min(100, Math.round(100 * s.read / (c.docCount || 7))) + '%"></span></span>' : '') + '</span>' +
+          (wide ? '<span class="ah-card-name">' + esc(c.title) + '</span><span class="ah-card-sub">' + (s && s.started && !s.solved ? '<span>자료 ' + s.read + '/' + (c.docCount || 7) + ' 읽음</span>' : stars(c) + '<span>' + c.minutes + '분</span>') + '</span>' : '');
         b.addEventListener('click', function () { buzz(); openSheet(c); });
         return b;
       }
@@ -217,11 +216,11 @@
         var r = el('section', 'ah-row ah-spot');
         var c0 = list[0];
         r.innerHTML = '<div class="ah-spot-card"><img src="' + cover(c0, 960) + '" alt="" loading="lazy"><div class="ah-spot-shade"></div>' +
-          '<div class="ah-spot-copy"><p class="ah-spot-k">시리즈 · ' + list.length + '편</p><h3>' + esc(sr.title) + '</h3><p>' + esc(sr.description || '') + '</p>' +
+          '<div class="ah-spot-copy"><p class="ah-spot-k">시리즈 ' + list.length + '편</p><h3>' + esc(sr.title) + '</h3><p>' + esc(sr.description || '') + '</p>' +
           '<div class="ah-spot-eps"></div></div></div>';
         var eps = r.querySelector('.ah-spot-eps');
         list.forEach(function (c, i) {
-          var b = el('button', 'ah-spot-ep', '<b>' + (i + 1) + '</b>' + esc(c.title));
+          var b = el('button', 'ah-spot-ep', '<b>' + (i + 1) + '</b><span>' + esc(c.title) + '</span>');
           b.type = 'button'; b.addEventListener('click', function () { buzz(); openSheet(c); });
           eps.appendChild(b);
         });
