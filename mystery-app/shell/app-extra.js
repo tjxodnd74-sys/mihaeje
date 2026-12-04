@@ -129,11 +129,11 @@
     function openDaily() {
       var day = today(), P = DL.make(day), v = dailyData(), rec = v.days[day] || { tries: 0, hint: false, start: Date.now() };
       if (!v.days[day]) { v.days[day] = rec; store(DKEY, v); }
-      var place = P.place, tt = new Date(day + 'T12:00:00');
+      var tt = new Date(day + 'T12:00:00');
       var val = []; for (var i = 0; i < P.L; i++) val.push(0);
       wrap.innerHTML =
         '<div class="ad-top"><button type="button" class="ad-x" aria-label="닫기"></button><p>오늘의 자물쇠</p><span></span></div>' +
-        '<div class="ad-body"><div class="ad-scene"><img src="' + A.cover(A.byId[place[0]] || { id: place[0] }, 960) + '" alt=""><div><small>' + (tt.getMonth() + 1) + '월 ' + tt.getDate() + '일 ' + DAYS[tt.getDay()] + '요일 ' + P.kind.name + '</small><b>' + esc(P.title) + '</b><span>' + esc(P.how) + '</span></div></div>' +
+        '<div class="ad-body"><div class="ad-scene"><img src="' + P.image + '" alt=""><div><small>' + (tt.getMonth() + 1) + '월 ' + tt.getDate() + '일 ' + DAYS[tt.getDay()] + '요일 ' + P.kind.name + '</small><b>' + esc(P.title) + '</b><span>' + esc(P.how) + '</span></div></div>' +
         '<p class="ad-h">' + esc(P.sheetTitle) + '</p>' + sheetHtml(P) +
         '<div class="ad-lock"><div class="ad-dials' + (P.labels ? ' labeled' : '') + '">' + val.map(function (x, i) {
           return '<div class="ad-dial-w">' + (P.labels ? '<span class="ad-lab">' + P.labels[i] + '</span>' : '') + '<div class="ad-dial" data-i="' + i + '"><button type="button" class="dn" aria-label="' + (i + 1) + '번째 숫자 내리기"></button><s class="p">9</s><b>0</b><s class="n">1</s><button type="button" class="up" aria-label="' + (i + 1) + '번째 숫자 올리기"></button></div></div>';
@@ -141,6 +141,17 @@
         '<p class="ad-msg" role="status"></p><button type="button" class="ad-open">열기</button><button type="button" class="ad-hint">힌트 한 자리 보기</button></div>' +
         '<div class="ad-done" hidden></div></div>';
       wrap.scrollTop = 0;
+      // 그림: 그날 물건이 제목 위쪽 한가운데 오도록 당겨서 보여 준다
+      (function () {
+        var box = wrap.querySelector('.ad-scene'), im = box.querySelector('img');
+        function fit() {
+          var W = box.clientWidth, H = box.clientHeight; if (!W || !H) return;
+          var ih = H * 1.55, iw = ih * 1.5; if (iw < W * 1.2) { iw = W * 1.2; ih = iw / 1.5; }
+          var x = Math.min(0, Math.max(W - iw, W * 0.5 - P.fx * iw)), y = Math.min(0, Math.max(H - ih, H * 0.4 - P.fy * ih));
+          im.style.cssText = 'width:' + iw + 'px;height:' + ih + 'px;left:' + x + 'px;top:' + y + 'px;right:auto;bottom:auto;max-width:none';
+        }
+        fit(); requestAnimationFrame(fit);
+      })();
       wrap.hidden = false; requestAnimationFrame(function () { wrap.classList.add('open'); });
       history.pushState({ adOpen: 1 }, '');
       var msg = wrap.querySelector('.ad-msg'), dials = wrap.querySelectorAll('.ad-dial');

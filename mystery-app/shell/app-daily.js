@@ -15,14 +15,14 @@
   var CACHE = {};
   function cached(k, f) { return CACHE[k] || (CACHE[k] = f()); }
 
-  // 그날의 장소 (열 편의 세계에서 하나씩 돌아가며): [이야기 id, 자물쇠 달린 물건, 동네 이름]
-  var PLACES = [
-    ['garage', '정비소 공구함', '정비소'], ['apartment', '404호 우편함', '연립'], ['radio', '방송국 테이프 캐비닛', '방송국'], ['station', '역 물품 보관함', '중앙역'],
-    ['letter', '우체국 사서함', '우체국'], ['pet-home', '현관 신발장 상자', '유나네'], ['studio', '사진관 필름 금고', '사진관'], ['laundry', '빨래방 동전함', '빨래방'],
-    ['cat-invite', '포장 가게 서랍', '포장 가게'], ['ohang', '약차집 서랍장', '오행당']
-  ];
+  // 종류별 장면: [그림(이야기/장면), 제목, 초점 x%, 초점 y%]
+  var SCENES = {
+    lock: [['letter/sorting', '우체국 반송 보관함', 14, 46], ['garage/shop', '정비소 직원 보관함', 72, 60], ['letter/breakroom', '집배원 휴게실 사물함', 50, 47]],
+    symbol: [['garage/office', '정비소 책상 밑 금고', 37, 72], ['apartment/office', '관리실 열쇠함', 50, 22]],
+    drawer: [['studio/front', '사진관 필름 서랍장', 10, 40], ['pet-home/clinic', '동물병원 카드 서랍장', 42, 24], ['ohang/inside', '약차집 서랍장', 52, 52]],
+    witness: [['apartment/entrance', '미루동 연립 현관', 22, 45], ['apartment/bank', '미루동 연립', 70, 34]]
+  };
   function dayNum(day) { return Math.round(new Date(day + 'T12:00:00').getTime() / 864e5); }
-  function placeOf(day) { var n = dayNum(day); return PLACES[((n % PLACES.length) + PLACES.length) % PLACES.length]; }
 
   // ── 1. 자물쇠 쪽지: 맞힌 숫자·자리 개수만 적힌 쪽지 ──
   function score(g, s) { var a = 0, b = 0; for (var i = 0; i < g.length; i++) { if (g[i] === s[i]) a++; else if (s.indexOf(g[i]) >= 0) b++; } return a * 10 + b; }
@@ -176,14 +176,16 @@
     else if (dow === 6) p = makeSymbol(day, 4);
     else p = makeWitness(day, 5);
     if (!p) p = makeLock(day, 3); // 혹시 못 만들면 자물쇠 쪽지로
-    var pl = p.type === 'witness' ? PLACES[1] : placeOf(day); // 증언은 늘 연립 (404호 이야기 동네)
-    p.day = day; p.place = pl; p.kind = KINDS[p.type];
-    p.title = p.type === 'lock' ? pl[1] : p.type === 'symbol' ? pl[2] + ' 금고 문의 기호' : p.type === 'drawer' ? pl[2] + ' 열쇠 서랍장' : '미루동 연립 사람들의 말';
+    // 그림은 그 물건이 실제로 보이는 이야기 장면에서 (앞쪽 장면만 · 끝 장면은 안 씀) — 요일 종류 안에서 날마다 돌아가며
+    var list = SCENES[p.type], sc = list[((dayNum(day) % list.length) + list.length) % list.length];
+    p.day = day; p.kind = KINDS[p.type];
+    p.image = 'assets/v2/' + sc[0] + '-960.webp'; p.fx = sc[2] / 100; p.fy = sc[3] / 100;
+    p.title = sc[1];
     p.how = p.type === 'lock' ? p.L + '자리 번호 같은 숫자는 두 번 쓰지 않아요'
       : p.type === 'symbol' ? '기호마다 1부터 9 중 숫자 하나 서로 다른 숫자예요'
       : p.type === 'drawer' ? '열쇠가 든 서랍 번호를 두 자리로 맞춰요 7번이면 07'
       : '한 사람이 한 일이에요 그 사람의 방 번호를 맞춰요';
-    p.sheetTitle = p.type === 'lock' ? '자물쇠 옆에 남은 쪽지' : p.type === 'symbol' ? '금고 문에 적힌 계산' : p.type === 'drawer' ? '서랍장 옆에 남은 쪽지' : p.event;
+    p.sheetTitle = p.type === 'lock' ? '자물쇠 옆에 남은 쪽지' : p.type === 'symbol' ? '문에 적힌 계산' : p.type === 'drawer' ? '서랍장 옆에 남은 쪽지' : p.event;
     p.hint = function (pos) {
       if (p.type === 'symbol') return SYM[pos] + '는 ' + p.secret[pos];
       if (p.type === 'drawer') return '서랍 번호 ' + ORD[pos] + ' 자리는 ' + p.secret[pos];
@@ -193,5 +195,5 @@
     return p;
   }
 
-  root.__daily = { make: make, hash: hash, placeOf: placeOf, KINDS: KINDS, _gen: { makeLock: makeLock, makeSymbol: makeSymbol, makeDrawer: makeDrawer, makeWitness: makeWitness, evalEq: evalEq, score: score, perms: perms } };
+  root.__daily = { make: make, hash: hash, KINDS: KINDS, _gen: { makeLock: makeLock, makeSymbol: makeSymbol, makeDrawer: makeDrawer, makeWitness: makeWitness, evalEq: evalEq, score: score, perms: perms } };
 })(typeof window !== 'undefined' ? window : globalThis);
