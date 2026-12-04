@@ -1,6 +1,12 @@
 // 미해제 앱 — 퍼즐 만들기 (오늘의 자물쇠 + 문제집) · 서버 없이 씨앗 글자로 정해진다
 // 장치 8가지: 필름 겹치기 · 손전등 · 깜빡이는 불빛 · 모양 세기 · 문질러 찾기 · 조각 시계 · 금고 다이얼 · 숫자 추리
-// 난이도 0 초급 · 1 중급 · 2 고급 — 장치마다 자리 수·함정·속도가 달라진다
+// 난이도 (방탈출·퍼즐헌트·박스 게임 조사 기준 — 크기가 아니라 '깨달아야 하는 것'으로 가른다)
+//   0 초급: 푸는 법을 화면에 보여 주고 장치 하나로 끝
+//   1 중급: 설명은 ? 안에, 함정 하나 (뒤집기·가짜 기호·지워진 표)
+//   2 고급: 설명 없음 · 깨달음 하나 · 장치 결과가 답이 아니라 다음 단계의 열쇠 · 힌트는 세 단계
+//      필름→영어 단어→전화 키패드 글자 / 손전등→제조번호 몇 번째 자리 / 불빛→거꾸로 흐르는 신호, 시험 신호 둘로 규칙 찾기
+//      모양→CCTV 두 장면에서 사라진 것만 / 문지르기→지워진 출발 칸, 판 안에 머무는 출발점은 하나 / 시계→같은 길이 바늘
+//      금고→방향 표시 없음 / 숫자 추리→꼭 필요한 쪽지만 / 문제집 고급 5문제마다 '마지막 장' (앞 네 답에서 뽑기)
 // 오늘의 자물쇠: 주마다 장치 순서를 섞고, 월·화 초급 → 수·목·금 중급 → 토·일 고급 (모두 같은 날 같은 문제)
 // 문제집: 난이도마다 30문제, (난이도, 번호)로 정해짐
 // 글 규칙: 마침표 없음 · 정답을 화면에 흘리지 않음
@@ -28,7 +34,7 @@
     return '숫자 ' + NUM[n] + '이 맞고 그중 ' + NUM[a] + '만 자리가 맞다';
   }
   function makeLock(seed, lv) {
-    var L = [4, 4, 5][lv], lo = [4, 5, 5][lv], hi = [6, 6, 7][lv], best = null, ALL = cached('lock' + L, function () { return perms([0, 1, 2, 3, 4, 5, 6, 7, 8, 9], L); });
+    var L = [4, 4, 5][lv], lo = [4, 5, 4][lv], hi = [6, 6, 7][lv], best = null, ALL = cached('lock' + L, function () { return perms([0, 1, 2, 3, 4, 5, 6, 7, 8, 9], L); });
     for (var att = 0; att < 80; att++) {
       var r = rng(hash('lock|' + seed + '|' + att)), secret = shuffle(r, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, L), cands = ALL, clues = [], tries = 0;
       while (cands.length > 1 && tries++ < 500 && clues.length < hi + 2) {
@@ -39,6 +45,14 @@
         var next = cands.filter(function (c) { return score(g, c) === fb; });
         if (next.length < cands.length && next.length > 0) { clues.push({ g: g, fb: fb, text: lockText(fb) }); cands = next; }
       }
+      // 고급: 없어도 답이 하나로 남는 쪽지는 뺀다 — 남은 쪽지는 전부 써야 풀린다
+      if (lv === 2 && cands.length === 1) {
+        shuffle(r, clues.map(function (_, k) { return k; })).forEach(function (k) {
+          var rest = clues.filter(function (c, j) { return j !== k && c; });
+          if (clues[k] && ALL.filter(function (c) { return rest.every(function (q) { return score(q.g, c) === q.fb; }); }).length === 1) clues[k] = null;
+        });
+        clues = clues.filter(Boolean);
+      }
       var p = { type: 'lock', L: L, secret: secret, clues: clues };
       if (cands.length === 1 && clues.length >= lo && clues.length <= hi) return p;
       if (cands.length === 1 && (!best || clues.length < best.clues.length)) best = p;
@@ -48,10 +62,15 @@
 
   // ── 필름 겹치기: 일곱 칸 숫자를 두 장에 나눠 그린다 ──
   var SEG = { 0: 'abcdef', 1: 'bc', 2: 'abged', 3: 'abgcd', 4: 'fgbc', 5: 'afgcd', 6: 'afgedc', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg' };
+  // 고급: 겹치면 숫자가 아니라 영어 단어 — 키패드 글자(2 ABC …)로 바꿔야 번호가 된다
+  var SEGL = { A: 'abcefg', B: 'cdefg', C: 'adef', D: 'bcdeg', E: 'adefg', F: 'aefg', G: 'acdef', H: 'bcefg', J: 'bcde', L: 'def', N: 'ceg', O: 'cdeg', P: 'abefg', R: 'eg', S: 'acdfg', T: 'defg', U: 'bcdef', Y: 'bcdfg' };
+  var WORDS = ['HOUSE', 'CLOSE', 'BEACH', 'BREAD', 'PLACE', 'SPACE', 'UNCLE', 'LUNCH', 'SALAD', 'SAUCE', 'PEACH', 'SCOPE', 'SLOPE', 'CABLE', 'TABLE', 'OCEAN', 'SOLAR', 'POLAR', 'HOTEL', 'ANGEL', 'PEARL', 'HORSE', 'NURSE', 'PURSE', 'GHOST', 'STONE', 'PHONE', 'SHAPE', 'GRAPE', 'BLADE', 'SUGAR', 'CHEST'];
+  var T9 = { A: 2, B: 2, C: 2, D: 3, E: 3, F: 3, G: 4, H: 4, I: 4, J: 5, K: 5, L: 5, M: 6, N: 6, O: 6, P: 7, Q: 7, R: 7, S: 7, T: 8, U: 8, V: 8, W: 9, X: 9, Y: 9, Z: 9 };
   function makeFilm(seed, lv) {
     var L = [4, 5, 5][lv], r = rng(hash('film|' + seed)), ds = digits(r, L), A = [], B = [];
-    ds.forEach(function (dg) {
-      var segs = SEG[dg].split(''), a = [], b = [];
+    var word = lv === 2 ? WORDS[ri(r, WORDS.length)] : null;
+    (word ? word.split('') : ds).forEach(function (dg) {
+      var segs = (word ? SEGL[dg] : SEG[dg]).split(''), a = [], b = [];
       segs.forEach(function (sg) { (r() < 0.5 ? a : b).push(sg); });
       if (!a.length) a.push(b.pop()); if (!b.length) b.push(a.pop());
       A.push(a); B.push(b);
@@ -60,7 +79,8 @@
     var shift = lv === 2 ? 1 : 0;
     if (shift) B.unshift(shuffle(r, 'abcdefg'.split('')).slice(0, 2 + ri(r, 3)));
     // 초급: 좌우로 뒤집기 · 중급·고급: 좌우와 위아래를 다 뒤집기
-    return { type: 'film', L: L, secret: ds, A: A, B: B, flip: ['x', 'xy', 'xy'][lv], shift: shift };
+    if (word) ds = word.split('').map(function (c) { return T9[c]; });
+    return { type: 'film', L: L, secret: ds, A: A, B: B, flip: ['x', 'xy', 'xy'][lv], shift: shift, word: word };
   }
 
   // ── 손전등: 어두운 판에 숨은 숫자, 기호 순서대로 ──
@@ -78,13 +98,29 @@
     for (var f = 0; f < nFake; f++) { var sp2 = spots[L + nDec + f]; hidden.push({ x: sp2.x, y: sp2.y, rot: sp2.rot, d: ri(r, 10), s: allSym[L + f], fake: true }); }
     var decoys = spots.slice(L, L + nDec).map(function (sp, k) { return { x: sp.x, y: sp.y, rot: sp.rot, kind: ['arrow', 'smudge', 'ring', 'cross'][k % 4] }; });
     var order = shuffle(r, ds.map(function (_, k) { return k; }));
-    return { type: 'uv', L: L, secret: order.map(function (k) { return ds[k]; }), hidden: hidden, decoys: decoys, noteOrder: order.map(function (k) { return sym[k]; }), radius: [84, 68, 58][lv] };
+    var p = { type: 'uv', L: L, secret: order.map(function (k) { return ds[k]; }), hidden: hidden, decoys: decoys, noteOrder: order.map(function (k) { return sym[k]; }), radius: [84, 68, 58][lv] };
+    // 고급: 비친 숫자는 답이 아니라 판 위 제조번호의 몇 번째 자리 — 서로 다른 1~9
+    if (lv === 2) {
+      var strip = digits(r, 9), pos = shuffle(r, [1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, L);
+      hidden.forEach(function (q, k) { if (!q.fake) q.d = pos[k]; else q.d = 1 + ri(r, 9); });
+      p.strip = strip;
+      p.idx = order.map(function (k) { return pos[k]; });
+      p.secret = p.idx.map(function (i) { return strip[i - 1]; });
+      if (p.secret.join('') === p.idx.join('')) return null;
+    }
+    return p;
   }
 
   // ── 깜빡이는 불빛: 모스 부호 숫자, 표는 일부만 ──
   var MORSE = { 1: '.----', 2: '..---', 3: '...--', 4: '....-', 5: '.....', 6: '-....', 7: '--...', 8: '---..', 9: '----.', 0: '-----' };
+  function rev(s) { return s.split('').reverse().join(''); }
   function makeMorse(seed, lv) {
     var L = [4, 5, 5][lv], r = rng(hash('morse|' + seed)), ds = digits(r, L), miss = {};
+    // 고급: 표가 없다 — 시험 신호 둘(1~4 하나, 6~9 하나)만 붙어 있고, 신호는 거꾸로 흘러간다 (규칙을 둘에서 알아내기)
+    if (lv === 2) {
+      var sa = 1 + ri(r, 4), sb = 6 + ri(r, 4);
+      return { type: 'morse', L: L, secret: ds, code: ds.map(function (x) { return rev(MORSE[x]); }), chart: [[sa, rev(MORSE[sa])], [sb, rev(MORSE[sb])]], unit: 200, test: true };
+    }
     ds.forEach(function (x, i) { if (lv >= 1 || i < 2) miss[x] = 1; });
     var shown = shuffle(r, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]).filter(function (x) { return !miss[x]; }).slice(0, [4, 3, 2][lv]);
     shown.sort(function (a, b) { return (a || 10) - (b || 10); });
@@ -94,7 +130,42 @@
   // ── 모양 세기: 흩어진 모양 중 칸마다 정해진 것만 센다 ──
   var SHAPES = ['circle', 'tri', 'square', 'star'], SHAPE_KO = { circle: '동그라미', tri: '세모', square: '네모', star: '별' };
   var COLORS = [['red', '빨간', '#d93a2b'], ['blue', '파란', '#2f6fd0'], ['yellow', '노란', '#e7b622'], ['green', '초록', '#2e9a5e']];
+  // 고급: CCTV 두 장면 — 앞 장면에 있다가 뒤 장면에서 사라진 것만 색마다 센다 (자리만 옮긴 것은 그대로 있는 것)
+  function placeItems(r, items, lv, avoid) {
+    var pos = [], all = (avoid || []).slice();
+    for (var j = 0; j < items.length; j++) {
+      var t = 0, x, y, sz = 0.06 + r() * 0.022;
+      do { x = 0.07 + r() * 0.86; y = 0.07 + r() * 0.86; t++; } while (t < 300 && all.some(function (q) { return Math.hypot(q.x - x, q.y - y) < (q.sz + sz) * 0.95; }));
+      if (t >= 300) return null;
+      var it = { x: x, y: y, sz: sz, rot: ri(r, 360), shape: items[j][0], col: items[j][1][0], hex: items[j][1][2] };
+      pos.push(it); all.push(it);
+    }
+    return pos;
+  }
+  function makeCctv(seed) {
+    for (var att = 0; att < 200; att++) {
+      var r = rng(hash('cctv|' + seed + '|' + att)), cols = COLORS.slice(0, 4), gone = cols.map(function () { return ri(r, 4); });
+      var sum = gone.reduce(function (a, b) { return a + b; }, 0), zeros = gone.filter(function (g) { return !g; }).length;
+      if (sum < 5 || sum > 8 || zeros > 1) continue;
+      var items = [];
+      cols.forEach(function (c, ci) { var n = gone[ci] + 4 + ri(r, 3); for (var i = 0; i < n; i++) items.push([SHAPES[ri(r, 4)], c]); });
+      items = shuffle(r, items);
+      var A = placeItems(r, items, 2); if (!A) continue;
+      // 사라질 것 고르기 (색마다 gone 개) · 남은 것 중 셋은 자리만 옮긴다
+      var idxByCol = cols.map(function (c) { return A.map(function (it, k) { return it.col === c[0] ? k : -1; }).filter(function (k) { return k >= 0; }); });
+      var goneSet = {};
+      cols.forEach(function (c, ci) { shuffle(r, idxByCol[ci]).slice(0, gone[ci]).forEach(function (k) { goneSet[k] = 1; }); });
+      var stay = A.map(function (it, k) { return goneSet[k] ? null : it; }).filter(Boolean);
+      var movers = shuffle(r, stay.map(function (_, k) { return k; })).slice(0, 3), others = stay.filter(function (_, k) { return movers.indexOf(k) < 0; });
+      var moved = placeItems(r, movers.map(function (k) { return [stay[k].shape, cols.filter(function (c) { return c[0] === stay[k].col; })[0]]; }), 2, A);
+      if (!moved) continue;
+      var Bf = others.concat(moved.map(function (m, j) { m.sz = stay[movers[j]].sz; m.rot = stay[movers[j]].rot; return m; }));
+      return { type: 'count', cctv: true, L: 4, secret: gone, items: A, items2: shuffle(r, Bf), asks: cols.map(function (c) { return { kind: 'gone', col: c[0], hex: c[2], label: c[1] + ' 것 중 사라진 것' }; }), t1: '22:10', t2: '22:40' };
+    }
+    return null;
+  }
   function makeCount(seed, lv) {
+    if (lv === 2) return makeCctv(seed);
     var nCol = [3, 4, 4][lv], total = [20, 28, 30][lv];
     for (var att = 0; att < 120; att++) {
       var r = rng(hash('count|' + seed + '|' + att)), cols = COLORS.slice(0, nCol), pairs = [];
@@ -127,6 +198,17 @@
   // ── 문질러 찾기: 회색 판을 문지르면 화살표가 드러나고, 키패드 위에서 따라간다 ──
   var PAD = [[1, 2, 3], [4, 5, 6], [7, 8, 9], [null, 0, null]];
   function padPos(dg) { for (var y = 0; y < 4; y++) for (var x = 0; x < 3; x++) if (PAD[y][x] === dg) return [x, y]; }
+  var STEP = { '↑': [0, -1], '→': [1, 0], '↓': [0, 1], '←': [-1, 0] };
+  function walk(s, arrows) {
+    var p = padPos(s), x = p[0], y = p[1], out = [];
+    for (var i = 0; i < arrows.length; i++) {
+      var dd = STEP[arrows[i].charAt(0)], st = arrows[i].length > 1 ? 2 : 1;
+      x += dd[0] * st; y += dd[1] * st;
+      if (y < 0 || y > 3 || x < 0 || x > 2 || PAD[y][x] === null) return null;
+      out.push(PAD[y][x]);
+    }
+    return out;
+  }
   function makeRub(seed, lv) {
     var n = [4, 6, 6][lv], r = rng(hash('rub|' + seed)), DIR = [[0, -1, '↑'], [1, 0, '→'], [0, 1, '↓'], [-1, 0, '←']];
     for (var att = 0; att < 400; att++) {
@@ -141,7 +223,13 @@
         var o = opts[ri(r, opts.length)]; last = o[1]; x += o[0][0] * o[2]; y += o[0][1] * o[2]; if (o[2] === 2) dbl++;
         arrows.push(o[2] === 2 ? o[0][2] + '2' : o[0][2]); out.push(PAD[y][x]);
       }
-      if (out.length === n && (lv < 2 || dbl >= 2)) return { type: 'rub', L: n, secret: out, start: start, arrows: arrows };
+      if (out.length !== n || (lv === 2 && dbl < 2)) continue;
+      // 고급: 출발 칸이 지워져 있다 — 길이 키패드 밖으로 나가지 않는 출발점이 하나뿐이어야 한다
+      if (lv === 2) {
+        var ok = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].filter(function (s) { return walk(s, arrows) !== null; });
+        if (ok.length !== 1 || ok[0] !== start) continue;
+      }
+      return { type: 'rub', L: n, secret: out, start: start, arrows: arrows, hideStart: lv === 2 };
     }
     return null;
   }
@@ -151,13 +239,19 @@
   function makeMirror(seed, lv) {
     var g = [3, 4, 4][lv];
     for (var att = 0; att < 80; att++) {
-      var r = rng(hash('mirror|' + seed + '|' + att)), T = ri(r, 144), fast = lv === 2 ? 5 * (1 + ri(r, 5)) : 0;
-      var c = clockOf(T), dsp = clockOf((T + fast / 5) % 144); // 고급: 시계가 fast분 빠르다 — 보이는 시계는 실제보다 앞서 있다
+      var r = rng(hash('mirror|' + seed + '|' + att)), T = ri(r, 144), fast = 0;
+      var c = clockOf(T), dsp = c;
       var mm = (60 - dsp.m) % 60, mh = (12 - (dsp.h % 12) - (dsp.m ? 1 : 0) + 12) % 12; mh = mh === 0 ? 12 : mh;
       if (mh === dsp.h && mm === dsp.m) continue;
+      // 고급: 두 바늘 길이가 같다 — 숫자 사이에 걸린 쪽이 시침 (분이 15~45분이라 비껴 있는 게 보인다, 두 바늘은 떨어져 있다)
+      if (lv === 2) {
+        if (c.m < 15 || c.m > 45) continue;
+        var ha = (c.h % 12) * 30 + c.m * 0.5, ma = c.m * 6, gap = Math.abs(ha - ma); gap = Math.min(gap, 360 - gap);
+        if (gap < 30) continue;
+      }
       var rot = []; for (var k = 0; k < g * g; k++) rot.push(ri(r, 4));
       if (rot.filter(function (x) { return x; }).length < Math.ceil(g * g * 0.6)) continue;
-      return { type: 'mirror', g: g, mirrored: true, fast: fast, h: c.h, m: c.m, dh: dsp.h, dm: dsp.m, answer: c.h + ':' + c.m, shownH: mh, shownM: mm, rot: rot };
+      return { type: 'mirror', g: g, mirrored: lv >= 1, fast: fast, equal: lv === 2, h: c.h, m: c.m, dh: dsp.h, dm: dsp.m, answer: c.h + ':' + c.m, shownH: mh, shownM: mm, rot: rot };
     }
     return null;
   }
@@ -166,54 +260,86 @@
   function makeSafe(seed, lv) {
     var n = [3, 4, 4][lv], r = rng(hash('safe|' + seed)), combo = [];
     while (combo.length < n) { var x = 2 + ri(r, 36); if (!combo.length || Math.abs(x - combo[combo.length - 1]) >= 6) combo.push(x); }
-    return { type: 'safe', combo: combo, answer: combo.join('-'), noisy: lv === 2 };
+    // 고급: 방향 표시가 없다 (오른쪽부터 번갈아 — 스스로 알아내기) + 근처 눈금 가짜 딸깍
+    return { type: 'safe', combo: combo, answer: combo.join('-'), noisy: lv === 2, blind: lv === 2 };
   }
 
   var KINDS = {
-    film: { name: '필름 겹치기', short: '두 장을 겹쳐 숫자 찾기' },
+    film: { name: '필름 겹치기', short: '두 장을 겹쳐 읽기' },
     uv: { name: '손전등', short: '어둠 속 숨은 숫자 찾기' },
     morse: { name: '깜빡이는 불빛', short: '불빛 신호를 숫자로' },
-    count: { name: '모양 세기', short: '정해진 모양만 세기' },
+    count: { name: '모양 세기', short: '정해진 것만 세기' },
     rub: { name: '문질러 찾기', short: '드러난 길을 키패드에서' },
     mirror: { name: '조각 시계', short: '조각 맞추고 시각 읽기' },
     safe: { name: '금고 다이얼', short: '딸깍 소리로 숫자 찾기' },
-    lock: { name: '숫자 추리', short: '맞힌 개수만 적힌 쪽지' }
+    lock: { name: '숫자 추리', short: '맞힌 개수만 적힌 쪽지' },
+    meta: { name: '마지막 장', short: '앞 네 문제의 조각 모으기' }
   };
   var TYPES = ['film', 'uv', 'morse', 'count', 'rub', 'mirror', 'safe', 'lock'];
   var GEN = { film: makeFilm, uv: makeUV, morse: makeMorse, count: makeCount, rub: makeRub, mirror: makeMirror, safe: makeSafe, lock: makeLock };
   var LEVELS = ['초급', '중급', '고급'];
+  // 하는 법: 초급은 화면에 바로 · 중급은 ? 버튼 안에 · 고급은 없음 (힌트를 한 단계씩)
   function how(p) {
+    if (p.lv === 2) return '';
     return {
-      film: '아래 필름을 끌어다 위 필름에 겹쳐요 그대로는 안 맞을 수도 있어요',
+      film: p.flip === 'x' ? '아래 필름을 끌어다 위 필름에 겹쳐요 좌우로 뒤집어야 맞아요' : '아래 필름을 끌어다 위 필름에 겹쳐요 그대로는 안 맞아요',
       uv: '판을 손가락으로 훑으면 불빛이 비쳐요 위에 적힌 기호 순서대로 숫자를 눌러요',
-      morse: '불빛이 같은 신호를 되풀이해요 긴 어둠 다음이 처음이에요',
-      count: '칸마다 그려진 모양과 색이 같은 것만 세요 테두리만 있는 칸은 색 상관없이 그 모양 전부 별표가 있는 칸은 그 색 전부',
-      rub: '회색 판을 문질러요 드러난 화살표를 키패드 위에서 따라가요 겹화살표는 두 칸',
-      mirror: '조각을 눌러 돌려서 맞춘 뒤 실제 시각을 맞춰요',
+      morse: '불빛이 같은 신호를 되풀이해요 긴 어둠 다음이 처음이에요' + (p.lv === 0 ? ' 옆 표와 맞춰 읽어요' : ''),
+      count: '칸마다 그려진 모양과 색이 같은 것만 세요',
+      rub: '회색 판을 문질러요 드러난 화살표를 키패드 위에서 따라가요',
+      mirror: p.mirrored ? '조각을 눌러 돌려서 맞춘 뒤 실제 시각을 맞춰요' : '조각을 눌러 돌려서 맞춘 뒤 그 시각을 맞춰요',
       safe: '다이얼을 돌리다 딸깍이 크게 울리면 반대로 돌려요 처음은 오른쪽',
       lock: '쪽지는 맞힌 숫자와 자리 개수만 알려 줘요 같은 숫자는 두 번 쓰지 않아요'
     }[p.type];
   }
+  function hints(p, x) {
+    var q = x % p.L, lv = p.lv;
+    if (p.type === 'meta') return ['조각 밑 점의 개수를 세어 보세요', '점 개수는 그 조각 번호의 몇 번째 숫자인지 알려 줘요', '첫 숫자는 ' + p.secret[0]];
+    if (p.type === 'film') {
+      if (p.word) return ['두 장을 겹쳐야 하나가 돼요 뒤집고 한 칸 밀어 보세요', '겹치면 영어 단어가 나와요 키패드 버튼에 작게 적힌 글자를 보세요', '단어는 ' + p.word];
+      return [(p.flip === 'x' ? '좌우로 뒤집어요' : '좌우로도 위아래로도 뒤집어요')];
+    }
+    if (p.type === 'uv') {
+      if (p.strip) return ['비친 숫자를 그대로 누르는 게 아니에요', '비친 숫자는 위 제조번호의 몇 번째 자리인지 알려 줘요', '기호 ' + p.noteOrder[0] + ' 숫자는 ' + p.idx[0] + ' 제조번호 ' + p.idx[0] + '번째는 ' + p.secret[0]];
+      return ['기호 ' + p.noteOrder[0] + ' 옆 숫자가 첫째 자리' + (lv ? ' 순서 줄에 없는 기호도 있어요' : '')];
+    }
+    if (p.type === 'morse') {
+      if (p.test) return ['시험 신호 두 개에서 점과 선을 세어 보세요', '선으로 시작하면 점의 개수가 숫자 점으로 시작하면 5에 선의 개수를 더해요', '첫 숫자는 ' + p.secret[0]];
+      return ['점과 선은 늘 다섯 개 1은 점 하나로 시작하고 6은 선 하나로 시작해요 첫 숫자는 ' + p.secret[0]];
+    }
+    if (p.type === 'count') {
+      if (p.cctv) return ['두 시각의 화면을 번갈아 보세요', '자물쇠 칸의 점선 동그라미는 사라진 것이에요 자리만 옮긴 건 사라진 게 아니에요', p.asks[0].label + '은 ' + p.secret[0] + '개'];
+      return [p.asks[0].label + '는 ' + p.secret[0] + '개'];
+    }
+    if (p.type === 'rub') {
+      if (p.hideStart) return ['출발 칸이 지워져 있어요 아무 데서나 출발하면 길이 키패드 밖으로 나가요', '화살표를 끝까지 따라가도 키패드 안에 머무는 출발점은 하나뿐이에요', '출발은 ' + p.start];
+      return ['출발은 ' + p.start + ' 첫 숫자는 ' + p.secret[0] + (lv ? ' 겹화살표는 두 칸' : '')];
+    }
+    if (p.type === 'mirror') {
+      var mirrorTxt = '거울 속 모양대로 읽으면 ' + p.shownH + '시 ' + p.shownM + '분';
+      if (p.equal) return ['거울에 비친 시계예요 글씨가 뒤집혀 있어요', '두 바늘 길이가 같아요 숫자 사이에 비껴 걸린 쪽이 시침이에요', mirrorTxt];
+      return [p.mirrored ? '거울에 비친 시계라 좌우가 반대예요 ' + mirrorTxt : '긴 바늘이 분 짧은 바늘이 시예요'];
+    }
+    if (p.type === 'safe') {
+      if (p.blind) return ['딸깍이 크게 울리는 눈금을 찾아요 작은 울림은 근처라는 뜻', '처음은 오른쪽 큰 딸깍에서 반대로 돌리기를 번갈아요', '첫 숫자는 ' + p.combo[0]];
+      return ['첫 번째 숫자는 ' + p.combo[0]];
+    }
+    if (lv === 2) return ['쪽지를 전부 써야 풀려요 두 쪽지를 나란히 놓고 비교해 보세요', ORD[q] + ' 자리는 ' + p.secret[q]];
+    return [ORD[q] + ' 자리는 ' + p.secret[q]];
+  }
   function finish(p, seed, lv) {
     p.lv = lv; p.level = LEVELS[lv]; p.kind = KINDS[p.type]; p.how = how(p);
     if (p.secret && !p.answer) p.answer = p.secret.join('');
-    var x = hash(seed + 'hint');
-    p.hint = function () {
-      if (p.type === 'film') return (p.flip === 'x' ? '좌우로 뒤집어요' : '좌우로도 위아래로도 뒤집어요') + (p.shift ? ' 그리고 한 칸 밀어서 겹쳐요' : '');
-      if (p.type === 'uv') return '기호 ' + p.noteOrder[0] + ' 옆 숫자가 첫째 자리';
-      if (p.type === 'morse') return '점과 선은 늘 다섯 개 1은 점 하나로 시작하고 6은 선 하나로 시작해요 첫 숫자는 ' + p.secret[0];
-      if (p.type === 'count') return p.asks[0].label + '는 ' + p.secret[0] + '개';
-      if (p.type === 'rub') return '출발은 ' + p.start + ' 첫 숫자는 ' + p.secret[0];
-      if (p.type === 'mirror') return '거울에 비친 시계라 좌우가 반대예요 거울 속 모양대로면 ' + p.shownH + '시 ' + p.shownM + '분' + (p.fast ? ' 그리고 시계가 ' + p.fast + '분 빨라요' : '');
-      if (p.type === 'safe') return '첫 번째 숫자는 ' + p.combo[0];
-      var q = x % p.L; return ORD[q] + ' 자리는 ' + p.secret[q];
-    };
-    p.stamp = p.type === 'mirror' ? p.h + '시 ' + (p.m < 10 ? '0' : '') + p.m + '분' : p.type === 'safe' ? p.combo.join(' ') : p.answer;
+    p.hints = hints(p, hash(seed + 'hint'));
+    p.hint = function (k) { return p.hints[Math.min(k || 0, p.hints.length - 1)]; };
+    p.stamp = p.type === 'mirror' ? p.h + '시 ' + (p.m < 10 ? '0' : '') + p.m + '분' : p.type === 'safe' ? p.combo.join(' ') : p.word ? p.word + ' ' + p.answer : p.answer;
+    p.digits = String(p.answer).replace(/\D/g, '');
     return p;
   }
   function build(type, seed, lv) {
-    var p = GEN[type](seed, lv) || makeLock(seed, lv);
-    return finish(p, seed, lv);
+    var p = null;
+    for (var k = 0; k < 8 && !p; k++) p = GEN[type](seed + (k ? '#' + k : ''), lv);
+    return finish(p || makeLock(seed, lv), seed, lv);
   }
 
   // 오늘의 자물쇠
@@ -227,15 +353,28 @@
     p.day = day; p.no = dn - EPOCH + 1; p.mode = 'daily';
     return p;
   }
-  // 문제집
-  var BOOK_N = 30;
+  // 문제집 — 고급은 다섯 문제마다 '마지막 장': 앞 네 문제의 답(조각)을 모아 푼다
+  var BOOK_N = 30, FRAG = ['◆', '★', '☾', '♣'];
+  function isMeta(lv, idx) { return lv === 2 && idx % 5 === 4; }
+  function makeMeta(idx) {
+    var parts = [0, 1, 2, 3].map(function (k) { return book(2, idx - 4 + k); });
+    var r = rng(hash('meta|' + idx)), order = shuffle(r, [0, 1, 2, 3]), picks = [];
+    order.forEach(function (k) { var ds = parts[k].digits; picks.push({ k: k, sym: FRAG[k], n: 1 + ri(r, Math.min(ds.length, 5)) }); });
+    var secret = picks.map(function (pk) { return +parts[pk.k].digits.charAt(pk.n - 1); });
+    return { type: 'meta', L: 4, secret: secret, picks: picks, parts: parts.map(function (q, k) { return { sym: FRAG[k], name: q.kind.name, digits: q.digits }; }) };
+  }
   function book(lv, idx) {
-    var order = shuffle(rng(hash('book-order|' + lv)), TYPES), type = order[idx % TYPES.length];
-    var p = build(type, 'book|' + lv + '|' + idx, lv);
+    var p;
+    if (isMeta(lv, idx)) p = finish(makeMeta(idx), 'book|meta|' + idx, lv);
+    else {
+      var order = shuffle(rng(hash('book-order|' + lv)), TYPES), reg = lv === 2 ? idx - Math.floor((idx + 1) / 5) : idx, type = order[reg % TYPES.length];
+      p = build(type, 'book|' + lv + '|' + idx, lv);
+      if (lv === 2) p.frag = FRAG[idx % 5];
+    }
     p.mode = 'book'; p.idx = idx; p.no = idx + 1;
     return p;
   }
 
-  root.__daily = { make: make, book: book, BOOK_N: BOOK_N, LEVELS: LEVELS, hash: hash, KINDS: KINDS, TYPES: TYPES, SEG: SEG, MORSE: MORSE, PAD: PAD, clockOf: clockOf,
+  root.__daily = { make: make, book: book, isMeta: isMeta, FRAG: FRAG, BOOK_N: BOOK_N, T9: T9, LEVELS: LEVELS, hash: hash, KINDS: KINDS, TYPES: TYPES, SEG: SEG, MORSE: MORSE, PAD: PAD, clockOf: clockOf,
     _gen: { build: build, score: score, perms: perms } };
 })(typeof window !== 'undefined' ? window : globalThis);
