@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:P;src:url(Pretendard-Black.woff2) format("woff2");font-weight:900}
+@font-face{font-family:P;src:url(Pretendard-ExtraBold.woff2) format("woff2");font-weight:800}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#222;font-family:P,sans-serif;color:#fff;word-break:keep-all}
+canvas{position:absolute;inset:0}
+.ov{position:absolute;left:0;right:0;text-align:center;font-weight:900;letter-spacing:-.04em;-webkit-text-stroke:14px #000;paint-order:stroke fill;text-shadow:0 8px 24px rgba(0,0,0,.5)}
+.ov em{font-style:normal;color:#ffe14a}
+#top{top:210px;font-size:86px;line-height:1.16;z-index:5}
+#dashb{position:absolute;left:0;top:1440px;width:1080px;height:560px;z-index:2}
+#face{position:absolute;left:690px;top:600px;width:340px;height:340px;z-index:4;filter:drop-shadow(0 14px 28px rgba(0,0,0,.5));transform-origin:50% 50%}
+#cbg{position:absolute;inset:0;z-index:3;opacity:0;background:radial-gradient(circle at 50% 46%,#fff3b0 0,#ffd23f 38%,#f29f05 100%)}
+#cbg::before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 50% 46%,rgba(255,255,255,.35) 0 6deg,rgba(255,255,255,0) 6deg 18deg)}
+.fx{position:absolute;font-weight:900;color:#fff;-webkit-text-stroke:10px #000;paint-order:stroke fill;z-index:4;white-space:nowrap;display:none}
+#mirror{position:absolute;left:50%;top:520px;width:380px;height:110px;transform:translateX(-50%);border-radius:30px;background:#20252c;border:8px solid #111;overflow:hidden;z-index:3;box-shadow:0 10px 24px rgba(0,0,0,.5)}
+#mirror .hl{position:absolute;top:30px;width:50px;height:50px;border-radius:50%;background:radial-gradient(#fffbe0,#ffe14a 45%,rgba(255,225,74,0) 70%);opacity:0}
+#brand{position:absolute;left:0;right:0;top:1250px;text-align:center;font-size:46px;font-weight:900;color:#fff;-webkit-text-stroke:9px #000;paint-order:stroke fill;opacity:0;z-index:5}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:6;pointer-events:none}
+</style>
+<script type="importmap">{"imports":{"three":"./three/build/three.module.js","three/addons/":"./three/examples/jsm/"}}</script>
+</head><body>
+<div id="cbg"></div>
+<svg id="face" viewBox="-170 -170 340 340">
+  <circle r="150" fill="#ffd9b8" stroke="#000" stroke-width="12"/>
+  <ellipse cx="-70" cy="40" rx="26" ry="16" fill="#ff9e9e" opacity=".7"/><ellipse cx="70" cy="40" rx="26" ry="16" fill="#ff9e9e" opacity=".7"/>
+  <g id="eyes"></g><g id="mouth"></g><g id="sweat"></g>
+</svg>
+<div id="fxBeep" class="fx" style="left:60px;top:1180px;font-size:70px;color:#ffe14a">삐삐삐삐</div>
+<div id="fxSq" class="fx" style="left:70px;top:900px;font-size:84px">끼이익—</div>
+<div id="fxHonk" class="fx" style="left:50%;top:660px;font-size:110px;color:#ff5a4a;transform:translateX(-50%)">빵!!!</div>
+<div id="fxScuff" class="fx" style="left:60px;top:1040px;font-size:46px;background:#ffe14a;color:#000;-webkit-text-stroke:0;padding:8px 20px;border-radius:14px;border:5px solid #000">앞사람들 흔적…</div>
+<div id="fxSigh" class="fx" style="left:620px;top:560px;font-size:76px">하아…</div>
+<div id="fxGap" class="fx" style="font-size:54px;background:#fff;color:#000;-webkit-text-stroke:0;padding:6px 18px;border-radius:14px;border:5px solid #000">아슬아슬</div>
+<div id="top" class="ov"></div>
+<div id="brand">로드로그 · 매일 아침 운전 상식 1개</div>
+<div id="flash"></div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const S = window.SPEC, M = S.m;
+const W = 1080, H = 1920;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H); renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.insertBefore(renderer.domElement, document.body.firstChild);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x1a1d22); scene.fog = new THREE.Fog(0x1a1d22, 14, 40);
+const cam = new THREE.PerspectiveCamera(70, W / H, 0.05, 200);
+scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x3a3f33, 1.5));
+const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, side: THREE.DoubleSide, ...o });
+// stripe texture for wall band
+const cv = document.createElement('canvas'); cv.width = 256; cv.height = 64; const cx = cv.getContext('2d');
+cx.fillStyle = '#f2c200'; cx.fillRect(0, 0, 256, 64); cx.fillStyle = '#111';
+for (let i = -2; i < 10; i++) { cx.beginPath(); cx.moveTo(i * 40, 64); cx.lineTo(i * 40 + 20, 64); cx.lineTo(i * 40 + 44, 0); cx.lineTo(i * 40 + 24, 0); cx.fill(); }
+const stripe = new THREE.CanvasTexture(cv); stripe.wrapS = THREE.RepeatWrapping; stripe.colorSpace = THREE.SRGBColorSpace;
+const RP = M.RP, RI = M.RI, RO = M.RO, K = M.pitch / (Math.PI * 2), TH1 = M.turns * Math.PI * 2;
+const P = (r, th, y) => new THREE.Vector3(r * Math.cos(th), y, -r * Math.sin(th));
+const hAt = th => -K * th;
+function ribbon(fn, n, m) { // fn(i/n, j/m) -> Vector3 ; grid strip
+  const pos = [], uv = [], idx = [];
+  for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) { const v = fn(i / n, j / m); pos.push(v.x, v.y, v.z); uv.push(i / n, j / m); }
+  for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = i * (m + 1) + j, b = a + m + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g;
+}
+const N = 220;
+const up = g => { const n = g.attributes.normal; let sy = 0; for (let i = 0; i < n.count; i++) sy += n.getY(i); if (sy < 0) { const ix = g.index.array; for (let i = 0; i < ix.length; i += 3) { const t = ix[i + 1]; ix[i + 1] = ix[i + 2]; ix[i + 2] = t; } g.computeVertexNormals(); } return g; };
+const add = (g, m) => { const o = new THREE.Mesh(g, m); scene.add(o); return o; };
+// ramp floor (green epoxy) + ramp above (ceiling)
+add(up(ribbon((u, v) => { const th = u * TH1; return P(RI + (RO - RI) * v, hAt(th), th); }, N, 2)), mat(0x46a06a, { roughness: 0.45 }));
+const CORE = new THREE.Mesh(new THREE.CylinderGeometry(RI - 0.02, RI - 0.02, M.pitch * 1.6, 48), mat(0x8f9399)); CORE.position.y = -M.pitch * 0.8 + 0.2; scene.add(CORE);
+const CEIL = add(ribbon((u, v) => { const th = 0.7 + u * (TH1 - 0.7); return P(RI + (RO - RI) * v, hAt(th) + M.pitch - 0.25, th); }, N, 2), mat(0x8a8d90));
+// walls
+const WH = M.wallH;
+for (const r of [RI, RO]) {
+  add(ribbon((u, v) => { const th = -0.2 + u * (TH1 + 0.4); return P(r, hAt(th) + v * WH, th); }, N, 2), mat(0xd9dcdf));
+  const st = stripe.clone(); st.needsUpdate = true; st.repeat.set(160, 1);
+  add(ribbon((u, v) => { const th = -0.2 + u * (TH1 + 0.4); return P(r + (r === RI ? 0.02 : -0.02), hAt(th) + 0.05 + v * 0.5, th); }, N, 1), new THREE.MeshStandardMaterial({ map: st, side: THREE.DoubleSide, roughness: 0.7 }));
+}
+
+// scuff marks on outer wall
+for (let i = 0; i < 26; i++) { const th = 0.3 + i * (TH1 - 0.4) / 26 + Math.sin(i * 7) * 0.05; const r = (i % 2 ? RO - 0.03 : RI + 0.03); const len = 0.6 + (i % 5) * 0.35;
+  add(ribbon((u, v) => { const t2 = th + u * len / r; return P(r, hAt(t2) + 0.35 + v * 0.32 + Math.sin(u * 6 + i) * 0.06, t2); }, 10, 1), new THREE.MeshBasicMaterial({ color: 0x15161a, transparent: true, opacity: 0.85, side: THREE.DoubleSide })); }
+// center dashed line + arrows on floor
+for (let i = 0; i < 40; i++) { const th = i * TH1 / 40; add(ribbon((u, v) => { const t2 = th + u * 0.06; return P(RP - 0.05 + v * 0.1, hAt(t2) + 0.02, t2); }, 2, 1), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide })); }
+// ceiling lights
+for (let i = 0; i < 18; i++) { const th = 0.4 + i * TH1 / 18; const p = P(RP, hAt(th) + WH - 0.08, th); const pl = new THREE.PointLight(0xe8f2ff, 6, 9, 1.6); pl.position.copy(p).add(new THREE.Vector3(0, 1.6, 0)); scene.add(pl); }
+// entrance (flat, h=0) straight along z from +E to 0 at x=RP; exit flat at h=-pitch*turns
+const E = M.entry, X = M.exit, HB = hAt(TH1);
+const flat = (x0, z0, w, d, y, c) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.2, d), mat(c, { roughness: 0.5 })); m.position.set(x0, y - 0.1, z0); scene.add(m); return m; };
+flat(RP, E / 2, RO - RI + 2, E, 0, 0x3f7a5a);
+flat(RP, -X / 2, 16, X, HB, 0x3f7a5a);
+const wallBox = (x, y, z, w, h, d, c = 0xa9aaa6) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(c)); m.position.set(x, y, z); scene.add(m); return m; };
+wallBox(RI - 0.15, WH / 2, E / 2, 0.3, WH, E, 0xd9dcdf); wallBox(RO + 0.15, WH / 2, E / 2, 0.3, WH, E, 0xd9dcdf);
+const pl0 = new THREE.PointLight(0xe8f2ff, 8, 12, 1.5); pl0.position.set(RP, 2.6, E * 0.5); scene.add(pl0);
+const plB = new THREE.PointLight(0xe8f2ff, 10, 16, 1.4); plB.position.set(RP, HB + 2.8, -X * 0.5); scene.add(plB);
+// exit area parking lines + pillars
+for (let i = -3; i <= 3; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 5), new THREE.MeshBasicMaterial({ color: 0xffffff })); m.rotation.x = -Math.PI / 2; m.position.set(RP - 6, HB + 0.01, -X * 0.5 + i * 2.6); m.rotation.z = Math.PI / 2; scene.add(m); }
+for (const [px, pz] of [[RP - 3.5, -6], [RP + 3.5, -6], [RP - 3.5, -13], [RP + 3.5, -13]]) wallBox(px, HB + 1.5, pz, 0.8, 3, 0.8, 0xd8d6cf);
+// sign at entrance
+const sg = document.createElement('canvas'); sg.width = 512; sg.height = 256; const sx = sg.getContext('2d'); sx.fillStyle = '#1f6b3a'; sx.fillRect(0, 0, 512, 256); sx.fillStyle = '#fff'; sx.font = '900 120px P, sans-serif'; sx.textAlign = 'center'; sx.fillText('B2 ↓', 256, 150); sx.font = '800 50px P, sans-serif'; sx.fillText('서행', 256, 225);
+const sgn = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.8), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sg) })); sgn.material.map.colorSpace = THREE.SRGBColorSpace; sgn.position.set(RO + 0.4, 1.9, 1.2); sgn.rotation.y = -Math.PI / 2; scene.add(sgn);
+// car model (for top-down cut)
+const loader = new GLTFLoader();
+const CAR = await new Promise(r => loader.load('glb/sedan.glb', g => r(g.scene)));
+{ const bb = new THREE.Box3().setFromObject(CAR); const s = 4.6 / (bb.max.z - bb.min.z); CAR.scale.setScalar(s); scene.add(CAR); }
+const CAR2 = await new Promise(r => loader.load('glb/suv.glb', g => r(g.scene)));
+{ const bb = new THREE.Box3().setFromObject(CAR2); const s2 = 4.6 / (bb.max.z - bb.min.z); CAR2.scale.setScalar(s2); scene.add(CAR2); }
+const HL = []; for (const sx of [-0.6, 0.6]) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 8), new THREE.MeshBasicMaterial({ color: 0xfff6c0 })); scene.add(m); HL.push([m, sx]); }
+const HLL = new THREE.PointLight(0xfff2b0, 0, 10, 1.5); scene.add(HLL);
+const hood = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.1, 1.7), mat(0xd94a3a, { side: THREE.FrontSide })); scene.add(hood);
+// path: s (distance) -> pos, tangent
+const L1 = E, L2 = RP * TH1, L3 = X;
+function pathAt(s) {
+  if (s < L1) return { p: new THREE.Vector3(RP, 0, E - s), t: new THREE.Vector3(0, 0, -1), th: 0 };
+  if (s < L1 + L2) { const th = (s - L1) / RP; const p = P(RP, hAt(th), th); const t = new THREE.Vector3(-Math.sin(th) * RP, -K, -Math.cos(th) * RP).normalize(); return { p, t, th }; }
+  const th = TH1, s3 = s - L1 - L2; const p0 = P(RP, HB, th); const t = new THREE.Vector3(-Math.sin(th), 0, -Math.cos(th)); return { p: p0.clone().add(t.clone().multiplyScalar(s3)), t, th };
+}
+// distance vs time from speed keys
+const sTab = []; { let s = 0; for (let i = 0; i <= S.total * 120; i++) { const t = i / 120; let v = 0; for (let k = 0; k < M.speed.length - 1; k++) { const [a, va] = M.speed[k], [b, vb] = M.speed[k + 1]; if (t >= a && t <= b) v = va + (vb - va) * (t - a) / (b - a); } sTab.push(s); s += v / 120; } }
+const sAt = t => sTab[Math.min(sTab.length - 1, Math.max(0, Math.round(t * 120)))];
+const lerp = (a, b, u) => a + (b - a) * u;
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const ease = p => p < 0 ? 0 : p > 1 ? 1 : 1 - Math.pow(1 - p, 3);
+const $ = id => document.getElementById(id);
+const inR = (t, r) => t >= r[0] && t < r[1];
+const proj = v => { const p = v.clone().project(cam); return [(p.x + 1) / 2 * W, (1 - p.y) / 2 * H]; };
+// face expressions
+const EX = {
+  calm: { e: '<circle cx="-55" cy="-20" r="14"/><circle cx="55" cy="-20" r="14"/>', m: '<path d="M-30 50 Q0 72 30 50" fill="none" stroke="#000" stroke-width="10" stroke-linecap="round"/>', s: '' },
+  tense: { e: '<circle cx="-55" cy="-20" r="16"/><circle cx="55" cy="-20" r="16"/><path d="M-85 -60 L-30 -48 M85 -60 L30 -48" stroke="#000" stroke-width="9" stroke-linecap="round"/>', m: '<path d="M-40 60 q10 -12 20 0 t20 0 t20 0 t20 0" fill="none" stroke="#000" stroke-width="9" stroke-linecap="round"/>', s: '<path d="M110 -90 q22 32 0 48 q-22 -16 0 -48z" fill="#7cc8ff" stroke="#000" stroke-width="6"/>' },
+  scared: { e: '<circle cx="-55" cy="-22" r="30" fill="#fff" stroke="#000" stroke-width="8"/><circle cx="55" cy="-22" r="30" fill="#fff" stroke="#000" stroke-width="8"/><circle cx="-55" cy="-22" r="10"/><circle cx="55" cy="-22" r="10"/>', m: '<path d="M-40 66 q10 -14 20 0 t20 0 t20 0 t20 0" fill="none" stroke="#000" stroke-width="9" stroke-linecap="round"/>', s: '<path d="M110 -90 q22 32 0 48 q-22 -16 0 -48z" fill="#7cc8ff" stroke="#000" stroke-width="6"/><path d="M-120 -60 q18 26 0 40 q-18 -14 0 -40z" fill="#7cc8ff" stroke="#000" stroke-width="6"/><path d="M128 10 q16 24 0 36 q-16 -12 0 -36z" fill="#7cc8ff" stroke="#000" stroke-width="6"/>' },
+  panic: { e: '<circle cx="-55" cy="-28" r="34" fill="#fff" stroke="#000" stroke-width="8"/><circle cx="55" cy="-28" r="34" fill="#fff" stroke="#000" stroke-width="8"/><circle cx="-55" cy="-28" r="7"/><circle cx="55" cy="-28" r="7"/>', m: '<ellipse cx="0" cy="68" rx="30" ry="38" fill="#5a1d1d" stroke="#000" stroke-width="9"/>', s: '<path d="M110 -90 q22 32 0 48 q-22 -16 0 -48z" fill="#7cc8ff" stroke="#000" stroke-width="6"/><path d="M-120 -60 q18 26 0 40 q-18 -14 0 -40z" fill="#7cc8ff" stroke="#000" stroke-width="6"/><text x="95" y="-105" font-size="90" font-weight="900" fill="#ff3b3b" stroke="#000" stroke-width="5" paint-order="stroke">!!</text>' },
+  relief: { e: '<path d="M-80 -18 Q-55 -40 -30 -18 M30 -18 Q55 -40 80 -18" fill="none" stroke="#000" stroke-width="11" stroke-linecap="round"/>', m: '<path d="M-26 58 Q0 70 26 58" fill="none" stroke="#000" stroke-width="9" stroke-linecap="round"/>', s: '<path d="M110 30 q20 30 0 44 q-20 -14 0 -44z" fill="#7cc8ff" stroke="#000" stroke-width="6"/>' }
+};
+let curFace = '';
+window.seek = async t => {
+  const s = sAt(t); const { p, t: tan, th } = pathAt(s);
+  const left = new THREE.Vector3(-tan.z, 0, tan.x).normalize().multiplyScalar(-1); // vector to the left of travel
+  // left of travel: rotate tangent +90deg around y: (tz, 0, -tx)
+  const lv = new THREE.Vector3(tan.z, 0, -tan.x).normalize();
+  CAR.position.copy(p); CAR.rotation.y = Math.atan2(tan.x, tan.z);
+  CEIL.visible = false; hood.visible = false; CAR.visible = true;
+  // rear car
+  const s2 = s - M.gap2; const r2 = pathAt(Math.max(0, s2)); const on2 = t >= M.car2T && t < M.car2End;
+  CAR2.visible = on2; CAR2.position.copy(r2.p); CAR2.rotation.y = Math.atan2(r2.t.x, r2.t.z);
+  const hon = inR(t, M.honk); const fl = hon ? (Math.sin(t * 30) > 0 ? 1 : 0.2) : 0.35;
+  for (const [m, sx] of HL) { const lv2 = new THREE.Vector3(r2.t.z, 0, -r2.t.x).normalize(); m.visible = on2; m.position.copy(r2.p).add(r2.t.clone().multiplyScalar(2.3)).add(lv2.multiplyScalar(sx)).add(new THREE.Vector3(0, 0.7, 0)); m.scale.setScalar(hon ? 1.6 : 1); }
+  HLL.intensity = on2 ? 6 * fl : 0; HLL.position.copy(r2.p).add(r2.t.clone().multiplyScalar(3.5)).add(new THREE.Vector3(0, 1, 0));
+  // camera shots
+  const close = M.close.some(r => inR(t, r));
+  let cp, ct;
+  if (t < M.wideEnd) { const u = ease(t / M.wideEnd); cp = p.clone().add(new THREE.Vector3(lerp(5, 3.5, u), lerp(8.5, 9.5, u), lerp(7, 5.5, u))); ct = p.clone().add(new THREE.Vector3(-1.2, 0, -2.5)); }
+  else { const out = new THREE.Vector3(p.x, 0, p.z).normalize(); cp = p.clone().add(out.multiplyScalar(M.camOut)).add(new THREE.Vector3(0, M.camUp, 0)).add(tan.clone().multiplyScalar(-M.camBack)); ct = p.clone().add(tan.clone().multiplyScalar(1.5)).add(new THREE.Vector3(0, 0.3, 0)); }
+  const sh = hon ? Math.sin(t * 80) * 0.12 * (1 - clamp((t - M.honk[0]) / 1)) : 0;
+  cam.position.copy(cp); cam.position.x += sh; cam.fov = 58; cam.updateProjectionMatrix(); cam.lookAt(ct);
+  renderer.render(scene, cam);
+  // close-up overlay
+  $('cbg').style.opacity = close ? 1 : 0;
+  const F = $('face');
+  if (close) { F.style.left = '240px'; F.style.top = '620px'; F.style.width = '600px'; F.style.height = '600px'; }
+  else { F.style.left = '700px'; F.style.top = '560px'; F.style.width = '320px'; F.style.height = '320px'; }
+  // overlays
+  // face
+  let fe = 'calm'; for (const [a, f] of M.face) if (t >= a) fe = f;
+  if (fe !== curFace) { $('eyes').innerHTML = EX[fe].e; $('mouth').innerHTML = EX[fe].m; $('sweat').innerHTML = EX[fe].s; curFace = fe; }
+  const fs = (fe === 'panic' ? 1 + 0.06 * Math.sin(t * 60) : 1); const fy = fe === 'relief' ? 0 : Math.sin(t * 20) * (fe === 'scared' ? 6 : fe === 'tense' ? 3 : 0);
+  $('face').style.transform = `translateY(${fy}px) scale(${fs})`;
+  // fx texts
+  const fx = (id, r, wob) => { const el = $(id); const on = inR(t, r); el.style.display = on ? 'block' : 'none'; if (on && wob) el.style.transform = (el.id === 'fxHonk' ? 'translateX(-50%) ' : '') + `scale(${1 + 0.25 * (1 - ease((t - r[0]) / 0.2))}) rotate(${Math.sin(t * 40) * 2}deg)`; };
+  fx('fxBeep', M.beepFx, true); fx('fxSq', M.sqFx, true); fx('fxHonk', M.honk, true); fx('fxScuff', M.scuffFx, false); fx('fxSigh', M.sighFx, true);
+  { const g = $('fxGap'); const on = inR(t, M.gapFx) && !close; g.style.display = on ? 'block' : 'none'; if (on) { const [gx, gy] = proj(p.clone().add(new THREE.Vector3(0, 1.8, 0))); g.style.left = (gx - 110) + 'px'; g.style.top = (gy - 120) + 'px'; } }
+  // top text + brand
+  const tp = S.text.top; $('top').innerHTML = tp; $('top').style.opacity = 1;
+  $('brand').style.opacity = t >= M.brandT ? clamp((t - M.brandT) / 0.3) : 0;
+  $('flash').style.opacity = inR(t, M.honk) ? Math.max(0, 0.22 - (t - M.honk[0]) * 1.2) : 0;
+};
+window.ready = async () => { await document.fonts.ready; };
+window.__ok = true;
+</script></body></html>
