@@ -141,17 +141,6 @@
         '<p class="ad-msg" role="status"></p><button type="button" class="ad-open">열기</button><button type="button" class="ad-hint">힌트 한 자리 보기</button></div>' +
         '<div class="ad-done" hidden></div></div>';
       wrap.scrollTop = 0;
-      // 그림: 그날 물건이 제목 위쪽 한가운데 오도록 당겨서 보여 준다
-      (function () {
-        var box = wrap.querySelector('.ad-scene'), im = box.querySelector('img');
-        function fit() {
-          var W = box.clientWidth, H = box.clientHeight; if (!W || !H) return;
-          var ih = H * 1.55, iw = ih * 1.5; if (iw < W * 1.2) { iw = W * 1.2; ih = iw / 1.5; }
-          var x = Math.min(0, Math.max(W - iw, W * 0.5 - P.fx * iw)), y = Math.min(0, Math.max(H - ih, H * 0.4 - P.fy * ih));
-          im.style.cssText = 'width:' + iw + 'px;height:' + ih + 'px;left:' + x + 'px;top:' + y + 'px;right:auto;bottom:auto;max-width:none';
-        }
-        fit(); requestAnimationFrame(fit);
-      })();
       wrap.hidden = false; requestAnimationFrame(function () { wrap.classList.add('open'); });
       history.pushState({ adOpen: 1 }, '');
       var msg = wrap.querySelector('.ad-msg'), dials = wrap.querySelectorAll('.ad-dial');

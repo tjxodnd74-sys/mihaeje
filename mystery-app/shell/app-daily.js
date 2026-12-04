@@ -15,12 +15,15 @@
   var CACHE = {};
   function cached(k, f) { return CACHE[k] || (CACHE[k] = f()); }
 
-  // 종류별 장면: [그림(이야기/장면), 제목, 초점 x%, 초점 y%]
-  var SCENES = {
-    lock: [['letter/sorting', '우체국 반송 보관함', 14, 46], ['garage/shop', '정비소 직원 보관함', 72, 60], ['letter/breakroom', '집배원 휴게실 사물함', 50, 47]],
-    symbol: [['garage/office', '정비소 책상 밑 금고', 37, 72], ['apartment/office', '관리실 열쇠함', 50, 22]],
-    drawer: [['studio/front', '사진관 필름 서랍장', 10, 40], ['pet-home/clinic', '동물병원 카드 서랍장', 42, 24], ['ohang/inside', '약차집 서랍장', 52, 52]],
-    witness: [['apartment/entrance', '미루동 연립 현관', 22, 45], ['apartment/bank', '미루동 연립', 70, 34]]
+  // 요일별 전용 그림 둘 (주마다 번갈아): [파일 이름, 제목] — shell/daily/*.webp → www/app-daily/
+  var ART = {
+    1: [['mon-mailbox', '골목 끝 낡은 우편함'], ['mon-locker', '복도 끝 사물함']],
+    2: [['tue-safe', '책상 밑 무쇠 금고'], ['tue-keybox', '관리실 열쇠함']],
+    3: [['wed-drawers', '붉은 딱지 붙은 서랍장'], ['wed-cards', '기록실 카드 서랍']],
+    4: [['thu-corridor', '미루동 연립 복도'], ['thu-mailboxes', '연립 현관 우편함']],
+    5: [['fri-suitcase', '주인 없는 여행 가방'], ['fri-shed', '골목 창고 철문']],
+    6: [['sat-safe', '기호 네 개가 새겨진 금고'], ['sat-chalk', '칠판 옆 금고']],
+    0: [['sun-stairs', '미루동 연립 계단참'], ['sun-board', '연립 현관 게시판']]
   };
   function dayNum(day) { return Math.round(new Date(day + 'T12:00:00').getTime() / 864e5); }
 
@@ -176,10 +179,9 @@
     else if (dow === 6) p = makeSymbol(day, 4);
     else p = makeWitness(day, 5);
     if (!p) p = makeLock(day, 3); // 혹시 못 만들면 자물쇠 쪽지로
-    // 그림은 그 물건이 실제로 보이는 이야기 장면에서 (앞쪽 장면만 · 끝 장면은 안 씀) — 요일 종류 안에서 날마다 돌아가며
-    var list = SCENES[p.type], sc = list[((dayNum(day) % list.length) + list.length) % list.length];
+    var art = ART[new Date(day + 'T12:00:00').getDay()], sc = art[((Math.floor(dayNum(day) / 7) % 2) + 2) % 2];
     p.day = day; p.kind = KINDS[p.type];
-    p.image = 'assets/v2/' + sc[0] + '-960.webp'; p.fx = sc[2] / 100; p.fy = sc[3] / 100;
+    p.image = 'app-daily/' + sc[0] + '.webp';
     p.title = sc[1];
     p.how = p.type === 'lock' ? p.L + '자리 번호 같은 숫자는 두 번 쓰지 않아요'
       : p.type === 'symbol' ? '기호마다 1부터 9 중 숫자 하나 서로 다른 숫자예요'
