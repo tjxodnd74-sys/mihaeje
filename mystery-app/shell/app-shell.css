@@ -1063,3 +1063,12 @@ html.is-app .ev-toast.on{transform:none;opacity:1}
 @keyframes sf-word{0%{opacity:0;transform:translateY(4px)}15%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
 .ad-clock .top12,.mr-t .top12{fill:#2a2420}
 .ad-how{cursor:pointer}
+/* 재수사 2차: 단서 종이를 그림 속 물건처럼 — 작고 흐리게, 그림자 없이 */
+.rv-pin::before{left:13px;top:12px;width:8px;height:9px;opacity:.55;box-shadow:none;background:#d9d3c2}
+.rv-pin.k-tag::before{left:14px;width:6px;height:9px;background:#c9bd98}
+.rv-pin.k-env::before{left:12px;top:13px;width:10px;height:7px;background:#d6ccb4}
+.rv-pin.k-ribbon::before{left:13px;top:12px;width:9px;height:9px;background:#9cc3dc}
+.rv-pin.k-postcard::before{width:10px;height:7px;top:13px}
+.rv-pin.seen::before{opacity:.35}
+.rv-msg{margin:12px var(--pad) 0;text-align:center}
+.rv-found{position:relative;z-index:1}
