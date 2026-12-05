@@ -90,6 +90,7 @@
     var spots = [], tries = 0;
     while (spots.length < L + nDec + nFake && tries++ < 1200) {
       var x = 0.12 + r() * 0.76, y = 0.12 + r() * 0.76;
+      if (lv === 2 && x < 0.62 && y < 0.24) continue; // 제조번호 스티커 자리는 비워 둔다
       if (spots.some(function (q) { return Math.hypot(q.x - x, (q.y - y) * 1.15) < (L + nDec + nFake > 7 ? 0.18 : 0.22); })) continue;
       spots.push({ x: x, y: y, rot: -22 + r() * 44 });
     }
@@ -260,9 +261,13 @@
   // ── 금고 다이얼: 맞는 눈금에서만 딸깍이 크다, 오른쪽·왼쪽을 번갈아 ──
   function makeSafe(seed, lv) {
     var n = [3, 4, 4][lv], r = rng(hash('safe|' + seed)), combo = [];
-    while (combo.length < n) { var x = 2 + ri(r, 36); if (!combo.length || Math.abs(x - combo[combo.length - 1]) >= 6) combo.push(x); }
+    // 숫자끼리 다이얼에서 5칸 이상 떨어지게 (같은 숫자 두 번 없음)
+    function cd(a2, b2) { var d2 = Math.abs(a2 - b2); return Math.min(d2, 40 - d2); }
+    while (combo.length < n) { var x = 2 + ri(r, 36); if (combo.every(function (c) { return cd(c, x) >= 5; })) combo.push(x); }
     // 고급: 방향 표시가 없다 (오른쪽부터 번갈아 — 스스로 알아내기) + 근처 눈금 가짜 딸깍
-    return { type: 'safe', combo: combo, answer: combo.join('-'), noisy: lv === 2, blind: lv === 2 };
+    var worn = null;
+    if (lv === 2) { var extra; do { extra = 2 + ri(r, 36); } while (combo.some(function (c) { return cd(c, extra) < 3; })); worn = shuffle(r, combo.concat([extra])); }
+    return { type: 'safe', combo: combo, answer: combo.join('-'), noisy: lv === 2, blind: lv === 2, worn: worn };
   }
 
   var KINDS = {
@@ -286,8 +291,8 @@
       film: p.flip === 'x' ? '아래 필름을 끌어다 위 필름에 겹쳐요 좌우로 뒤집어야 맞아요' : '아래 필름을 끌어다 위 필름에 겹쳐요 그대로는 안 맞아요',
       uv: '판을 손가락으로 훑으면 불빛이 비쳐요 위에 적힌 기호 순서대로 숫자를 눌러요',
       morse: '불빛이 같은 신호를 되풀이해요 긴 어둠 다음이 처음이에요' + (p.lv === 0 ? ' 옆 표와 맞춰 읽어요' : ''),
-      count: p.lv === 0 ? '칸마다 그려진 모양과 색이 같은 것만 세요' : '칸에 그려진 대로 세요 테두리만 있으면 그 모양 전부 별무늬 동그라미는 그 색 전부',
-      rub: '회색 판을 문질러요 드러난 화살표를 키패드 위에서 따라가요',
+      count: p.lv === 0 ? '칸마다 그려진 모양과 색이 같은 것만 세요' : '칸에 그려진 것만 세요 · 테두리만 있는 모양은 색 상관없이 그 모양 전부 · 별표 동그라미는 모양 상관없이 그 색 전부',
+      rub: '판을 손가락으로 문질러요 드러난 화살표를 키패드 위에서 따라가요',
       mirror: p.mirrored ? '조각을 눌러 돌려서 맞춰요 거울에 비친 시계라 바늘은 숫자를 기준으로 읽어요' : '조각을 눌러 돌려서 맞춘 뒤 그 시각을 맞춰요',
       safe: '다이얼을 돌리다 딸깍이 크게 울리면 반대로 돌려요 처음은 오른쪽',
       lock: '쪽지는 맞힌 숫자와 자리 개수만 알려 줘요 같은 숫자는 두 번 쓰지 않아요'
@@ -322,7 +327,7 @@
       return [p.mirrored ? '거울에 비친 시계라 좌우가 반대예요 ' + mirrorTxt : '긴 바늘이 분 짧은 바늘이 시예요'];
     }
     if (p.type === 'safe') {
-      if (p.blind) return ['딸깍이 크게 울리는 눈금을 찾아요 작게 울리면 근처예요', '처음엔 오른쪽으로 돌려요 크게 딸깍하면 그때부터 왼쪽 다음에 또 오른쪽 이렇게 번갈아요', '첫 숫자는 ' + p.combo[0]];
+      if (p.blind) return ['손때 묻은 눈금 다섯 곳 중 넷이 비밀번호예요 딸깍이 크게 울리는 눈금을 찾아요', '처음엔 오른쪽으로 돌려요 크게 딸깍하면 그때부터 왼쪽 다음에 또 오른쪽 이렇게 번갈아요', '첫 숫자는 ' + p.combo[0]];
       return ['첫 번째 숫자는 ' + p.combo[0]];
     }
     if (lv === 2) return ['쪽지를 전부 써야 풀려요 두 쪽지를 나란히 놓고 비교해 보세요', ORD[q] + ' 자리는 ' + p.secret[q]];
@@ -333,7 +338,7 @@
     if (p.secret && !p.answer) p.answer = p.secret.join('');
     p.hints = hints(p, hash(seed + 'hint'));
     p.hint = function (k) { return p.hints[Math.min(k || 0, p.hints.length - 1)]; };
-    p.stamp = p.type === 'mirror' ? p.h + '시 ' + (p.m < 10 ? '0' : '') + p.m + '분' : p.type === 'safe' ? p.combo.join(' ') : p.word ? p.word + ' ' + p.answer : p.answer;
+    p.stamp = p.type === 'mirror' ? p.h + '시 ' + (p.m < 10 ? '0' : '') + p.m + '분' : p.type === 'safe' ? p.combo.join('-') : p.word ? p.word + ' ' + p.answer : p.answer;
     p.digits = String(p.answer).replace(/\D/g, '');
     return p;
   }

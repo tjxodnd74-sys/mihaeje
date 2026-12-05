@@ -1072,3 +1072,22 @@ html.is-app .ev-toast.on{transform:none;opacity:1}
 .rv-pin.seen::before{opacity:.35}
 .rv-msg{margin:12px var(--pad) 0;text-align:center}
 .rv-found{position:relative;z-index:1}
+/* 2차 테스트 손질 */
+.sf-worn{fill:rgba(214,190,150,.32);filter:blur(.6px)}
+.sf-r{position:absolute;left:50%;top:-20px;transform:translateX(14px);font-size:11px;font-weight:800;letter-spacing:.06em;color:#8c949c}
+.sf-dialw{position:relative}
+.ad-clues .ad-rule{display:block;margin:0 0 10px;padding:0 0 8px;border-bottom:1px dashed rgba(36,32,26,.25);font-size:13px;font-weight:700;color:#5d564b}
+.uv-sn i{display:grid;justify-items:center;line-height:1}
+.uv-sn small{margin-top:2px;font-size:7.5px;font-weight:700;color:#8a8679}
+.uv-sn{z-index:2}
+.ad-top{z-index:20}
+.mo-lamp{position:relative}
+.mo-plate{position:absolute;left:50%;bottom:-22px;transform:translateX(-50%);white-space:nowrap;padding:2px 8px;border-radius:3px;background:#2a2e33;color:#c9ccd0;font-size:11px;font-weight:700}
+.ad-hint{display:block;margin-left:auto;margin-right:auto}
+.rv-more{border:0;padding:0;pointer-events:auto;cursor:pointer}
+.rv-more.off{pointer-events:none}
+.ah-hero-card{max-height:min(52svh,520px)}
+.af-fold summary{list-style:none;cursor:pointer;position:relative;padding-right:24px}
+.af-fold summary::-webkit-details-marker{display:none}
+.af-fold summary::after{content:"";position:absolute;right:4px;top:50%;width:8px;height:8px;margin-top:-6px;border-right:2px solid var(--fog);border-bottom:2px solid var(--fog);transform:rotate(45deg);transition:transform .2s}
+.af-fold[open] summary::after{transform:rotate(-135deg);margin-top:-2px}

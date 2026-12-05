@@ -192,7 +192,7 @@
       function move(e) {
         if (!drag) return; var a = ang(e);
         if (drag === 'm') { var nm = Math.round(a / 30) % 12 * 5; if (nm !== m) { m = nm; buzz(); } }
-        else { var nh = Math.round(a / 30) % 12; nh = nh === 0 ? 12 : nh; if (nh !== h) { h = nh; buzz(); } }
+        else { var nh = Math.round(((a - m * 0.5) + 360) % 360 / 30) % 12; nh = nh === 0 ? 12 : nh; if (nh !== h) { h = nh; buzz(); } }
         draw();
       }
       svg.addEventListener('pointermove', move);
@@ -261,7 +261,7 @@
             return '<span class="uv-d ' + q.kind + '" style="left:' + (q.x * 100).toFixed(1) + '%;top:' + (q.y * 100).toFixed(1) + '%;--r:' + q.rot.toFixed(0) + 'deg">' + svg + '</span>';
           }).join('');
           return '<div class="uv-order"><span>순서</span><b>' + P.noteOrder.map(function (s) { return '<i>' + s + '</i>'; }).join('') + '</b></div>' +
-            '<div class="uv-wall' + (P.strip ? ' has-strip' : '') + '" style="--rad:' + P.radius + 'px">' + (P.strip ? '<div class="uv-sn"><span>S/N</span><b>' + P.strip.map(function (x) { return '<i>' + x + '</i>'; }).join('') + '</b></div>' : '') + '<div class="uv-hidden" aria-hidden="true">' + marks + dec + '</div><div class="uv-torch"></div>' + (P.lv ? '' : '<p class="uv-tip">문질러서 비춰 보세요</p>') + '</div>' + keypadHtml(P);
+            '<div class="uv-wall' + (P.strip ? ' has-strip' : '') + '" style="--rad:' + P.radius + 'px">' + (P.strip ? '<div class="uv-sn"><span>S/N</span><b>' + P.strip.map(function (x, k) { return '<i>' + x + '<small>' + (k + 1) + '</small></i>'; }).join('') + '</b></div>' : '') + '<div class="uv-hidden" aria-hidden="true">' + marks + dec + '</div><div class="uv-torch"></div>' + (P.lv ? '' : '<p class="uv-tip">문질러서 비춰 보세요</p>') + '</div>' + keypadHtml(P);
         },
         bind: function (root, P, submit) {
           var w = root.querySelector('.uv-wall');
@@ -277,7 +277,7 @@
       morse: {
         html: function (P) {
           var rows = P.chart.map(function (c) { return '<li><b>' + c[0] + '</b><span>' + c[1].split('').map(function (s) { return '<i class="' + (s === '.' ? 'dot' : 'dash') + '"></i>'; }).join('') + '</span></li>'; }).join('');
-          return '<div class="mo-board"><div class="mo-lamp"><i></i></div><div class="mo-chart' + (P.chart.length > 6 ? ' full' : '') + (P.test ? ' test' : '') + '">' + (P.test ? '<p class="mo-tag">시험 신호</p>' : '') + '<ul>' + rows + '</ul>' + (P.test ? '' : P.chart.length < 10 ? '<p>나머지는 지워졌어요</p>' : '') + '</div></div>' +
+          return '<div class="mo-board"><div class="mo-lamp"><i></i>' + (P.lv ? '<span class="mo-plate">긴 어둠 뒤부터</span>' : '') + '</div><div class="mo-chart' + (P.chart.length > 6 ? ' full' : '') + (P.test ? ' test' : '') + '">' + (P.test ? '<p class="mo-tag">시험 신호</p>' : '') + '<ul>' + rows + '</ul>' + (P.test ? '' : P.chart.length < 10 ? '<p>나머지는 지워졌어요</p>' : '') + '</div></div>' +
             '<div class="mo-tools"><button type="button" class="mo-restart">처음부터</button><button type="button" class="mo-sound" aria-pressed="false">소리 켜기</button></div>' + keypadHtml(P);
         },
         bind: function (root, P, submit) {
@@ -308,7 +308,7 @@
           function board(items, cls) { var g = '<g class="' + cls + '">'; items.forEach(function (it) { g += shape(it.shape, it.hex, it.x * S, it.y * S, it.sz * S, it.rot); }); return g + '</g>'; }
           if (P.cctv) {
             var cam = '<svg viewBox="0 0 300 300" class="ct-svg" aria-label="CCTV 화면">' + board(P.items, 'f1') + board(P.items2, 'f2') + '</svg>';
-            var lab = P.asks.map(function (a) { return '<svg viewBox="-12 -12 24 24" class="ct-ico" aria-label="' + a.label + '"><circle cx="0" cy="0" r="9" fill="none" stroke="' + a.hex + '" stroke-width="2.6" stroke-dasharray="3.2 2.6"/></svg>'; });
+            var lab = P.asks.map(function (a) { return '<svg viewBox="-12 -12 24 24" class="ct-ico" aria-label="' + a.label + '"><circle cx="0" cy="0" r="9.5" fill="' + a.hex + '" opacity=".22"/><circle cx="0" cy="0" r="9.5" fill="none" stroke="' + a.hex + '" stroke-width="2" stroke-dasharray="3 2.4"/><path d="M-5 0h10" stroke="' + a.hex + '" stroke-width="3" stroke-linecap="round"/></svg>'; });
             return '<div class="ct-board cc-cam" data-f="1">' + cam + '<span class="cc-rec">REC</span><span class="cc-ts"><b class="t1">CAM 2 ' + P.t1 + '</b><b class="t2">CAM 2 ' + P.t2 + '</b></span></div>' +
               '<div class="cc-sw" role="group" aria-label="장면"><button type="button" data-f="1" aria-pressed="true">' + P.t1 + '</button><button type="button" data-f="2" aria-pressed="false">' + P.t2 + '</button></div>' + dialsHtml(P, lab);
           }
@@ -412,27 +412,32 @@
           var ticks = '', leds = '';
           for (var n = 0; n < 40; n++) { var a = n * 9, big = n % 5 === 0; ticks += '<line x1="100" y1="' + (big ? 14 : 18) + '" x2="100" y2="26" transform="rotate(' + a + ' 100 100)" class="' + (big ? 'tb' : 'ts') + '"/>' + (big ? '<text x="100" y="40" transform="rotate(' + a + ' 100 100)">' + n + '</text>' : ''); }
           for (var i = 0; i < P.combo.length; i++) leds += '<i>' + (P.blind ? '' : '<b>' + (i % 2 ? '←' : '→') + '</b>') + '</i>';
-          return '<div class="sf-door"><div class="sf-leds">' + leds + '</div><div class="sf-dialw"><div class="sf-mark"></div><svg class="sf-dial" viewBox="0 0 200 200" role="img" aria-label="금고 다이얼"><circle cx="100" cy="100" r="96" class="sf-rim"/><circle cx="100" cy="100" r="88" class="sf-face"/><g class="sf-rot">' + ticks + '<circle cx="100" cy="100" r="44" class="sf-knob"/><circle cx="100" cy="100" r="36" class="sf-knob2"/></g></svg></div>' +
+          // 고급: 자주 돌린 눈금엔 손때가 묻어 있다 (비밀번호 숫자 + 하나 더)
+          if (P.worn) P.worn.forEach(function (n) { ticks += '<ellipse cx="100" cy="21" rx="5.5" ry="7.5" class="sf-worn" transform="rotate(' + n * 9 + ' 100 100)"/>'; });
+          return '<div class="sf-door"><div class="sf-leds">' + leds + '</div><div class="sf-dialw"><div class="sf-mark"></div><span class="sf-r" aria-hidden="true">R →</span><svg class="sf-dial" viewBox="0 0 200 200" role="img" aria-label="금고 다이얼"><circle cx="100" cy="100" r="96" class="sf-rim"/><circle cx="100" cy="100" r="88" class="sf-face"/><g class="sf-rot">' + ticks + '<circle cx="100" cy="100" r="44" class="sf-knob"/><circle cx="100" cy="100" r="36" class="sf-knob2"/></g></svg></div>' +
             '<div class="sf-ear"><span class="sf-wave"></span><span class="sf-wave"></span><span class="sf-wave"></span></div><p class="sf-now"><b>0</b></p></div><button type="button" class="ad-open sf-handle">손잡이 돌리기</button>';
         },
         bind: function (root, P, submit) {
           var dial = root.querySelector('.sf-dial'), rotG = dial.querySelector('.sf-rot'), now = root.querySelector('.sf-now b'), ear = root.querySelector('.sf-ear'), leds = root.querySelectorAll('.sf-leds i');
-          var theta = 0, lastA = null, num = 0, dir = 0, stage = 0, moved = 0, N = P.combo.length;
+          var theta = 0, lastA = null, num = 0, dir = 0, stage = 0, moved = 0, N = P.combo.length, armed = false;
+          function near(n2, t) { var d2 = Math.abs(n2 - t); return Math.min(d2, 40 - d2) <= 1; }
           function need(s) { return s % 2 ? -1 : 1; }
           function numOf(t) { return ((Math.round(-t / 9) % 40) + 40) % 40; }
           function ang(e) { var b = dial.getBoundingClientRect(); return Math.atan2(e.clientX - b.left - b.width / 2, -(e.clientY - b.top - b.height / 2)) * 180 / Math.PI; }
           function pulse(lv) { ear.classList.remove('hit', 'mid', 'tick'); void ear.offsetWidth; ear.classList.add(lv === 2 ? 'hit' : lv === 1 ? 'mid' : 'tick'); }
           function onNum(n2, dd) {
             var big = stage < N && dd === need(stage) && n2 === P.combo[stage];
+            if (big) armed = true; else if (armed && !near(n2, P.combo[stage])) armed = false;
             // 고급: 근처 눈금(±1·2)에서도 중간 크기 딸깍이 난다
             var dist = stage < N ? Math.min((n2 - P.combo[stage] + 40) % 40, (P.combo[stage] - n2 + 40) % 40) : 99, mid = !big && P.noisy && dist > 0 && dist <= 2;
             click(big ? 0.12 : mid ? 0.07 : 0.025, big ? 420 : mid ? 700 : 2200, big ? 0.06 : mid ? 0.04 : 0.015); pulse(big ? 2 : mid ? 1 : 0); if (big) vib(25); else if (mid) vib(10);
           }
           function turnTo(t) {
             var dd = t > theta ? 1 : -1, before = num;
-            if (dir && dd !== dir && moved > 4) {
-              if (stage < N - 1 && dir === need(stage) && num === P.combo[stage]) { stage++; leds[stage - 1].classList.add('on'); click(0.14, 300, 0.08); vib([15, 30, 15]); }
-              else if (stage > 0) { stage = 0; [].forEach.call(leds, function (l) { l.classList.remove('on'); }); setMsg(P.blind ? '다이얼이 헛돈다' : '다이얼이 헛돈다 처음부터 오른쪽으로'); }
+            // 방향을 바꾸는 순간: 큰 딸깍을 들은 숫자(±1 눈금까지 봐줌)에서 바꾸면 한 칸 걸린다 — 멈췄다 바꿔도 된다
+            if (dir && dd !== dir) {
+              if (armed && stage < N - 1 && near(num, P.combo[stage])) { stage++; armed = false; leds[stage - 1].classList.add('on'); click(0.14, 300, 0.08); vib([15, 30, 15]); setMsg('걸쇠 하나가 걸렸다'); }
+              else if (!armed && stage > 0 && moved > 4) { stage = 0; [].forEach.call(leds, function (l) { l.classList.remove('on'); }); setMsg(P.blind ? '다이얼이 헛돈다' : '다이얼이 헛돈다 처음부터 오른쪽으로'); }
               moved = 0;
             }
             if (dd !== dir) moved = 0;
@@ -445,7 +450,7 @@
           function up() { lastA = null; }
           dial.addEventListener('pointerup', up); dial.addEventListener('pointercancel', up);
           root.querySelector('.sf-handle').addEventListener('click', function () {
-            var ok = stage === N - 1 && dir === need(N - 1) && num === P.combo[N - 1];
+            var ok = stage === N - 1 && (armed || (dir === need(N - 1) && num === P.combo[N - 1]));
             if (ok) leds[N - 1].classList.add('on');
             submit(ok ? P.answer : 'x' + stage, root.querySelector('.sf-door'), ok ? null : P.blind ? (stage === 0 ? '꿈쩍도 않는다' : '걸쇠가 덜 풀렸다') : stage === 0 ? '꿈쩍도 않는다 처음부터 오른쪽으로' : '걸쇠가 덜 풀렸다 마지막 숫자를 찾아요');
           });
@@ -454,7 +459,7 @@
       },
       lock: {
         html: function (P) {
-          return '<ol class="ad-clues">' + P.clues.map(function (c) {
+          return '<ol class="ad-clues"><li class="ad-rule">같은 숫자는 두 번 쓰지 않음</li>' + P.clues.map(function (c) {
             return '<li><span class="ad-g">' + c.g.map(function (x) { return '<i>' + x + '</i>'; }).join('') + '</span><span class="ad-t">' + c.text + '</span></li>';
           }).join('') + '</ol>' + dialsHtml(P);
         },
@@ -684,8 +689,8 @@
         '<section class="sd-sec"><h3 class="af-h">봉인된 문서<small>' + ki.opened.length + '/' + nDocs + '</small></h3>' +
         '<p class="af-note">오늘의 자물쇠를 연속 3일째, 그 뒤로 7일마다 열쇠가 하나 생겨요 끝까지 푼 이야기의 그 뒤를 하나씩 열 수 있어요 다음 열쇠까지 ' + ki.left + '일</p><div class="sd-grid"></div></section>' +
         (DATA.REVISITS && DATA.REVISITS.length ? '<h3 class="af-h">재수사<small>' + Object.keys(rvRecGet().done).length + '/' + rvOpenGet().length + '</small></h3><p class="af-note">매주 월요일 끝낸 이야기 방 하나에 다시 가 볼 일이 생겨요</p><div class="rv-list"></div>' : '') +
-        '<h3 class="af-h">숨은 증거품<small>' + ach.ev + '/' + DATA.EVIDENCE.length + '</small></h3><p class="af-note">이야기 장면 곳곳에 풀이와 상관없는 물건이 셋씩 숨어 있어요 그림을 눌러 찾아보세요</p><div class="ev-list"></div>' +
-        '<h3 class="af-h">업적<small>' + got + '/' + ach.list.length + '</small></h3><ul class="af-ach"></ul>';
+        '<details class="af-fold"><summary class="af-h">숨은 증거품<small>' + ach.ev + '/' + DATA.EVIDENCE.length + '</small></summary><p class="af-note">이야기 장면 곳곳에 풀이와 상관없는 물건이 셋씩 숨어 있어요 그림을 눌러 찾아보세요</p><div class="ev-list"></div></details>' +
+        '<details class="af-fold"><summary class="af-h">업적<small>' + got + '/' + ach.list.length + '</small></summary><ul class="af-ach"></ul></details>';
       var grid = box.querySelector('.af-grid');
       cs.forEach(function (c) {
         var s = raw(c), fin = finished(c), started = s && s.started;
@@ -836,7 +841,7 @@
       rvWrap.className = 'ad-wrap rv-wrap' + (rvWrap.hidden ? '' : ' open');
       rvWrap.innerHTML = '<div class="ad-top"><button type="button" class="ad-x" aria-label="닫기"></button><p class="ad-tt"><b>' + esc(r.title) + '</b><small>재수사 · ' + esc(c.title) + '</small></p><span class="ad-q-sp"></span></div>' +
         '<div class="rv-body"><section class="rv-intro">' + rvPaper(r.from, r.intro, 'msg') + '<button type="button" class="rv-go">다시 가 보기</button></section>' +
-        '<section class="rv-play" hidden><div class="rv-scene-w"><div class="rv-scene"><div class="rv-pan"><img src="assets/v2/' + r.id + '/' + r.scene + '-960.webp" alt="">' + pins + '</div></div><span class="rv-more" aria-hidden="true"></span></div>' +
+        '<section class="rv-play" hidden><div class="rv-scene-w"><div class="rv-scene"><div class="rv-pan"><img src="assets/v2/' + r.id + '/' + r.scene + '-960.webp" alt="">' + pins + '</div></div><button type="button" class="rv-more" aria-label="그림 오른쪽 보기"></button></div>' +
         '<p class="rv-tip">그림을 옆으로 밀고 궁금한 곳을 눌러 가까이 봐요</p><div class="rv-found"></div>' +
         '<div class="rv-lock"><p class="rv-lname">' + esc(r.lock.name) + '</p>' + lockHtml + '<p class="ad-msg rv-msg" role="status"></p><button type="button" class="ad-hint rv-hint"></button><ol class="ad-hints rv-hints"></ol></div></section>' +
         '<section class="rv-done" hidden></section></div>' +
@@ -852,7 +857,11 @@
         foundEl.innerHTML = '<span class="rv-fk">찾은 것 ' + n + '/' + tot + '</span>' + Object.keys(found).map(function (k) { return '<button type="button" data-f="' + k + '">' + esc(found[k]) + '</button>'; }).join('');
       }
       foundEl.addEventListener('click', function (e) { var b = e.target.closest('[data-f]'); if (!b) return; buzz(); var k = b.dataset.f; showCard(k.charAt(0) === 'p' ? rvPropHtml(r, r.props[+k.slice(1)]) : rvSpotHtml(r, r.spots[+k.slice(1)])); });
-      rvWrap.querySelector('.rv-pan').addEventListener('click', function (e) {
+      var panEl = rvWrap.querySelector('.rv-pan'), downAt = null;
+      panEl.addEventListener('pointerdown', function (e) { downAt = [e.clientX, rvWrap.querySelector('.rv-scene').scrollLeft]; });
+      panEl.addEventListener('click', function (e) {
+        // 그림을 밀다가 손을 뗀 건 누른 게 아니다
+        if (downAt && (Math.abs(e.clientX - downAt[0]) > 8 || Math.abs(rvWrap.querySelector('.rv-scene').scrollLeft - downAt[1]) > 4)) return;
         var b = e.target.closest('.rv-pin'); buzz();
         if (b) { var pr = r.props[+b.dataset.p]; found['p' + b.dataset.p] = pr.label; b.classList.add('seen'); showCard(rvPropHtml(r, pr)); drawFound(); return; }
         // 아무 데나 눌러 가까이 보기 (돋보기) — 그림 속 원래 물건(spots) 자리면 찾은 것으로
@@ -864,6 +873,7 @@
       });
       var scEl = rvWrap.querySelector('.rv-scene'), moreEl = rvWrap.querySelector('.rv-more');
       scEl.addEventListener('scroll', function () { moreEl.classList.toggle('off', scEl.scrollLeft + scEl.clientWidth >= scEl.scrollWidth - 8); });
+      moreEl.addEventListener('click', function () { buzz(); scEl.scrollBy({ left: scEl.clientWidth * 0.7, behavior: 'smooth' }); });
       function startPlay() {
         intro.hidden = true; play.hidden = false; drawFound();
         var sc = rvWrap.querySelector('.rv-scene'); requestAnimationFrame(function () { sc.scrollLeft = 0; });

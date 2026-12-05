@@ -137,7 +137,7 @@
         var f = FEAT[cur], st = readState(f.c);
         playBtn.href = f.c.href;
         playBtn.lastChild.nodeValue = st && st.started && !st.solved ? '이어하기' : '시작';
-        tagEl.textContent = f.tag;
+        tagEl.textContent = st && st.solved ? '종결한 이야기' : f.tag;
       }
       function auto() { clearInterval(timer); timer = setInterval(function () { if (!d.hidden && wrap.hidden && !app.querySelector('[data-view="home"]').hidden) show(cur + 1); }, 6500); }
       playBtn.appendChild(d.createTextNode('시작'));
