@@ -882,7 +882,7 @@
       var cardW = rvWrap.querySelector('.rv-card-w'), cardIn = rvWrap.querySelector('.rv-card-in'), foundEl = rvWrap.querySelector('.rv-found'), panEl = rvWrap.querySelector('.rv-pan');
       var msg = null, tries = 0, wrong = 0, coolUntil = 0, hintN = 0, pickAt = null;
       function showCard(html) { cardIn.innerHTML = html; cardW.hidden = false; requestAnimationFrame(function () { cardW.classList.add('on'); }); }
-      function hideCard() { cardW.classList.remove('on'); setTimeout(function () { cardW.hidden = true; rvWrap.style.pointerEvents = 'none'; setTimeout(function () { rvWrap.style.pointerEvents = ''; }, 650); }, 180); } // 닫자마자 같은 자리를 또 눌러도 밑의 자물쇠가 안 눌리게
+      function hideCard() { cardW.classList.remove('on'); setTimeout(function () { cardW.hidden = true; rvWrap.style.pointerEvents = 'none'; setTimeout(function () { rvWrap.style.pointerEvents = ''; }, 350); }, 180); } // 닫자마자 같은 자리를 또 눌러도 밑의 자물쇠가 안 눌리게
       cardW.querySelector('.rv-card-x').onclick = hideCard; cardW.querySelector('.rv-card-dim').onclick = hideCard;
       cardIn.addEventListener('click', function (e) {
         var z = e.target.closest('[data-zp]'); if (!z) return; buzz();
