@@ -1135,3 +1135,6 @@ html.is-app .ev-toast.on{transform:none;opacity:1}
 .mo-li b{color:#ffb84d}
 .rv-zin .rv-micro{z-index:2}.rv-zin .rv-zmark{z-index:1}
 .rv-micro::after{content:attr(data-t)}
+/* 닫기 버튼은 늘 같은 자리(화면 아래)에 */
+.rv-card-box{max-height:calc(100svh - 120px);margin-bottom:64px}
+.rv-card-x{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);margin:0;z-index:3;background:rgba(40,42,46,.95);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
