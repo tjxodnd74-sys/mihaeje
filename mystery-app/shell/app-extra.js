@@ -830,12 +830,13 @@
     function rvLayer(r, si, inZoom) {
       var out = '<img src="assets/v2/' + r.id + '/' + r.scene + (inZoom ? '' : '-960') + '.webp" alt="">';
       (r.micro || []).forEach(function (m) { if ((m.stage || 0) <= si) out += '<span class="rv-micro" style="left:' + m.x + '%;top:' + m.y + '%;font-size:' + (m.size || 0.9) + 'cqw;transform:translate(-50%,-50%) rotate(' + (m.rot || 0) + 'deg);color:' + (m.color || '#2b2620') + '">' + esc(m.t) + '</span>'; });
-      if (inZoom) r.props.forEach(function (pr) { if ((pr.stage || 0) <= si) out += '<i class="rv-zp k-' + pr.kind + '" style="left:' + pr.x + '%;top:' + pr.y + '%"></i>'; });
+      if (inZoom) r.props.forEach(function (pr, k) { if ((pr.stage || 0) <= si) out += '<button type="button" class="rv-zp k-' + pr.kind + '" data-zp="' + k + '" style="left:' + pr.x + '%;top:' + pr.y + '%" aria-label="' + esc(pr.label) + '"></button>'; });
+      if (inZoom && inZoom.mark) out += '<span class="rv-zmark" style="left:' + (inZoom.mark[0] * 100).toFixed(2) + '%;top:' + (inZoom.mark[1] * 100).toFixed(2) + '%"></span>';
       return out;
     }
-    function rvZoomHtml(r, si, crop, label, extra) {
+    function rvZoomHtml(r, si, crop, label, extra, mark) {
       var w = crop[2] - crop[0], hh = crop[3] - crop[1], ar = (hh * 645) / (w * 960);
-      return '<div class="rv-zoom" style="padding-top:' + (ar * 100).toFixed(1) + '%"><div class="rv-zin" style="width:' + (100 / w).toFixed(2) + '%;left:' + (-crop[0] / w * 100).toFixed(2) + '%;top:' + (-crop[1] / hh * 100).toFixed(2) + '%">' + rvLayer(r, si, true) + '</div></div><p class="rv-cap">' + esc(label) + '</p>' + (extra || '');
+      return '<div class="rv-zoom" style="padding-top:' + (ar * 100).toFixed(1) + '%"><div class="rv-zin" style="width:' + (100 / w).toFixed(2) + '%;left:' + (-crop[0] / w * 100).toFixed(2) + '%;top:' + (-crop[1] / hh * 100).toFixed(2) + '%">' + rvLayer(r, si, mark ? { mark: mark } : true) + '</div></div><p class="rv-cap">' + esc(label) + '</p>' + (extra || '');
     }
     function openRevisit(r) {
       var c = rvCase(r), rec = rvRec(); if (!c) return;
@@ -846,7 +847,7 @@
       rvWrap.innerHTML = '<div class="ad-top"><button type="button" class="ad-x" aria-label="닫기"></button><p class="ad-tt"><b>' + esc(r.title) + '</b><small>재수사 · ' + esc(c.title) + '</small></p><span class="ad-q-sp"></span></div>' +
         '<div class="rv-body"><section class="rv-intro">' + rvPaper(r.from, r.intro, 'msg') + '<button type="button" class="rv-go">다시 가 보기</button></section>' +
         '<section class="rv-play" hidden><div class="rv-scene-w"><div class="rv-scene"><div class="rv-pan"></div></div><button type="button" class="rv-more" aria-label="그림 오른쪽 보기"></button></div>' +
-        '<p class="rv-tip">그림을 옆으로 밀어 보세요. 궁금한 곳을 누르면 가까이 볼 수 있어요.</p><div class="rv-found"></div>' +
+        '<p class="rv-tip">그림을 옆으로 밀어 보세요. 작은 종이나 물건은 눌러서 집어 들고, 다른 곳을 누르면 가까이 볼 수 있어요.</p><div class="rv-found"></div>' +
         '<div class="rv-lock"></div></section>' +
         '<section class="rv-done" hidden></section></div>' +
         '<div class="rv-card-w" hidden><div class="rv-card-dim"></div><div class="rv-card-box"><div class="rv-card-in"></div><button type="button" class="rv-card-x">닫기</button></div></div>';
@@ -856,6 +857,10 @@
       function showCard(html) { cardIn.innerHTML = html; cardW.hidden = false; requestAnimationFrame(function () { cardW.classList.add('on'); }); }
       function hideCard() { cardW.classList.remove('on'); setTimeout(function () { cardW.hidden = true; }, 180); }
       cardW.querySelector('.rv-card-x').onclick = hideCard; cardW.querySelector('.rv-card-dim').onclick = hideCard;
+      cardIn.addEventListener('click', function (e) {
+        var z = e.target.closest('[data-zp]'); if (!z) return; buzz();
+        var k = +z.dataset.zp, pr = r.props[k]; found['p' + k] = pr.label; drawPan(); drawFound(); showCard(rvPropHtml(r, pr));
+      });
       function propsNow() { return r.props.filter(function (pr) { return (pr.stage || 0) <= si; }); }
       function drawPan() {
         panEl.innerHTML = rvLayer(r, si, false) + r.props.map(function (pr, k) { return (pr.stage || 0) <= si ? '<button type="button" class="rv-pin k-' + pr.kind + (found['p' + k] ? ' seen' : '') + '" data-p="' + k + '" style="left:' + pr.x + '%;top:' + pr.y + '%" aria-label="' + esc(pr.label) + '"></button>' : ''; }).join('');
@@ -883,8 +888,9 @@
         // 그림 속 원래 물건(spots): 누른 자리를 품은 것 중 가장 작은 것
         var hit = -1, area = 9;
         r.spots.forEach(function (sp, k) { if ((sp.stage || 0) > si) return; var cr = sp.crop; if (fx >= cr[0] && fx <= cr[2] && fy >= cr[1] && fy <= cr[3]) { var ar2 = (cr[2] - cr[0]) * (cr[3] - cr[1]); if (ar2 < area) { area = ar2; hit = k; } } });
-        if (hit >= 0) { var sp = r.spots[hit]; found['s' + hit] = sp.label; showCard(rvZoomHtml(r, si, sp.crop, sp.label, pickBtn)); drawFound(); }
-        else { var w = 0.28, hh = w * 960 / 645 * 0.75, x0 = Math.max(0, Math.min(1 - w, fx - w / 2)), y0 = Math.max(0, Math.min(1 - hh, fy - hh / 2)); showCard(rvZoomHtml(r, si, [x0, y0, x0 + w, y0 + hh], '가까이 본 모습', pickBtn)); }
+        var mk = L.ui === 'pick' ? [fx, fy] : null;
+        if (hit >= 0) { var sp = r.spots[hit]; found['s' + hit] = sp.label; showCard(rvZoomHtml(r, si, sp.crop, sp.label, pickBtn, mk)); drawFound(); }
+        else { var w = 0.28, hh = w * 960 / 645 * 0.75, x0 = Math.max(0, Math.min(1 - w, fx - w / 2)), y0 = Math.max(0, Math.min(1 - hh, fy - hh / 2)); showCard(rvZoomHtml(r, si, [x0, y0, x0 + w, y0 + hh], '가까이 본 모습', pickBtn, mk)); }
         var pg = cardIn.querySelector('.rv-pickgo');
         if (pg) pg.onclick = function () {
           var t = L.target, okp = pickAt[0] >= t[0] && pickAt[0] <= t[2] && pickAt[1] >= t[1] && pickAt[1] <= t[3];
@@ -901,8 +907,15 @@
         msg = lockEl.querySelector('.rv-msg'); setMsg = function (t) { msg.textContent = t; };
         hintN = 0; wrong = 0; coolUntil = 0;
         var hintBtn = lockEl.querySelector('.rv-hint'), hintBox = lockEl.querySelector('.rv-hints');
-        function showHints() { hintBox.innerHTML = H.slice(0, hintN).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join(''); hintBtn.textContent = hintN >= H.length ? '힌트를 다 봤어요' : hintN ? '다음 힌트 (' + hintN + '/' + H.length + ' 봄)' : '힌트 보기 (' + H.length + '단계)'; hintBtn.disabled = hintN >= H.length; }
-        hintBtn.addEventListener('click', function () { buzz(); hintN = Math.min(H.length, hintN + 1); showHints(); });
+        var findTips = [];
+        function showHints() { hintBox.innerHTML = findTips.map(function (t) { return '<li class="find">' + esc(t) + '</li>'; }).join('') + H.slice(0, hintN).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join(''); hintBtn.textContent = hintN >= H.length ? '힌트를 다 봤어요' : hintN ? '다음 힌트 (' + hintN + '/' + H.length + ' 봄)' : '힌트 보기 (' + H.length + '단계)'; hintBtn.disabled = hintN >= H.length; }
+        hintBtn.addEventListener('click', function () {
+          buzz();
+          // 아직 못 찾은 물건이 있으면 그 자리부터 귀띔 (풀이 힌트 단계는 쓰지 않음)
+          var miss = r.props.map(function (pr, k) { return { pr: pr, k: k }; }).filter(function (o) { return (o.pr.stage || 0) <= si && !found['p' + o.k] && findTips.indexOf('아직 못 찾은 것 — ' + o.pr.label + '.') < 0; });
+          if (miss.length) { findTips.push('아직 못 찾은 것 — ' + miss[0].pr.label + '.'); showHints(); return; }
+          hintN = Math.min(H.length, hintN + 1); showHints();
+        });
         showHints();
         if (L.ui === 'clock') bindClockSetter(lockEl, submit); else if (L.ui === 'dials') bindDials(lockEl, P, submit); else if (L.ui !== 'pick') bindKeypad(lockEl, P, submit);
       }

@@ -1105,3 +1105,13 @@ html.is-app .ev-toast.on{transform:none;opacity:1}
 .rv-pickmsg{margin:8px 0 0;text-align:center;font-size:13.5px;color:#ffb0a6}
 .rv-found button.op{background:rgba(207,42,31,.16);box-shadow:inset 0 0 0 1px rgba(227,59,46,.5)}
 .rv-open-k{margin:0 0 10px;text-align:center;font-size:13px;font-weight:800;letter-spacing:.2em;color:#ffb84d}
+/* 재수사: 확대 화면 속 종이도 누를 수 있게 · 고른 자리 표시 · 우표는 한 가지 색 */
+.rv-zp{border:0;padding:0;cursor:pointer}
+.rv-zp::after{content:"";position:absolute;inset:-1.2cqw}
+.rv-zmark{position:absolute;width:5cqw;height:5cqw;transform:translate(-50%,-50%);border:.45cqw solid #ffb84d;border-radius:50%;box-shadow:0 0 0 .3cqw rgba(0,0,0,.4);pointer-events:none}
+.rv-stamps i,.rv-stamps i:nth-child(2),.rv-stamps i:nth-child(3){background:#7d6a4f;box-shadow:inset 0 0 0 4px #cdbd9c}
+.rv-card-dim{background:rgba(0,0,0,.86)}
+.rv-pin.k-ribbon::before{left:9px;top:9px;width:15px;height:15px;opacity:.85;background:none;border:2.5px solid #8fbfe0;border-radius:50% 40% 55% 45%;box-shadow:inset 3px -2px 0 -1px #8fbfe0}
+.rv-wrap .ad-top{background:var(--ink)}
+.ad-hints li.find{color:#ffd59a}
+.rv-card-x{position:relative;z-index:2}
