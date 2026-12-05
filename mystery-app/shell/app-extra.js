@@ -673,8 +673,11 @@
       list.push(['lock30', '자물쇠 수집가', '오늘의 자물쇠 30번 열기', sc, 30]);
       list.push(['doc1', '첫 봉인 해제', '봉인된 문서 하나 열기', ki.opened.length, 1]);
       list.push(['docall', '그 뒤 이야기', '봉인된 문서 전부 열기', ki.opened.length, Object.keys(DATA.SECRETS).length]);
-      list.push(['rv1', '다시 간 방', '재수사 하나 종결하기', Object.keys(rvRecGet().done).length, 1]);
-      list.push(['rv5', '끝난 사건은 없다', '재수사 다섯 번 종결하기', Object.keys(rvRecGet().done).length, 5]);
+      list.push(['rv1', '다시 간 방', '재수사 하나 종결하기', Object.keys(rvRecGet().done).filter(function (k) { return !/[#]/.test(k); }).length, 1]);
+      var rvd = Object.keys(rvRecGet().done);
+      list.push(['rv5', '끝난 사건은 없다', '재수사 다섯 번 종결하기', rvd.filter(function (k) { return !/[#]/.test(k); }).length, 5]);
+      list.push(['rvace', '명탐정', '숨은 자물쇠 하나 열기', rvd.filter(function (k) { return /#b$/.test(k); }).length, 1]);
+      list.push(['rvmo', '고수', '고수 사건 하나 종결하기', rvd.filter(function (k) { return /^m#/.test(k); }).length, 1]);
       list.push(['ev1', '눈썰미', '숨은 증거품 하나 찾기', ev, 1]);
       list.push(['evall', '증거품 수집가', '숨은 증거품 전부 찾기', ev, DATA.EVIDENCE.length]);
       return { list: list, fin: fin.length, nh: nh.length, st: st, ki: ki, ev: ev };
@@ -727,9 +730,18 @@
         var cc = cs.filter(function (x) { return x.id === rr.id; })[0]; if (!cc) return;
         var dn = rvRecGet().done[rr.id], fn = finished(cc);
         var b = el('button', 'rv-li' + (dn ? ' done' : fn ? '' : ' lock')); b.type = 'button';
-        b.innerHTML = '<b>' + esc(rr.title) + '</b><small>' + esc(cc.title) + ' · ' + (dn ? '종결' : fn ? '열 수 있어요' : '이야기를 끝내면 열려요') + '</small>';
+        var bd = rvRecGet().done[rr.id + '#b'];
+        b.innerHTML = '<b>' + esc(rr.title) + (bd ? ' <i class="rv-acei">명탐정</i>' : '') + '</b><small>' + esc(cc.title) + ' · ' + (dn ? (rr.bonus && !bd ? '종결 · 숨은 자물쇠 남음' : '종결') : fn ? '열 수 있어요' : '이야기를 끝내면 열려요') + '</small>';
         b.addEventListener('click', function () { buzz(); if (!fn) return A.openSheet(cc); window.__openRevisit(rr.id); });
         rvl.appendChild(b);
+      });
+      // 고수 사건
+      if (rvl && window.__moList) window.__moList().forEach(function (m) {
+        var dn2 = rvRecGet().done['m#' + m.id], got = m.uses.filter(function (id) { return rvRecGet().done[id]; }).length;
+        var b2 = el('button', 'rv-li mo-li' + (dn2 ? ' done' : '')); b2.type = 'button';
+        b2.innerHTML = '<b>◆ ' + esc(m.title) + '</b><small>고수 사건 · ' + (dn2 ? '종결' : '조각 ' + got + '/4') + '</small>';
+        b2.addEventListener('click', function () { buzz(); window.__openMonthly(m.id); });
+        rvl.appendChild(b2);
       });
       // 숨은 증거품
       var evl = box.querySelector('.ev-list'), F = evFound().found;
@@ -798,6 +810,12 @@
         '<span class="rv-txt"><span class="rv-k">' + (r === cur ? '이번 주 재수사' : '지난 재수사') + (isNew ? '<i>새로 열림</i>' : '') + '</span><b>' + esc(c.title) + ' · ' + esc(r.title) + '</b>' +
         '<small>' + (done ? '종결했어요 다음 재수사까지 ' + left + '일' : fin ? esc(r.from) + '가 왔어요' : '이 이야기를 끝내면 열려요') + '</small></span></button>';
       rvSlot.firstChild.addEventListener('click', function () { buzz(); if (!fin) return A.openSheet(c); openRevisit(r); });
+      var mo = (window.__moList ? window.__moList() : []).filter(function (m) { return !rec.done['m#' + m.id]; })[0];
+      if (mo) {
+        var got = mo.uses.filter(function (id) { return rec.done[id]; }).length;
+        var mb = el('button', 'rv-card mo-card', '<span class="mo-ico">◆</span><span class="rv-txt"><span class="rv-k">이달의 고수 사건</span><b>' + esc(mo.title) + '</b><small>조각 ' + got + '/4 · 숙련자용</small></span>');
+        mb.type = 'button'; mb.onclick = function () { buzz(); window.__openMonthly(mo.id); }; rvSlot.appendChild(mb);
+      }
     }
 
     var rvWrap = el('div', 'ad-wrap rv-wrap'); rvWrap.hidden = true; d.body.appendChild(rvWrap);
@@ -829,22 +847,31 @@
     // 가까이 보기: 그림 + 그 위 작은 글씨(micro)·종이까지 함께 확대한다 (단위는 cqw 라 확대해야 읽힌다)
     function rvLayer(r, si, inZoom) {
       var out = '<img src="assets/v2/' + r.id + '/' + r.scene + (inZoom ? '' : '-960') + '.webp" alt="">';
-      (r.micro || []).forEach(function (m) { if ((m.stage || 0) <= si) out += '<span class="rv-micro" style="left:' + m.x + '%;top:' + m.y + '%;font-size:' + (m.size || 0.9) + 'cqw;transform:translate(-50%,-50%) rotate(' + (m.rot || 0) + 'deg);color:' + (m.color || '#2b2620') + '">' + esc(m.t) + '</span>'; });
+      (r.micro || []).forEach(function (m) { if ((m.stage || 0) <= si) out += '<span class="rv-micro" style="left:' + m.x + '%;top:' + m.y + '%;font-size:' + (m.size || 0.9) + 'cqw;transform:translate(-50%,-50%) rotate(' + (m.rot || 0) + 'deg)' + (m.mirror ? ' scaleX(-1)' : '') + ';color:' + (m.color || '#2b2620') + '">' + esc(m.t) + '</span>'; });
       if (inZoom) r.props.forEach(function (pr, k) { if ((pr.stage || 0) <= si) out += '<button type="button" class="rv-zp k-' + pr.kind + '" data-zp="' + k + '" style="left:' + pr.x + '%;top:' + pr.y + '%" aria-label="' + esc(pr.label) + '"></button>'; });
-      if (inZoom && inZoom.mark) out += '<span class="rv-zmark" style="left:' + (inZoom.mark[0] * 100).toFixed(2) + '%;top:' + (inZoom.mark[1] * 100).toFixed(2) + '%"></span>';
+      if (inZoom && inZoom.mark) { var zw = inZoom.w || 0.28; out += '<span class="rv-zmark" style="left:' + (inZoom.mark[0] * 100).toFixed(2) + '%;top:' + (inZoom.mark[1] * 100).toFixed(2) + '%;width:' + (zw * 9).toFixed(2) + 'cqw;height:' + (zw * 9).toFixed(2) + 'cqw;border-width:' + (zw * 0.6).toFixed(3) + 'cqw;box-shadow:0 0 0 ' + (zw * 0.35).toFixed(3) + 'cqw rgba(0,0,0,.45)"></span>'; }
       return out;
     }
     function rvZoomHtml(r, si, crop, label, extra, mark) {
       var w = crop[2] - crop[0], hh = crop[3] - crop[1], ar = (hh * 645) / (w * 960);
-      return '<div class="rv-zoom" style="padding-top:' + (ar * 100).toFixed(1) + '%"><div class="rv-zin" style="width:' + (100 / w).toFixed(2) + '%;left:' + (-crop[0] / w * 100).toFixed(2) + '%;top:' + (-crop[1] / hh * 100).toFixed(2) + '%">' + rvLayer(r, si, mark ? { mark: mark } : true) + '</div></div><p class="rv-cap">' + esc(label) + '</p>' + (extra || '');
+      return '<div class="rv-zoom" style="padding-top:' + (ar * 100).toFixed(1) + '%"><div class="rv-zin" style="width:' + (100 / w).toFixed(2) + '%;left:' + (-crop[0] / w * 100).toFixed(2) + '%;top:' + (-crop[1] / hh * 100).toFixed(2) + '%">' + rvLayer(r, si, mark ? { mark: mark, w: w } : true) + '</div></div><p class="rv-cap">' + esc(label) + '</p>' + (extra || '');
     }
+    // 숨은 자물쇠: 같은 방, 본편 물건은 그대로 두고 숨은 단서가 더해진다 (기록은 id#b)
+    function rvBonusCase(r) {
+      var b = r.bonus;
+      return { id: r.id, key: r.id + '#b', isBonus: true, base: r, scene: r.scene, title: b.title, from: b.intro.from, intro: b.intro.lines,
+        props: r.props.map(function (pr) { var o = {}; for (var k in pr) o[k] = pr[k]; o.stage = 0; return o; }).concat(b.props || []),
+        micro: (r.micro || []).map(function (m) { var o = {}; for (var k in m) o[k] = m[k]; o.stage = 0; return o; }).concat(b.micro || []),
+        spots: (r.spots || []).concat(b.spots || []), stages: [{ lock: b.lock, hints: [b.hint] }], done: b.done };
+    }
+    window.__openBonus = function (id) { var r = RV.filter(function (x) { return x.id === id; })[0]; if (r && r.bonus) openRevisit(rvBonusCase(r)); };
     function openRevisit(r) {
       var c = rvCase(r), rec = rvRec(); if (!c) return;
-      rec.seen[r.id] = 1; rec.prog = rec.prog || {}; store(RKEY, rec); drawRvCard();
-      var my = rec.done[r.id], found = {}, ST = r.stages || [{ lock: r.lock, hints: r.hints }];
-      var si = my ? ST.length - 1 : Math.min(rec.prog[r.id] || 0, ST.length - 1);
+      rec.seen[r.id] = 1; rec.prog = rec.prog || {}; store(RKEY, rec); if (!r.isBonus) drawRvCard();
+      var KEY = r.key || r.id, my = rec.done[KEY], found = {}, ST = r.stages || [{ lock: r.lock, hints: r.hints }];
+      var si = my ? ST.length - 1 : Math.min(rec.prog[KEY] || 0, ST.length - 1);
       rvWrap.className = 'ad-wrap rv-wrap' + (rvWrap.hidden ? '' : ' open');
-      rvWrap.innerHTML = '<div class="ad-top"><button type="button" class="ad-x" aria-label="닫기"></button><p class="ad-tt"><b>' + esc(r.title) + '</b><small>재수사 · ' + esc(c.title) + '</small></p><span class="ad-q-sp"></span></div>' +
+      rvWrap.innerHTML = '<div class="ad-top"><button type="button" class="ad-x" aria-label="닫기"></button><p class="ad-tt"><b>' + esc(r.title) + '</b><small>' + (r.isBonus ? '숨은 자물쇠 · ' : '재수사 · ') + esc(c.title) + '</small></p><span class="ad-q-sp"></span></div>' +
         '<div class="rv-body"><section class="rv-intro">' + rvPaper(r.from, r.intro, 'msg') + '<button type="button" class="rv-go">다시 가 보기</button></section>' +
         '<section class="rv-play" hidden><div class="rv-scene-w"><div class="rv-scene"><div class="rv-pan"></div></div><button type="button" class="rv-more" aria-label="그림 오른쪽 보기"></button></div>' +
         '<p class="rv-tip">그림을 옆으로 밀어 보세요. 작은 종이나 물건은 눌러서 집어 들고, 다른 곳을 누르면 가까이 볼 수 있어요.</p><div class="rv-found"></div>' +
@@ -923,9 +950,14 @@
       rvWrap.querySelector('.rv-go').addEventListener('click', function () { buzz(); startPlay(); });
       function finish(fresh) {
         intro.hidden = true; play.hidden = true; doneEl.hidden = false;
-        doneEl.innerHTML = (fresh ? '<div class="ad-stamp rv-stamp"><span>재수사</span><b>종결</b></div>' : '') + rvPaper(r.done.from, r.done.lines, 'end') +
+        var base = r.base, bdone = !r.isBonus && r.bonus && rvRec().done[r.id + '#b'];
+        var fragHtml = !r.isBonus && r.frag ? '<div class="rv-frag"><b>' + esc(r.frag.sym) + '</b><span><small>이 사건에서 얻은 조각 · 고수 사건에 쓰여요</small>' + esc(r.frag.text) + '</span></div>' : '';
+        var bonusHtml = !r.isBonus && r.bonus ? (bdone ? '<p class="rv-bdone">숨은 자물쇠까지 열었어요 · 명탐정</p>' : '<button type="button" class="rv-bonus"><b>아직 열리지 않은 게 하나 있어요</b><small>숨은 자물쇠 · 숙련자용 · 힌트 1개</small></button>') : '';
+        doneEl.innerHTML = (fresh ? (r.isBonus ? '<div class="ad-stamp rv-stamp rv-ace"><span>숨은 자물쇠</span><b>명탐정</b></div>' : '<div class="ad-stamp rv-stamp"><span>재수사</span><b>종결</b></div>') : '') + rvPaper(r.done.from, r.done.lines, 'end') + fragHtml + bonusHtml +
           '<p class="rv-next">다음 재수사는 ' + rvDaysToNext() + '일 뒤 월요일에 열려요.</p><button type="button" class="rv-close">닫기</button>';
         doneEl.querySelector('.rv-close').onclick = function () { closeRevisit(); };
+        var bb = doneEl.querySelector('.rv-bonus'); if (bb) bb.onclick = function () { buzz(); openRevisit(rvBonusCase(r)); };
+        if (r.isBonus && base) { var back = el('button', 'rv-close rv-back', '재수사로 돌아가기'); back.type = 'button'; back.onclick = function () { openRevisit(base); }; doneEl.appendChild(back); }
       }
       function submit(ans, shakeEl, quiet) {
         var L = ST[si].lock, left = coolUntil - Date.now();
@@ -936,11 +968,11 @@
           vib([20, 40, 20]);
           if (si < ST.length - 1) {
             var op = ST[si].opened; found['o' + si] = op.label || op.from; si++;
-            var v2 = rvRec(); v2.prog = v2.prog || {}; v2.prog[r.id] = si; store(RKEY, v2);
+            var v2 = rvRec(); v2.prog = v2.prog || {}; v2.prog[KEY] = si; store(RKEY, v2);
             drawPan(); drawFound(); drawLock(); showCard('<div class="rv-open-k">열렸어요</div>' + rvPaper(op.from, op.lines, 'hand'));
             return;
           }
-          var v = rvRec(); v.done[r.id] = { at: Date.now(), tries: tries, hints: hintN }; store(RKEY, v);
+          var v = rvRec(); v.done[KEY] = { at: Date.now(), tries: tries, hints: hintN }; store(RKEY, v);
           finish(true); drawRvCard(); if (window.__appDrawRecord) window.__appDrawRecord(); rvSchedule();
           return;
         }
@@ -954,6 +986,47 @@
       if (rvWrap.hidden) { rvWrap.hidden = false; requestAnimationFrame(function () { rvWrap.classList.add('open'); }); history.pushState({ rvOpen: 1 }, ''); }
       rvWrap.scrollTop = 0;
     }
+    // ===== 고수 사건: 재수사 넷의 엔딩 조각을 모아 푸는 한 달짜리 메타 =====
+    var MO = DATA.MONTHLY || [];
+    function moOpenNow(m) { var w = rvWeek(), last = Math.max.apply(null, m.uses.map(function (id) { var k = -1; RV.forEach(function (r, i) { if (r.id === id) k = i; }); return k; })); return last >= 0 && last <= w; }
+    function moFrags(m) { var d = rvRec().done; return m.uses.map(function (id) { var r = RV.filter(function (x) { return x.id === id; })[0]; return { id: id, r: r, got: !!(r && d[id]), frag: r && r.frag }; }); }
+    function openMonthly(m) {
+      var key = 'm#' + m.id, rec = rvRec(), my = rec.done[key], fr = moFrags(m), all = fr.every(function (f) { return f.got; });
+      var P = { L: m.lock.L || 4 };
+      rvWrap.className = 'ad-wrap rv-wrap mo-wrap' + (rvWrap.hidden ? '' : ' open');
+      var cards = fr.map(function (f) { var c = f.r && rvCase(f.r); return '<div class="mo-frag' + (f.got ? '' : ' no') + '"><b>' + (f.got && f.frag ? esc(f.frag.sym) : '?') + '</b><small>' + esc(c ? c.title : '') + ' · ' + esc(f.r ? f.r.title : '') + '</small><span>' + (f.got && f.frag ? esc(f.frag.text) : '그 재수사를 끝내면 얻어요') + '</span></div>'; }).join('');
+      var pages = (m.pages || []).map(function (pg) { return rvPaper(pg.title, pg.lines, 'hand'); }).join('');
+      rvWrap.innerHTML = '<div class="ad-top"><button type="button" class="ad-x" aria-label="닫기"></button><p class="ad-tt"><b>' + esc(m.title) + '</b><small>고수 사건 · 숙련자용</small></p><span class="ad-q-sp"></span></div>' +
+        '<div class="rv-body"><section class="rv-intro">' + rvPaper(m.intro.from, m.intro.lines, 'msg') + '<div class="mo-frags">' + cards + '</div>' + pages +
+        (all ? '<div class="rv-lock"><p class="rv-lname">' + esc(m.lock.name) + '</p>' + (m.lock.ui === 'dials' ? dialsHtml(P) : keypadHtml(P)) + '<p class="ad-msg rv-msg" role="status"></p><button type="button" class="ad-hint rv-hint">힌트 보기 (1개뿐)</button><ol class="ad-hints rv-hints"></ol></div>' : '<p class="rv-next">조각 넷을 다 모으면 자물쇠가 나타나요.</p>') +
+        '</section><section class="rv-done" hidden></section></div>';
+      var doneEl = rvWrap.querySelector('.rv-done'), introEl = rvWrap.querySelector('.rv-intro');
+      function finishM(fresh) {
+        introEl.hidden = true; doneEl.hidden = false;
+        doneEl.innerHTML = (fresh ? '<div class="ad-stamp rv-stamp rv-ace"><span>고수 사건</span><b>종결</b></div>' : '') + rvPaper(m.done.from, m.done.lines, 'end') + '<button type="button" class="rv-close">닫기</button>';
+        doneEl.querySelector('.rv-close').onclick = function () { closeRevisit(); };
+      }
+      if (all && !my) {
+        var lockEl = rvWrap.querySelector('.rv-lock'), msg = lockEl.querySelector('.rv-msg'), tries = 0, wrong = 0, coolUntil = 0, used = false;
+        setMsg = function (t) { msg.textContent = t; };
+        lockEl.querySelector('.rv-hint').onclick = function () { if (used) return; used = true; buzz(); lockEl.querySelector('.rv-hints').innerHTML = '<li>' + esc(m.hint) + '</li>'; this.disabled = true; this.textContent = '힌트를 봤어요'; };
+        var sub = function (ans, shakeEl) {
+          var left = coolUntil - Date.now(); if (left > 0) { msg.textContent = '자물쇠가 잠깐 잠겼어요. ' + Math.ceil(left / 1000) + '초'; return; }
+          tries++;
+          if (String(ans) === m.lock.answer) { var v = rvRec(); v.done[key] = { at: Date.now(), tries: tries, hints: used ? 1 : 0 }; store(RKEY, v); vib([20, 40, 20]); finishM(true); if (window.__appDrawRecord) window.__appDrawRecord(); drawRvCard(); return; }
+          wrong++; if (wrong >= 3) coolUntil = Date.now() + Math.min(20, (wrong - 2) * 4) * 1000;
+          msg.textContent = ['열리지 않아요.', '조각을 다시 맞춰 봐요.', '맞지 않아요.'][(tries - 1) % 3];
+          if (shakeEl) { shakeEl.classList.remove('shake'); void shakeEl.offsetWidth; shakeEl.classList.add('shake'); } vib(60);
+        };
+        if (m.lock.ui === 'dials') bindDials(lockEl, P, sub); else bindKeypad(lockEl, P, sub);
+      }
+      rvWrap.querySelector('.ad-x').addEventListener('click', function () { closeRevisit(); });
+      if (my) finishM(false);
+      if (rvWrap.hidden) { rvWrap.hidden = false; requestAnimationFrame(function () { rvWrap.classList.add('open'); }); history.pushState({ rvOpen: 1 }, ''); }
+      rvWrap.scrollTop = 0;
+    }
+    window.__openMonthly = function (id) { var m = MO.filter(function (x) { return x.id === id; })[0]; if (m) openMonthly(m); };
+    window.__moList = function () { return MO.filter(moOpenNow); };
     function closeRevisit(fromPop) {
       if (rvWrap.hidden) return;
       rvWrap.classList.remove('open'); setTimeout(function () { rvWrap.hidden = true; }, 260);
