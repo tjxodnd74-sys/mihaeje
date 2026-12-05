@@ -1091,3 +1091,17 @@ html.is-app .ev-toast.on{transform:none;opacity:1}
 .af-fold summary::-webkit-details-marker{display:none}
 .af-fold summary::after{content:"";position:absolute;right:4px;top:50%;width:8px;height:8px;margin-top:-6px;border-right:2px solid var(--fog);border-bottom:2px solid var(--fog);transform:rotate(45deg);transition:transform .2s}
 .af-fold[open] summary::after{transform:rotate(-135deg);margin-top:-2px}
+/* 재수사 3판: 자물쇠 여러 개 · 그림 고르기 · 아주 작은 글씨 · 그림째 확대 */
+.rv-pan{container-type:inline-size}
+.rv-zoom{position:relative;overflow:hidden;border-radius:6px;background:#000;box-shadow:0 10px 24px rgba(0,0,0,.5)}
+.rv-zin{position:absolute;aspect-ratio:960/645;container-type:inline-size}
+.rv-zin img{display:block;width:100%;height:100%;object-fit:cover}
+.rv-micro{position:absolute;white-space:nowrap;line-height:1;font-family:AppHand,AppSans,sans-serif;font-weight:700;pointer-events:none;opacity:.9}
+.rv-zp{position:absolute;width:1.3cqw;height:1.5cqw;transform:translate(-50%,-50%) rotate(-8deg);background:#e6dfcc;opacity:.75}
+.rv-zp.k-env{width:1.8cqw;height:1.2cqw}.rv-zp.k-tag{width:1cqw;height:1.6cqw;background:#cdbf98}.rv-zp.k-ribbon{border-radius:50%;background:#9cc3dc}
+.rv-step{margin:0 var(--pad) 6px;font-size:12px;font-weight:800;color:var(--seal-hi)}
+.rv-pickq{margin:8px var(--pad) 0;padding:14px;border-radius:10px;background:rgba(255,255,255,.05);font-size:14.5px;line-height:1.55;color:var(--text-2);word-break:keep-all}
+.rv-pickgo{display:block;width:100%;height:46px;margin-top:12px;border:0;border-radius:10px;background:var(--paper);color:var(--paper-ink);font-size:15px;font-weight:800}
+.rv-pickmsg{margin:8px 0 0;text-align:center;font-size:13.5px;color:#ffb0a6}
+.rv-found button.op{background:rgba(207,42,31,.16);box-shadow:inset 0 0 0 1px rgba(227,59,46,.5)}
+.rv-open-k{margin:0 0 10px;text-align:center;font-size:13px;font-weight:800;letter-spacing:.2em;color:#ffb84d}
