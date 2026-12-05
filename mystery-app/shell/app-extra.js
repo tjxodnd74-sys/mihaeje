@@ -885,9 +885,22 @@
       function hideCard() { cardW.classList.remove('on'); setTimeout(function () { cardW.hidden = true; rvWrap.style.pointerEvents = 'none'; setTimeout(function () { rvWrap.style.pointerEvents = ''; }, 350); }, 180); } // 닫자마자 같은 자리를 또 눌러도 밑의 자물쇠가 안 눌리게
       cardW.querySelector('.rv-card-x').onclick = hideCard; cardW.querySelector('.rv-card-dim').onclick = hideCard;
       cardIn.addEventListener('click', function (e) {
-        var z = e.target.closest('[data-zp]'); if (!z) return; buzz();
+        var z = e.target.closest('[data-zp]');
+        if (!z) { var zin = e.target.closest('.rv-zin'); if (zin && cardIn.querySelector('.rv-pickgo')) { var zb = zin.getBoundingClientRect(); pickAt = [(e.clientX - zb.left) / zb.width, (e.clientY - zb.top) / zb.height]; buzz(); pickSel(); } return; }
+        buzz();
         var k = +z.dataset.zp, pr = r.props[k]; found['p' + k] = pr.label; drawPan(); drawFound(); showCard(rvPropHtml(r, pr));
       });
+      // 고르기 자물쇠: 누른 자리 표시·고른 칸 테두리·버튼 글을 맞춘다 (확대 안에서 다시 눌러 바꿀 수 있다)
+      function pickSel() {
+        var L = ST[si].lock, zin = cardIn.querySelector('.rv-zin'), pg = cardIn.querySelector('.rv-pickgo'); if (!zin || !pg || L.ui !== 'pick') return;
+        var mk = zin.querySelector('.rv-zmark'); if (mk) { mk.style.left = (pickAt[0] * 100).toFixed(2) + '%'; mk.style.top = (pickAt[1] * 100).toFixed(2) + '%'; }
+        var old = zin.querySelector('.rv-zsel'); if (old) old.remove();
+        if (!L.choices) return;
+        var best = null, bd = 9; L.choices.forEach(function (c) { var b = c.box; if (pickAt[0] >= b[0] && pickAt[0] <= b[2] && pickAt[1] >= b[1] && pickAt[1] <= b[3]) { var dd = Math.abs(pickAt[0] - (b[0] + b[2]) / 2) + Math.abs(pickAt[1] - (b[1] + b[3]) / 2); if (dd < bd) { bd = dd; best = c; } } });
+        if (best) { var b = best.box, sel = el('span', 'rv-zsel'); sel.style.cssText = 'left:' + b[0] * 100 + '%;top:' + b[1] * 100 + '%;width:' + (b[2] - b[0]) * 100 + '%;height:' + (b[3] - b[1]) * 100 + '%'; zin.appendChild(sel); pickAt = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]; if (mk) mk.style.display = 'none'; }
+        else if (mk) mk.style.display = '';
+        pg.disabled = !best; pg.textContent = best ? (L.actFmt || '{n}').replace('{n}', best.n) : (L.pickNone || '고를 곳을 눌러요');
+      }
       function propsNow() { return r.props.filter(function (pr) { return (pr.stage || 0) <= si; }); }
       function drawPan() {
         panEl.innerHTML = rvLayer(r, si, false) + r.props.map(function (pr, k) { return (pr.stage || 0) <= si ? '<button type="button" class="rv-pin k-' + pr.kind + (found['p' + k] ? ' seen' : '') + '" data-p="' + k + '" style="left:' + pr.x + '%;top:' + pr.y + '%" aria-label="' + esc(pr.label) + '"></button>' : ''; }).join('');
@@ -920,7 +933,7 @@
         var seenIn = function (c) { r.spots.forEach(function (sp, k) { if ((sp.stage || 0) > si) return; var q = sp.crop; if (q[0] >= c[0] - 0.005 && q[1] >= c[1] - 0.005 && q[2] <= c[2] + 0.005 && q[3] <= c[3] + 0.005) found['s' + k] = sp.label; }); drawFound(); };
         if (hit >= 0) { var sp = r.spots[hit]; found['s' + hit] = sp.label; showCard(rvZoomHtml(r, si, sp.crop, sp.label, pickBtn, mk)); seenIn(sp.crop); }
         else { var w = 0.28, hh = w * 960 / 645 * 0.75, x0 = Math.max(0, Math.min(1 - w, fx - w / 2)), y0 = Math.max(0, Math.min(1 - hh, fy - hh / 2)); showCard(rvZoomHtml(r, si, [x0, y0, x0 + w, y0 + hh], '가까이 본 모습', pickBtn, mk)); seenIn([x0, y0, x0 + w, y0 + hh]); }
-        var pg = cardIn.querySelector('.rv-pickgo');
+        var pg = cardIn.querySelector('.rv-pickgo'); pickSel();
         if (pg) pg.onclick = function () {
           var t = L.target, okp = pickAt[0] >= t[0] && pickAt[0] <= t[2] && pickAt[1] >= t[1] && pickAt[1] <= t[3];
           if (okp) { hideCard(); submit('pick'); } else { cardIn.querySelector('.rv-pickmsg').textContent = L.no || '여기엔 아무것도 없어요.'; submit('x', null, true); }
