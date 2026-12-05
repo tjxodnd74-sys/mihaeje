@@ -847,7 +847,7 @@
     // 가까이 보기: 그림 + 그 위 작은 글씨(micro)·종이까지 함께 확대한다 (단위는 cqw 라 확대해야 읽힌다)
     function rvLayer(r, si, inZoom) {
       var out = '<img src="assets/v2/' + r.id + '/' + r.scene + (inZoom ? '' : '-960') + '.webp" alt="">';
-      (r.micro || []).forEach(function (m) { if ((m.stage || 0) <= si) out += '<span class="rv-micro" aria-hidden="true" data-t="' + esc(m.t) + '" style="left:' + m.x + '%;top:' + m.y + '%;font-size:' + (m.size || 0.9) + 'cqw;transform:translate(-50%,-50%) rotate(' + (m.rot || 0) + 'deg)' + (m.mirror ? ' scaleX(-1)' : '') + ';color:' + (m.color || '#2b2620') + '"></span>'; });
+      (r.micro || []).forEach(function (m) { if ((m.stage || 0) <= si) out += '<span class="rv-micro" aria-hidden="true" data-t="' + esc(m.t) + '" style="left:' + m.x + '%;top:' + m.y + '%;font-size:' + (m.size || 0.9) + 'cqw;transform:translate(-50%,-50%) rotate(' + (m.rot || 0) + 'deg)' + (m.mirror ? ' scaleX(-1)' : '') + ';color:' + (m.color || '#2b2620') + (m.sans ? ';font-family:AppSans,sans-serif' : '') + '"></span>'; });
       if (inZoom) r.props.forEach(function (pr, k) { if ((pr.stage || 0) <= si) out += '<button type="button" class="rv-zp k-' + pr.kind + '" data-zp="' + k + '" style="left:' + pr.x + '%;top:' + pr.y + '%" aria-label="' + esc(pr.label) + '"></button>'; });
       if (inZoom && inZoom.mark) { var zw = inZoom.w || 0.28; out += '<span class="rv-zmark" style="left:' + (inZoom.mark[0] * 100).toFixed(2) + '%;top:' + (inZoom.mark[1] * 100).toFixed(2) + '%;width:' + (zw * 9).toFixed(2) + 'cqw;height:' + (zw * 9).toFixed(2) + 'cqw;border-width:' + (zw * 0.6).toFixed(3) + 'cqw;box-shadow:0 0 0 ' + (zw * 0.35).toFixed(3) + 'cqw rgba(0,0,0,.45)"></span>'; }
       return out;
