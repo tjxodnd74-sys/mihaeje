@@ -32,7 +32,8 @@ const shellV = Date.now().toString(36);
 for (const f of ['app-shell.css', 'app-shell.js', 'app-daily.js', 'app-data.js', 'app-extra.js']) fs.copyFileSync(path.join(shellDir, f), path.join(out, f));
 fs.copyFileSync(path.join(shellDir, 'upcoming.json'), path.join(out, 'app-upcoming.json')); // 다음 이야기 예고
 fs.cpSync(path.join(shellDir, 'posters'), path.join(out, 'app-posters'), { recursive: true });
-fs.cpSync(path.join(shellDir, 'daily'), path.join(out, 'app-daily'), { recursive: true }); // 오늘의 자물쇠 전용 그림 (요일별 둘씩) // 앱 홈 세로 포스터 (scripts/make-posters.mjs)
+fs.cpSync(path.join(shellDir, 'daily'), path.join(out, 'app-daily'), { recursive: true });
+if (fs.existsSync(path.join(shellDir, 'rv-scenes'))) fs.cpSync(path.join(shellDir, 'rv-scenes'), path.join(out, 'app-rv'), { recursive: true }); // 재수사 장면: 숨은 글씨를 사진에 합성한 그림 (scratchpad bake_all.py) // 오늘의 자물쇠 전용 그림 (요일별 둘씩) // 앱 홈 세로 포스터 (scripts/make-posters.mjs)
 let shelled = 0;
 for (const f of fs.readdirSync(out)) {
   if (!f.endsWith('.html')) continue;

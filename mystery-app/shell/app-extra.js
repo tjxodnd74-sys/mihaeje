@@ -864,9 +864,15 @@
       var body = '<b' + (m.lines ? ' class="ml"' : '') + ' data-t="' + esc(m.lines ? m.lines.join('\n') : m.t) + '"></b>';
       return '<span class="rv-micro rv-tag' + (m.paper ? ' p-' + m.paper : '') + '" aria-hidden="true" style="left:' + m.x + '%;top:' + m.y + '%;font-size:' + ((m.size || 1.2) * 8) + 'cqw;transform:translate(-50%,-50%) rotate(' + (m.rot || 0) + 'deg) scale(.125);color:' + (m.color || '#1d2c5a') + '">' + body + (m.tally ? rvTally(m.tally, m.tally * 7 + Math.round(m.x)) : '') + '</span>';
     }
+    function rvBakedImg(r) {
+      if (!(r.micro && r.micro.length)) return '';
+      return 'app-rv/' + r.id + '/' + r.scene + (r.isBonus ? '-rvb' : '-rv');
+    }
     function rvLayer(r, si, inZoom) {
-      var out = '<img src="assets/v2/' + r.id + '/' + r.scene + (inZoom ? '' : '-960') + '.webp" alt="">';
-      (r.micro || []).forEach(function (m) { if ((m.stage || 0) > si) return; if (m.tag) { out += rvTag(m); return; } if (m.fog) { out += rvFog(m); return; } out += '<span class="rv-micro" aria-hidden="true" data-t="' + esc(m.t) + '" style="left:' + m.x + '%;top:' + m.y + '%;font-size:' + ((m.size || 0.9) * 8) + 'cqw;transform:translate(-50%,-50%) rotate(' + (m.rot || 0) + 'deg) scale(.125)' + (m.mirror ? ' scaleX(-1)' : '') + ';color:' + (m.color || '#2b2620') + (m.sans ? ';font-family:AppSans,sans-serif;text-shadow:0 0 .25em rgba(0,0,0,.75),0 0 .08em rgba(0,0,0,.9)' : '') + '"' + (m.osd ? ' data-osd="1"' : '') + '></span>'; });
+      // 숨은 글씨가 있는 장면은 글씨를 사진에 합성해 둔 그림을 쓴다 (app-rv/, 화면 위에 글자를 얹지 않는다)
+      var baked = rvBakedImg(r);
+      var out = '<img src="' + (baked ? baked + (inZoom ? '' : '-960') : 'assets/v2/' + r.id + '/' + r.scene + (inZoom ? '' : '-960')) + '.webp" alt="">';
+      if (!baked) (r.micro || []).forEach(function (m) { if ((m.stage || 0) > si) return; if (m.tag) { out += rvTag(m); return; } if (m.fog) { out += rvFog(m); return; } out += '<span class="rv-micro" aria-hidden="true" data-t="' + esc(m.t) + '" style="left:' + m.x + '%;top:' + m.y + '%;font-size:' + ((m.size || 0.9) * 8) + 'cqw;transform:translate(-50%,-50%) rotate(' + (m.rot || 0) + 'deg) scale(.125)' + (m.mirror ? ' scaleX(-1)' : '') + ';color:' + (m.color || '#2b2620') + (m.sans ? ';font-family:AppSans,sans-serif;text-shadow:0 0 .25em rgba(0,0,0,.75),0 0 .08em rgba(0,0,0,.9)' : '') + '"' + (m.osd ? ' data-osd="1"' : '') + '></span>'; });
       if (inZoom) r.props.forEach(function (pr, k) { if ((pr.stage || 0) <= si) out += '<button type="button" class="rv-zp k-' + pr.kind + '" data-zp="' + k + '" style="left:' + pr.x + '%;top:' + pr.y + '%" aria-label="' + esc(pr.label) + '"></button>'; });
       if (inZoom && inZoom.mark) { var zw = inZoom.w || 0.28; out += '<span class="rv-zmark" style="left:' + (inZoom.mark[0] * 100).toFixed(2) + '%;top:' + (inZoom.mark[1] * 100).toFixed(2) + '%;width:' + (zw * 9).toFixed(2) + 'cqw;height:' + (zw * 9).toFixed(2) + 'cqw;border-width:' + (zw * 0.6).toFixed(3) + 'cqw;box-shadow:0 0 0 ' + (zw * 0.35).toFixed(3) + 'cqw rgba(0,0,0,.45)"></span>'; }
       return out;
@@ -885,7 +891,7 @@
     }
     window.__openBonus = function (id) { var r = RV.filter(function (x) { return x.id === id; })[0]; if (r && r.bonus) openRevisit(rvBonusCase(r)); };
     function openRevisit(r) {
-      try { (new Image()).src = 'assets/v2/' + r.id + '/' + r.scene + '.webp'; } catch (e) {} // 확대용 큰 그림을 미리 받아 둔다 (첫 확대 때 까만 화면 방지)
+      try { (new Image()).src = (rvBakedImg(r) || 'assets/v2/' + r.id + '/' + r.scene) + '.webp'; } catch (e) {} // 확대용 큰 그림을 미리 받아 둔다 (첫 확대 때 까만 화면 방지)
       var c = rvCase(r), rec = rvRec(); if (!c) return;
       rec.seen[r.id] = 1; rec.prog = rec.prog || {}; store(RKEY, rec); if (!r.isBonus) drawRvCard();
       var KEY = r.key || r.id, my = rec.done[KEY], found = {}, ST = r.stages || [{ lock: r.lock, hints: r.hints }];
