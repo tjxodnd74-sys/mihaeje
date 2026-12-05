@@ -845,9 +845,28 @@
       return '';
     }
     // 가까이 보기: 그림 + 그 위 작은 글씨(micro)·종이까지 함께 확대한다 (단위는 cqw 라 확대해야 읽힌다)
+    // 기계에 붙은 라벨 스티커: 매직 손글씨 번호 + 손으로 그은 바를 정 자 (글자가 아니라 그림이라 복사로 안 읽힌다)
+    function rvTally(n, seed) {
+      var g = '', k = 0, w = 0, rnd = function () { seed = (seed * 9301 + 49297) % 233280; return seed / 233280 - 0.5; };
+      var line = function (x1, y1, x2, y2) { g += '<path d="M' + (x1 + rnd() * 0.6).toFixed(2) + ' ' + (y1 + rnd() * 0.6).toFixed(2) + ' Q' + ((x1 + x2) / 2 + rnd() * 0.8).toFixed(2) + ' ' + ((y1 + y2) / 2 + rnd() * 0.8).toFixed(2) + ' ' + (x2 + rnd() * 0.6).toFixed(2) + ' ' + (y2 + rnd() * 0.6).toFixed(2) + '"/>'; };
+      // 正 한 글자의 다섯 획: 윗가로, 가운데 세로, 가운데 짧은 가로, 왼쪽 짧은 세로, 아랫가로
+      var S = [[1, 1.4, 9, 1.4], [5, 1.4, 5, 9], [5, 5, 8.2, 5], [2.2, 5.4, 2.2, 9], [0.6, 9.2, 9.4, 9.2]];
+      while (k < n) { var c = Math.min(5, n - k); for (var i = 0; i < c; i++) { var q = S[i]; line(q[0] + w, q[1], q[2] + w, q[3]); } k += c; w += 11.5; }
+      return '<svg viewBox="-0.5 0 ' + (w + 0.5) + ' 10.5" style="height:.95em;width:' + ((w + 1) / 10.5 * .95).toFixed(2) + 'em" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round">' + g + '</svg>';
+    }
+    // 김 서린 유리에 손가락으로 쓴 숫자: 굵고 흐릿한 선 (mirror 면 밖에서 쓴 글씨)
+    var FOGD = { 0: 'M3 .8C.6 .8 .6 9.2 3 9.2S5.4 .8 3 .8', 1: 'M1.8 2.2 3.4.8V9.2', 2: 'M.8 2.6C1.2.4 5.2.4 5 3S1.6 7 .8 9.2H5.2', 3: 'M1 1.4C3 0 5.6 1.6 4 4.4L2.4 4.8 4 5.2C5.8 8 3 10 .8 8.6', 4: 'M4 9.2V.8L.6 6.6H5.4', 5: 'M5 .9H1.4L1 4.6C3.8 3.4 5.6 5.4 5 7.4S1.8 9.6.8 8.4', 6: 'M4.6 1.2C2 .4.8 4 1 6.6S5 9.6 5 6.8 1.6 4.6 1 6.6', 7: 'M.8.9H5.2L2.2 9.2', 8: 'M3 4.8C.4 4 .8.8 3 .8S5.6 4 3 4.8.6 9.2 3 9.2 5.8 5.6 3 4.8', 9: 'M5 3.4C4.4.4 1 .6 1 3.2S4.4 5.6 5 3.4C5.2 6 4.6 9 1.6 9.2' };
+    function rvFog(m) {
+      var t = String(m.t), w = t.length * 7, g = t.split('').map(function (c, i) { return FOGD[c] ? '<path transform="translate(' + (i * 7) + ' 0)" d="' + FOGD[c] + '"/>' : ''; }).join('');
+      return '<span class="rv-micro rv-fog" aria-hidden="true" style="left:' + m.x + '%;top:' + m.y + '%;font-size:' + ((m.size || 2) * 8) + 'cqw;transform:translate(-50%,-50%) rotate(' + (m.rot || 0) + 'deg) scale(.125)' + (m.mirror ? ' scaleX(-1)' : '') + '"><svg viewBox="-1 -0.5 ' + (w + 1) + ' 11" style="height:1em;width:' + ((w + 1) / 11).toFixed(2) + 'em" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">' + g + '</svg></span>';
+    }
+    function rvTag(m) {
+      var body = '<b' + (m.lines ? ' class="ml"' : '') + ' data-t="' + esc(m.lines ? m.lines.join('\n') : m.t) + '"></b>';
+      return '<span class="rv-micro rv-tag' + (m.paper ? ' p-' + m.paper : '') + '" aria-hidden="true" style="left:' + m.x + '%;top:' + m.y + '%;font-size:' + ((m.size || 1.2) * 8) + 'cqw;transform:translate(-50%,-50%) rotate(' + (m.rot || 0) + 'deg) scale(.125);color:' + (m.color || '#1d2c5a') + '">' + body + (m.tally ? rvTally(m.tally, m.tally * 7 + Math.round(m.x)) : '') + '</span>';
+    }
     function rvLayer(r, si, inZoom) {
       var out = '<img src="assets/v2/' + r.id + '/' + r.scene + (inZoom ? '' : '-960') + '.webp" alt="">';
-      (r.micro || []).forEach(function (m) { if ((m.stage || 0) <= si) out += '<span class="rv-micro" aria-hidden="true" data-t="' + esc(m.t) + '" style="left:' + m.x + '%;top:' + m.y + '%;font-size:' + (m.size || 0.9) + 'cqw;transform:translate(-50%,-50%) rotate(' + (m.rot || 0) + 'deg)' + (m.mirror ? ' scaleX(-1)' : '') + ';color:' + (m.color || '#2b2620') + (m.sans ? ';font-family:AppSans,sans-serif;text-shadow:0 0 .25em rgba(0,0,0,.75),0 0 .08em rgba(0,0,0,.9)' : '') + '"></span>'; });
+      (r.micro || []).forEach(function (m) { if ((m.stage || 0) > si) return; if (m.tag) { out += rvTag(m); return; } if (m.fog) { out += rvFog(m); return; } out += '<span class="rv-micro" aria-hidden="true" data-t="' + esc(m.t) + '" style="left:' + m.x + '%;top:' + m.y + '%;font-size:' + ((m.size || 0.9) * 8) + 'cqw;transform:translate(-50%,-50%) rotate(' + (m.rot || 0) + 'deg) scale(.125)' + (m.mirror ? ' scaleX(-1)' : '') + ';color:' + (m.color || '#2b2620') + (m.sans ? ';font-family:AppSans,sans-serif;text-shadow:0 0 .25em rgba(0,0,0,.75),0 0 .08em rgba(0,0,0,.9)' : '') + '"' + (m.osd ? ' data-osd="1"' : '') + '></span>'; });
       if (inZoom) r.props.forEach(function (pr, k) { if ((pr.stage || 0) <= si) out += '<button type="button" class="rv-zp k-' + pr.kind + '" data-zp="' + k + '" style="left:' + pr.x + '%;top:' + pr.y + '%" aria-label="' + esc(pr.label) + '"></button>'; });
       if (inZoom && inZoom.mark) { var zw = inZoom.w || 0.28; out += '<span class="rv-zmark" style="left:' + (inZoom.mark[0] * 100).toFixed(2) + '%;top:' + (inZoom.mark[1] * 100).toFixed(2) + '%;width:' + (zw * 9).toFixed(2) + 'cqw;height:' + (zw * 9).toFixed(2) + 'cqw;border-width:' + (zw * 0.6).toFixed(3) + 'cqw;box-shadow:0 0 0 ' + (zw * 0.35).toFixed(3) + 'cqw rgba(0,0,0,.45)"></span>'; }
       return out;
@@ -866,6 +885,7 @@
     }
     window.__openBonus = function (id) { var r = RV.filter(function (x) { return x.id === id; })[0]; if (r && r.bonus) openRevisit(rvBonusCase(r)); };
     function openRevisit(r) {
+      try { (new Image()).src = 'assets/v2/' + r.id + '/' + r.scene + '.webp'; } catch (e) {} // 확대용 큰 그림을 미리 받아 둔다 (첫 확대 때 까만 화면 방지)
       var c = rvCase(r), rec = rvRec(); if (!c) return;
       rec.seen[r.id] = 1; rec.prog = rec.prog || {}; store(RKEY, rec); if (!r.isBonus) drawRvCard();
       var KEY = r.key || r.id, my = rec.done[KEY], found = {}, ST = r.stages || [{ lock: r.lock, hints: r.hints }];

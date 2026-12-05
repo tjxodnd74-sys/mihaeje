@@ -137,7 +137,7 @@
           { id: 'note', x: 52, y: 47, label: '찻장 위 할머니 쪽지', kind: 'note', lines: ['매화 잔은 봄 차에서 세 칸 옮겨 간 차 값으로 잠가 둔다.', '칸은 차가 차를 낳는 차례대로 옮긴다.'] },
           { id: 'cycle', x: 58, y: 34, label: '벽장 옆 종이', kind: 'note', lines: ['木 봄 → 火 여름 → 土 → 金 가을 → 水 겨울 → 木', '서로 낳는 차례.'] }
         ],
-        micro: [{ x: 52.5, y: 12.6, t: '火', size: 0.7, color: '#e9d9a8' }, { x: 45.5, y: 22.8, t: '木', size: 0.7, color: '#e9d9a8' }, { x: 52.5, y: 22.8, t: '土', size: 0.7, color: '#e9d9a8' }, { x: 59.4, y: 22.8, t: '金', size: 0.7, color: '#e9d9a8' }, { x: 52.5, y: 33, t: '水', size: 0.7, color: '#e9d9a8' }],
+        micro: [{ x: 52.5, y: 12.6, t: '火', tag: true, paper: 'brass', size: 1.25, color: '#2b1c08' }, { x: 45.5, y: 22.8, t: '木', tag: true, paper: 'brass', size: 1.25, color: '#2b1c08' }, { x: 52.5, y: 22.8, t: '土', tag: true, paper: 'brass', size: 1.25, color: '#2b1c08' }, { x: 59.4, y: 22.8, t: '金', tag: true, paper: 'brass', size: 1.25, color: '#2b1c08' }, { x: 52.5, y: 33, t: '水', tag: true, paper: 'brass', size: 1.25, color: '#2b1c08' }],
         spots: [{ x: 91, y: 18, label: '차림판', crop: [0.83, 0.02, 1.0, 0.33] }, { x: 52, y: 26, label: '벽장 다섯 칸', crop: [0.41, 0.1, 0.64, 0.44] }],
         stages: [
           { lock: { ui: 'keypad', L: 4, answer: '3500', name: '찻장 서랍' },
@@ -799,14 +799,18 @@
     "y": 23.6,
     "t": "♥ 루미",
     "size": 0.7,
-    "color": "#a3002f"
+    "color": "#a3002f",
+    "tag": true,
+    "paper": "white"
    },
    {
     "x": 38.6,
     "y": 31.4,
     "t": "♥ 콩순",
     "size": 0.7,
-    "color": "#a3002f"
+    "color": "#a3002f",
+    "tag": true,
+    "paper": "white"
    }
   ],
   "spots": [
@@ -886,129 +890,129 @@
   "micro": [
    {
     "x": 74.5,
-    "y": 22.2,
-    "t": "ㅇㅈㅊ",
-    "size": 0.6,
-    "color": "#f3e7c4"
-   },
-   {
-    "x": 74.5,
-    "y": 24.0,
-    "t": "1130",
-    "size": 0.6,
-    "color": "#f3e7c4"
-   },
-   {
-    "x": 78.7,
-    "y": 22.2,
-    "t": "ㅁㅎㅊ",
-    "size": 0.6,
-    "color": "#f3e7c4"
+    "y": 23.7,
+    "t": "ㅇㅈㅊ 1130",
+    "tag": true,
+    "lines": [
+     "ㅇㅈㅊ",
+     "1130"
+    ],
+    "paper": "kraft",
+    "size": 0.72,
+    "color": "#2a1d10",
+    "rot": -2
    },
    {
     "x": 78.7,
-    "y": 24.0,
-    "t": "0302",
-    "size": 0.6,
-    "color": "#f3e7c4"
+    "y": 23.7,
+    "t": "ㅁㅎㅊ 0302",
+    "tag": true,
+    "lines": [
+     "ㅁㅎㅊ",
+     "0302"
+    ],
+    "paper": "kraft",
+    "size": 0.72,
+    "color": "#2a1d10",
+    "rot": 2
    },
    {
     "x": 71.8,
-    "y": 29.2,
-    "t": "ㅅㄱㅊ",
-    "size": 0.6,
-    "color": "#f3e7c4"
-   },
-   {
-    "x": 71.8,
-    "y": 31.0,
-    "t": "1103",
-    "size": 0.6,
-    "color": "#f3e7c4"
+    "y": 30.7,
+    "t": "ㅅㄱㅊ 1103",
+    "tag": true,
+    "lines": [
+     "ㅅㄱㅊ",
+     "1103"
+    ],
+    "paper": "kraft",
+    "size": 0.72,
+    "color": "#2a1d10",
+    "rot": -2
    },
    {
     "x": 75.9,
-    "y": 29.2,
-    "t": "ㅆㅎㅊ",
-    "size": 0.6,
-    "color": "#f3e7c4"
-   },
-   {
-    "x": 75.9,
-    "y": 31.0,
-    "t": "1221",
-    "size": 0.6,
-    "color": "#f3e7c4"
-   },
-   {
-    "x": 79.4,
-    "y": 29.2,
-    "t": "ㅇㅁㅈㅊ",
-    "size": 0.6,
-    "color": "#f3e7c4"
+    "y": 30.7,
+    "t": "ㅆㅎㅊ 1221",
+    "tag": true,
+    "lines": [
+     "ㅆㅎㅊ",
+     "1221"
+    ],
+    "paper": "kraft",
+    "size": 0.72,
+    "color": "#2a1d10",
+    "rot": 2
    },
    {
     "x": 79.4,
-    "y": 31.0,
-    "t": "0322",
-    "size": 0.6,
-    "color": "#f3e7c4"
+    "y": 30.7,
+    "t": "ㅇㅁㅈㅊ 0322",
+    "tag": true,
+    "lines": [
+     "ㅇㅁㅈㅊ",
+     "0322"
+    ],
+    "paper": "kraft",
+    "size": 0.72,
+    "color": "#2a1d10",
+    "rot": -2
    },
    {
     "x": 73.9,
-    "y": 36.2,
-    "t": "ㅇㅁㅈㅊ",
-    "size": 0.6,
-    "color": "#f3e7c4"
-   },
-   {
-    "x": 73.9,
-    "y": 38.0,
-    "t": "0815",
-    "size": 0.6,
-    "color": "#f3e7c4"
-   },
-   {
-    "x": 78.8,
-    "y": 42.6,
-    "t": "ㄷㅊㅊ",
-    "size": 0.6,
-    "color": "#f3e7c4"
+    "y": 37.7,
+    "t": "ㅇㅁㅈㅊ 0815",
+    "tag": true,
+    "lines": [
+     "ㅇㅁㅈㅊ",
+     "0815"
+    ],
+    "paper": "kraft",
+    "size": 0.72,
+    "color": "#2a1d10",
+    "rot": 2
    },
    {
     "x": 78.8,
-    "y": 44.4,
-    "t": "0927",
-    "size": 0.6,
-    "color": "#f3e7c4"
+    "y": 44.1,
+    "t": "ㄷㅊㅊ 0927",
+    "tag": true,
+    "lines": [
+     "ㄷㅊㅊ",
+     "0927"
+    ],
+    "paper": "kraft",
+    "size": 0.72,
+    "color": "#2a1d10",
+    "rot": -2
    },
    {
     "x": 74.6,
-    "y": 50.3,
-    "t": "ㅆㅎㅊ",
-    "size": 0.6,
-    "color": "#f3e7c4"
-   },
-   {
-    "x": 74.6,
-    "y": 52.1,
-    "t": "0611",
-    "size": 0.6,
-    "color": "#f3e7c4"
-   },
-   {
-    "x": 71.8,
-    "y": 57.1,
-    "t": "ㅇㅈㅊ",
-    "size": 0.6,
-    "color": "#f3e7c4"
+    "y": 51.8,
+    "t": "ㅆㅎㅊ 0611",
+    "tag": true,
+    "lines": [
+     "ㅆㅎㅊ",
+     "0611"
+    ],
+    "paper": "kraft",
+    "size": 0.72,
+    "color": "#2a1d10",
+    "rot": 2
    },
    {
     "x": 71.8,
-    "y": 58.9,
-    "t": "0405",
-    "size": 0.6,
-    "color": "#f3e7c4"
+    "y": 58.6,
+    "t": "ㅇㅈㅊ 0405",
+    "tag": true,
+    "lines": [
+     "ㅇㅈㅊ",
+     "0405"
+    ],
+    "paper": "kraft",
+    "size": 0.72,
+    "color": "#2a1d10",
+    "rot": -2
    }
   ],
   "spots": [
@@ -1080,43 +1084,45 @@
     "x": 23.4,
     "y": 44,
     "t": "7",
-    "size": 2.3, "sans": true,
+    "size": 2.4,
     "rot": -3,
-    "color": "#d3dee6",
-    "mirror": true
+    "mirror": true,
+    "fog": true
    },
    {
     "x": 26.2,
     "y": 44.1,
     "t": "3",
-    "size": 2.3, "sans": true,
+    "size": 2.4,
     "rot": -3,
-    "color": "#d3dee6"
+    "fog": true
    },
    {
     "x": 29.0,
     "y": 44.2,
     "t": "5",
-    "size": 2.3, "sans": true,
+    "size": 2.4,
     "rot": -3,
-    "color": "#d3dee6",
-    "mirror": true
+    "mirror": true,
+    "fog": true
    },
    {
-    "x": 95.0,
-    "y": 7.0,
-    "t": "6 正正正一",
-    "size": 1.2,
-    "color": "#f4f7f9",
-    "sans": true
+    "x": 92.6,
+    "y": 8.9,
+    "t": "6번",
+    "tag": true,
+    "tally": 16,
+    "size": 1.5,
+    "rot": -2
    },
    {
-    "x": 77.0,
-    "y": 7.2,
-    "t": "5 正正",
-    "size": 1.2,
-    "color": "#14181c",
-    "sans": true
+    "x": 78.6,
+    "y": 9.8,
+    "t": "5번",
+    "tag": true,
+    "tally": 10,
+    "size": 1.5,
+    "rot": 3
    }
   ],
   "spots": [
@@ -1192,14 +1198,16 @@
     "y": 50.9,
     "t": "CH1 LIVE",
     "size": 0.65,
-    "color": "#ffffff"
+    "color": "#f4f6f2",
+    "osd": true
    },
    {
     "x": 95.2,
     "y": 61.9,
     "t": "22:47",
     "size": 0.7,
-    "color": "#ffffff"
+    "color": "#f4f6f2",
+    "osd": true
    }
   ],
   "spots": [
