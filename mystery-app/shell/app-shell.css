@@ -1134,3 +1134,4 @@ html.is-app .ev-toast.on{transform:none;opacity:1}
 .mo-frag.no{background:#24272b;color:var(--fog)}.mo-frag.no small{color:var(--fog)}
 .mo-li b{color:#ffb84d}
 .rv-zin .rv-micro{z-index:2}.rv-zin .rv-zmark{z-index:1}
+.rv-micro::after{content:attr(data-t)}
