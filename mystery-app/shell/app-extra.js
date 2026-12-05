@@ -43,6 +43,10 @@
   function finished(c) { var s = raw(c); return !!(s && (s.ended === true || s.solved === true)); }
   function noHint(c) { var s = raw(c); if (!s || !(s.ended === true || s.solved === true)) return false; var hh = s.hints || {}; for (var k in hh) if (hh[k] > 0) return false; return true; }
 
+  // ── 재수사 기록 (사건 파일용) ──
+  function rvRecGet() { var v = load('mihaeje-revisit-v1', {}); v.done = v.done || {}; return v; }
+  function rvOpenGet() { var R = DATA.REVISITS || [], w = Math.floor((new Date(today() + 'T12:00:00') - new Date('2026-11-30T12:00:00')) / (7 * 864e5)); return R.filter(function (r, k) { return k <= w; }); }
+
   // ── 증거품 ──
   function evFound() { var v = load(EKEY, {}); v.found = v.found || {}; return v; }
   function evKey(e) { return e[0] + '/' + e[1] + '/' + e[4]; }
@@ -572,6 +576,8 @@
           if (navigator.share) navigator.share({ text: txt }).catch(function () {});
           else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { box.querySelector('.ad-share').textContent = '복사했어요'; });
         });
+        if (window.__notiOffer) window.__notiOffer(box);
+        if (window.__notiSchedule) window.__notiSchedule();
         drawDailyCard();
       }
     }
@@ -658,6 +664,8 @@
       list.push(['lock30', '자물쇠 수집가', '오늘의 자물쇠 30번 열기', sc, 30]);
       list.push(['doc1', '첫 봉인 해제', '봉인된 문서 하나 열기', ki.opened.length, 1]);
       list.push(['docall', '그 뒤 이야기', '봉인된 문서 전부 열기', ki.opened.length, Object.keys(DATA.SECRETS).length]);
+      list.push(['rv1', '다시 간 방', '재수사 하나 종결하기', Object.keys(rvRecGet().done).length, 1]);
+      list.push(['rv5', '끝난 사건은 없다', '재수사 다섯 번 종결하기', Object.keys(rvRecGet().done).length, 5]);
       list.push(['ev1', '눈썰미', '숨은 증거품 하나 찾기', ev, 1]);
       list.push(['evall', '증거품 수집가', '숨은 증거품 전부 찾기', ev, DATA.EVIDENCE.length]);
       return { list: list, fin: fin.length, nh: nh.length, st: st, ki: ki, ev: ev };
@@ -671,6 +679,7 @@
         '<h3 class="af-h">사건 파일<small>' + ach.fin + '/' + cs.length + '</small></h3><div class="af-grid"></div>' +
         '<section class="sd-sec"><h3 class="af-h">봉인된 문서<small>' + ki.opened.length + '/' + nDocs + '</small></h3>' +
         '<p class="af-note">오늘의 자물쇠를 연속 3일째, 그 뒤로 7일마다 열쇠가 하나 생겨요 끝까지 푼 이야기의 그 뒤를 하나씩 열 수 있어요 다음 열쇠까지 ' + ki.left + '일</p><div class="sd-grid"></div></section>' +
+        (DATA.REVISITS && DATA.REVISITS.length ? '<h3 class="af-h">재수사<small>' + Object.keys(rvRecGet().done).length + '/' + rvOpenGet().length + '</small></h3><p class="af-note">매주 월요일 끝낸 이야기 방 하나에 다시 가 볼 일이 생겨요</p><div class="rv-list"></div>' : '') +
         '<h3 class="af-h">숨은 증거품<small>' + ach.ev + '/' + DATA.EVIDENCE.length + '</small></h3><p class="af-note">이야기 장면 곳곳에 풀이와 상관없는 물건이 셋씩 숨어 있어요 그림을 눌러 찾아보세요</p><div class="ev-list"></div>' +
         '<h3 class="af-h">업적<small>' + got + '/' + ach.list.length + '</small></h3><ul class="af-ach"></ul>';
       var grid = box.querySelector('.af-grid');
@@ -703,6 +712,16 @@
         });
         sg.appendChild(b);
       });
+      // 재수사
+      var rvl = box.querySelector('.rv-list');
+      if (rvl) rvOpenGet().forEach(function (rr) {
+        var cc = cs.filter(function (x) { return x.id === rr.id; })[0]; if (!cc) return;
+        var dn = rvRecGet().done[rr.id], fn = finished(cc);
+        var b = el('button', 'rv-li' + (dn ? ' done' : fn ? '' : ' lock')); b.type = 'button';
+        b.innerHTML = '<b>' + esc(rr.title) + '</b><small>' + esc(cc.title) + ' · ' + (dn ? '종결' : fn ? '열 수 있어요' : '이야기를 끝내면 열려요') + '</small>';
+        b.addEventListener('click', function () { buzz(); if (!fn) return A.openSheet(cc); window.__openRevisit(rr.id); });
+        rvl.appendChild(b);
+      });
       // 숨은 증거품
       var evl = box.querySelector('.ev-list'), F = evFound().found;
       cs.forEach(function (c) {
@@ -717,7 +736,7 @@
       var ul = box.querySelector('.af-ach');
       ach.list.forEach(function (a) {
         var ok = a[3] >= a[4], cur = Math.min(a[3], a[4]);
-        var ico = /^lock/.test(a[0]) ? 'key' : /^ev/.test(a[0]) ? 'eye' : /^doc/.test(a[0]) ? 'file' : /^(nohint|detective)$/.test(a[0]) ? 'star' : a[0] === 'hard' ? 'flame' : /^(cat|series)-/.test(a[0]) ? 'stack' : 'file';
+        var ico = /^lock/.test(a[0]) ? 'key' : /^rv/.test(a[0]) ? 'file' : /^ev/.test(a[0]) ? 'eye' : /^doc/.test(a[0]) ? 'file' : /^(nohint|detective)$/.test(a[0]) ? 'star' : a[0] === 'hard' ? 'flame' : /^(cat|series)-/.test(a[0]) ? 'stack' : 'file';
         var C = 2 * Math.PI * 31, ring = ok || !cur ? '' : '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="none" stroke="#d4574a" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="' + (C * cur / a[4]).toFixed(1) + ' ' + C.toFixed(1) + '"/></svg>';
         var li = el('li', ok ? 'ok' : '', '<span class="af-badge" style="--ico:var(--app-ico-' + ico + ')">' + ring + '</span><span class="af-at"><b>' + esc(a[1]) + '</b><small>' + esc(a[2]) + '</small></span><span class="af-prog">' + cur + '/' + a[4] + '</span>');
         ul.appendChild(li);
@@ -748,6 +767,199 @@
       var all = rows.querySelectorAll('.ah-row');
       if (all.length >= 2) all[1].after(r); else rows.appendChild(r);
     }
-    window.__ahAfterRows = function () { placeNext(); drawDailyCard(); };
+
+    // ===== 5. 재수사: 끝낸 이야기 방에 매주 하나씩 다시 가 볼 일이 생긴다 =====
+    var RKEY = 'mihaeje-revisit-v1', RV = DATA.REVISITS || [], RV_EPOCH = '2026-11-30'; // 월요일
+    function rvWeek(day) { return Math.floor((new Date((day || today()) + 'T12:00:00') - new Date(RV_EPOCH + 'T12:00:00')) / (7 * 864e5)); }
+    function rvOpen() { var w = rvWeek(); return RV.filter(function (r, k) { return k <= w; }); }
+    function rvCur() { var w = rvWeek(); return w >= 0 && w < RV.length ? RV[w] : null; }
+    function rvRec() { var v = load(RKEY, {}); v.done = v.done || {}; v.seen = v.seen || {}; return v; }
+    function rvCase(r) { return (A.cases || []).filter(function (c) { return c.id === r.id; })[0]; }
+    function rvDaysToNext() { var t = new Date(today() + 'T12:00:00'); return 7 - ((t.getDay() + 6) % 7); }
+    var rvSlot = el('div', 'rv-slot'); slot && slot.after(rvSlot);
+    function drawRvCard() {
+      if (!RV.length) { rvSlot.innerHTML = ''; return; }
+      var cur = rvCur(), rec = rvRec(), left = rvDaysToNext();
+      var pending = rvOpen().filter(function (r) { var c = rvCase(r); return c && finished(c) && !rec.done[r.id]; });
+      var r = cur && !rec.done[cur.id] ? cur : pending[0] || cur;
+      if (!r) { rvSlot.innerHTML = ''; return; }
+      var c = rvCase(r); if (!c) { rvSlot.innerHTML = ''; return; }
+      var fin = finished(c), done = rec.done[r.id], isNew = r === cur && !rec.seen[r.id] && fin && !done;
+      rvSlot.innerHTML = '<button type="button" class="rv-card' + (done ? ' done' : fin ? '' : ' lock') + '"><span class="rv-img"><img src="' + A.cover(c, 480) + '" alt="" loading="lazy"></span>' +
+        '<span class="rv-txt"><span class="rv-k">' + (r === cur ? '이번 주 재수사' : '지난 재수사') + (isNew ? '<i>새로 열림</i>' : '') + '</span><b>' + esc(c.title) + ' · ' + esc(r.title) + '</b>' +
+        '<small>' + (done ? '종결했어요 다음 재수사까지 ' + left + '일' : fin ? esc(r.from) + '가 왔어요' : '이 이야기를 끝내면 열려요') + '</small></span></button>';
+      rvSlot.firstChild.addEventListener('click', function () { buzz(); if (!fin) return A.openSheet(c); openRevisit(r); });
+    }
+
+    var rvWrap = el('div', 'ad-wrap rv-wrap'); rvWrap.hidden = true; d.body.appendChild(rvWrap);
+    function rvPaper(from, lines, cls) { return '<div class="rv-paper ' + (cls || '') + '"><p class="rv-from">' + esc(from) + '</p>' + lines.map(function (l) { return '<p>' + esc(l) + '</p>'; }).join('') + '</div>'; }
+    function rvRibbon(pr) {
+      // 리본: 이름표(위)에서 상자(아래)까지 부드럽게 꼬이는 곡선 — 판 밖으로 나가지 않게 조절점은 30~290 안
+      var W = 320, H = 300, xs = [40, 120, 200, 280], sway = [70, -60, 50, -80], out = '';
+      function cl(v) { return Math.max(30, Math.min(290, v)); }
+      pr.tops.forEach(function (_, k) {
+        var x0 = xs[k], x1 = xs[pr.map[k]], s1 = cl(x1 + sway[k]);
+        var m = cl((x0 + x1) / 2 + sway[(k + 1) % 4] * 0.6), c3 = cl(2 * m - s1);
+        out += '<path d="M' + x0 + ' 36 C ' + x0 + ' 96, ' + s1 + ' 112, ' + m + ' 150 C ' + c3 + ' 188, ' + x1 + ' 200, ' + x1 + ' 260"/>';
+      });
+      return '<svg class="rv-rib" viewBox="0 0 ' + W + ' ' + H + '" aria-label="엉킨 리본">' +
+        '<g class="rv-rib-l">' + out + '</g>' +
+        pr.tops.map(function (t, k) { return '<g transform="translate(' + xs[k] + ' 20)"><rect x="-30" y="-15" width="60" height="28" rx="5"/><text y="5">' + esc(t) + '</text></g>'; }).join('') +
+        pr.ends.map(function (n, k) { return '<g class="bx" transform="translate(' + xs[k] + ' 276)"><rect x="-26" y="-14" width="52" height="34" rx="3"/><text y="9">' + n + '</text></g>'; }).join('') + '</svg>';
+    }
+    function rvPropHtml(r, pr) {
+      if (pr.kind === 'note') return rvPaper(pr.label, pr.lines, 'hand');
+      if (pr.kind === 'tag') return '<div class="rv-tag' + (pr.flip ? ' flip' : '') + '"><i></i><b>' + esc(pr.text) + '</b></div><p class="rv-cap">' + esc(pr.label) + '</p>';
+      if (pr.kind === 'env') { var st = ''; for (var i = 0; i < pr.stamps; i++) st += '<i></i>'; return '<div class="rv-env"><span class="rv-stamps">' + st + '</span><span class="rv-mark">' + esc(pr.mark) + '</span><p class="rv-to">봉수 집배원 앞</p><p class="rv-addr">수림리에서</p></div><p class="rv-cap">' + esc(pr.label) + '</p>'; }
+      if (pr.kind === 'postcard') return '<div class="rv-post"><span class="rv-mark">' + esc(pr.mark) + '</span>' + pr.lines.map(function (l) { return '<p>' + esc(l) + '</p>'; }).join('') + '</div><p class="rv-cap">' + esc(pr.label) + '</p>';
+      if (pr.kind === 'scale') return '<div class="rv-scale">' + pr.stops.map(function (s, k) { return '<span' + (k === pr.at ? ' class="at"' : '') + '>' + esc(s) + '</span>'; }).join('') + '<p>' + esc(pr.note) + '</p></div><p class="rv-cap">' + esc(pr.label) + '</p>';
+      if (pr.kind === 'ribbon') return rvRibbon(pr) + '<p class="rv-cap">' + esc(pr.label) + '</p>';
+      return '';
+    }
+    function rvSpotHtml(r, sp) {
+      var c = sp.crop, w = c[2] - c[0], hh = c[3] - c[1], ar = (hh * 645) / (w * 960);
+      return '<div class="rv-zoom" style="padding-top:' + (ar * 100).toFixed(1) + '%;background-image:url(assets/v2/' + r.id + '/' + r.scene + '.webp);background-size:' + (100 / w).toFixed(2) + '% auto;background-position:' + (c[0] / (1 - w) * 100).toFixed(2) + '% ' + (c[1] / (1 - hh) * 100).toFixed(2) + '%"></div><p class="rv-cap">' + esc(sp.label) + '</p>';
+    }
+    function openRevisit(r) {
+      var c = rvCase(r), rec = rvRec(); if (!c) return;
+      rec.seen[r.id] = 1; store(RKEY, rec); drawRvCard();
+      var my = rec.done[r.id], found = {};
+      var P = { L: r.lock.L || 4 };
+      var lockHtml = r.lock.ui === 'clock' ? clockSetterHtml('맞추기') : r.lock.ui === 'dials' ? dialsHtml(P) : keypadHtml(P);
+      var pins = r.props.map(function (pr, k) { return '<button type="button" class="rv-pin k-' + pr.kind + '" data-p="' + k + '" style="left:' + pr.x + '%;top:' + pr.y + '%" aria-label="' + esc(pr.label) + '"></button>'; }).join('') +
+        r.spots.map(function (sp, k) { return '<button type="button" class="rv-spot" data-s="' + k + '" style="left:' + sp.x + '%;top:' + sp.y + '%" aria-label="' + esc(sp.label) + '"></button>'; }).join('');
+      rvWrap.className = 'ad-wrap rv-wrap' + (rvWrap.hidden ? '' : ' open');
+      rvWrap.innerHTML = '<div class="ad-top"><button type="button" class="ad-x" aria-label="닫기"></button><p class="ad-tt"><b>' + esc(r.title) + '</b><small>재수사 · ' + esc(c.title) + '</small></p><span class="ad-q-sp"></span></div>' +
+        '<div class="rv-body"><section class="rv-intro">' + rvPaper(r.from, r.intro, 'msg') + '<button type="button" class="rv-go">다시 가 보기</button></section>' +
+        '<section class="rv-play" hidden><div class="rv-scene"><div class="rv-pan"><img src="assets/v2/' + r.id + '/' + r.scene + '-960.webp" alt="">' + pins + '</div></div>' +
+        '<p class="rv-tip">그림을 옆으로 밀어 보며 그 뒤로 달라진 것을 찾아요</p><div class="rv-found"></div>' +
+        '<div class="rv-lock"><p class="rv-lname">' + esc(r.lock.name) + '</p>' + lockHtml + '<p class="ad-msg rv-msg" role="status"></p><button type="button" class="ad-hint rv-hint">힌트 1/' + r.hints.length + '</button><ol class="ad-hints rv-hints"></ol></div></section>' +
+        '<section class="rv-done" hidden></section></div>' +
+        '<div class="rv-card-w" hidden><div class="rv-card-dim"></div><div class="rv-card-box"><div class="rv-card-in"></div><button type="button" class="rv-card-x">닫기</button></div></div>';
+      var intro = rvWrap.querySelector('.rv-intro'), play = rvWrap.querySelector('.rv-play'), doneEl = rvWrap.querySelector('.rv-done');
+      var msg = rvWrap.querySelector('.rv-msg'), cardW = rvWrap.querySelector('.rv-card-w'), cardIn = rvWrap.querySelector('.rv-card-in'), foundEl = rvWrap.querySelector('.rv-found');
+      setMsg = function (t) { msg.textContent = t; };
+      function showCard(html) { cardIn.innerHTML = html; cardW.hidden = false; requestAnimationFrame(function () { cardW.classList.add('on'); }); }
+      function hideCard() { cardW.classList.remove('on'); setTimeout(function () { cardW.hidden = true; }, 180); }
+      cardW.querySelector('.rv-card-x').onclick = hideCard; cardW.querySelector('.rv-card-dim').onclick = hideCard;
+      function drawFound() {
+        var n = Object.keys(found).length, tot = r.props.length + r.spots.length;
+        foundEl.innerHTML = '<span class="rv-fk">찾은 것 ' + n + '/' + tot + '</span>' + Object.keys(found).map(function (k) { return '<button type="button" data-f="' + k + '">' + esc(found[k]) + '</button>'; }).join('');
+      }
+      foundEl.addEventListener('click', function (e) { var b = e.target.closest('[data-f]'); if (!b) return; buzz(); var k = b.dataset.f; showCard(k.charAt(0) === 'p' ? rvPropHtml(r, r.props[+k.slice(1)]) : rvSpotHtml(r, r.spots[+k.slice(1)])); });
+      rvWrap.querySelector('.rv-pan').addEventListener('click', function (e) {
+        var b = e.target.closest('.rv-pin,.rv-spot'); if (!b) return; buzz();
+        if (b.dataset.p != null) { var pr = r.props[+b.dataset.p]; found['p' + b.dataset.p] = pr.label; b.classList.add('seen'); showCard(rvPropHtml(r, pr)); }
+        else { var sp = r.spots[+b.dataset.s]; found['s' + b.dataset.s] = sp.label; b.classList.add('seen'); showCard(rvSpotHtml(r, sp)); }
+        drawFound();
+      });
+      function startPlay() {
+        intro.hidden = true; play.hidden = false; drawFound();
+        var sc = rvWrap.querySelector('.rv-scene'); requestAnimationFrame(function () { sc.scrollLeft = (sc.scrollWidth - sc.clientWidth) / 2; });
+      }
+      rvWrap.querySelector('.rv-go').addEventListener('click', function () { buzz(); startPlay(); });
+      var tries = 0, wrong = 0, coolUntil = 0, hintN = (my && my.hints) || 0;
+      var hintBtn = rvWrap.querySelector('.rv-hint'), hintBox = rvWrap.querySelector('.rv-hints');
+      function showHints() { hintBox.innerHTML = r.hints.slice(0, hintN).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join(''); hintBtn.textContent = hintN >= r.hints.length ? '힌트를 다 봤어요' : '힌트 ' + (hintN + 1) + '/' + r.hints.length; hintBtn.disabled = hintN >= r.hints.length; }
+      hintBtn.addEventListener('click', function () { buzz(); hintN = Math.min(r.hints.length, hintN + 1); showHints(); });
+      showHints();
+      function finish(fresh) {
+        intro.hidden = true; play.hidden = true; doneEl.hidden = false;
+        doneEl.innerHTML = (fresh ? '<div class="ad-stamp rv-stamp"><span>재수사</span><b>종결</b></div>' : '') + rvPaper(r.done.from, r.done.lines, 'end') +
+          '<p class="rv-next">다음 재수사는 ' + rvDaysToNext() + '일 뒤 월요일에 열려요</p><button type="button" class="rv-close">닫기</button>';
+        doneEl.querySelector('.rv-close').onclick = function () { closeRevisit(); };
+      }
+      function submit(ans, shakeEl) {
+        var left = coolUntil - Date.now();
+        if (left > 0) { msg.textContent = '자물쇠가 잠깐 잠겼어요 ' + Math.ceil(left / 1000) + '초'; return; }
+        tries++;
+        var ok = r.lock.ui === 'clock' ? (function () { var a = String(ans).split(':'), b = r.lock.answer.split(':'); return (+a[0]) % 12 === (+b[0]) % 12 && +a[1] === +b[1]; })() : String(ans) === r.lock.answer;
+        if (ok) {
+          var v = rvRec(); v.done[r.id] = { at: Date.now(), tries: tries, hints: hintN }; store(RKEY, v);
+          vib([20, 40, 20]); finish(true); drawRvCard(); if (window.__appDrawRecord) window.__appDrawRecord(); rvSchedule();
+          return;
+        }
+        wrong++; if (wrong >= 3) coolUntil = Date.now() + Math.min(15, (wrong - 2) * 3) * 1000;
+        msg.textContent = ['열리지 않아요', '아직 아니에요 메모를 다시 봐요', '맞지 않아요'][(tries - 1) % 3];
+        if (shakeEl) { shakeEl.classList.remove('shake'); void shakeEl.offsetWidth; shakeEl.classList.add('shake'); }
+        vib(60);
+      }
+      var lockEl = rvWrap.querySelector('.rv-lock');
+      if (r.lock.ui === 'clock') bindClockSetter(lockEl, submit); else if (r.lock.ui === 'dials') bindDials(lockEl, P, submit); else bindKeypad(lockEl, P, submit);
+      rvWrap.querySelector('.ad-x').addEventListener('click', function () { closeRevisit(); });
+      if (my) finish(false);
+      if (rvWrap.hidden) { rvWrap.hidden = false; requestAnimationFrame(function () { rvWrap.classList.add('open'); }); history.pushState({ rvOpen: 1 }, ''); }
+      rvWrap.scrollTop = 0;
+    }
+    function closeRevisit(fromPop) {
+      if (rvWrap.hidden) return;
+      rvWrap.classList.remove('open'); setTimeout(function () { rvWrap.hidden = true; }, 260);
+      if (fromPop !== true && history.state && history.state.rvOpen) history.back();
+    }
+    addEventListener('popstate', function () { closeRevisit(true); });
+    window.__openRevisit = function (id) { var r = RV.filter(function (x) { return x.id === id; })[0]; if (r) openRevisit(r); };
+    window.__rvDraw = drawRvCard;
+    drawRvCard();
+
+    // ===== 6. 알림: 하루 한 번 저녁 8시 (앱에서만 · 서버 없이 기기 안에서 예약) =====
+    var NKEY = 'mihaeje-notify', NOTI_H = 20;
+    function LN() { try { return window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications; } catch (e) { return null; } }
+    function notiPref() { try { return localStorage.getItem(NKEY); } catch (e) { return null; } }
+    function setNotiPref(v) { try { localStorage.setItem(NKEY, v); } catch (e) {} }
+    function notiPlan() {
+      var v = dailyData(), t = today(), st = streak(v), out = [], now = new Date();
+      for (var i = 0; i < 7; i++) {
+        var day = addDays(t, i), at = new Date(day + 'T' + pad(NOTI_H) + ':00:00');
+        if (at <= now) continue;
+        if (i === 0 && v.days[t] && v.days[t].solved) continue;
+        var dow = (at.getDay() + 6) % 7, wk = rvWeek(day), rv = dow === 0 && wk >= 0 && wk < RV.length ? RV[wk] : null, rc = rv && rvCase(rv);
+        var title, body;
+        if (rc && finished(rc) && !rvRec().done[rv.id]) { title = '다시 가 볼 일이 생겼어요'; body = rc.title + ' · ' + rv.title + ' 재수사가 열렸어요'; }
+        else {
+          var P = DL && DL.make(day);
+          title = '오늘의 자물쇠';
+          body = i === 0 && st > 0 ? '연속 ' + st + '일째예요 오늘 자물쇠가 아직 잠겨 있어요' : (P ? '오늘은 ' + P.level + ' ' + P.kind.name + ' 아직 잠겨 있어요' : '오늘의 자물쇠가 아직 잠겨 있어요');
+        }
+        out.push({ id: 700 + i, title: title, body: body, schedule: { at: at, allowWhileIdle: false }, smallIcon: 'ic_stat_mihaeje', iconColor: '#cf2a1f' });
+      }
+      return out;
+    }
+    function rvSchedule() {
+      var ln = LN(); if (!ln || notiPref() !== 'on') return;
+      var ids = []; for (var i = 0; i < 7; i++) ids.push({ id: 700 + i });
+      Promise.resolve(ln.cancel({ notifications: ids })).catch(function () {}).then(function () {
+        var list = notiPlan(); if (list.length) return ln.schedule({ notifications: list });
+      }).catch(function () {});
+    }
+    window.__notiSchedule = rvSchedule;
+    function notiAsk(cb) {
+      var ln = LN(); if (!ln) { cb && cb(false); return; }
+      Promise.resolve(ln.requestPermissions()).then(function (p) {
+        var ok = p && p.display === 'granted'; setNotiPref(ok ? 'on' : 'off'); if (ok) rvSchedule(); cb && cb(ok);
+      }).catch(function () { cb && cb(false); });
+    }
+    function notiOff() {
+      setNotiPref('off'); var ln = LN(); if (!ln) return;
+      var ids = []; for (var i = 0; i < 7; i++) ids.push({ id: 700 + i });
+      Promise.resolve(ln.cancel({ notifications: ids })).catch(function () {});
+    }
+    // 설정 탭 줄
+    (function () {
+      var list = app.querySelector('.ah-set .ah-list'); if (!list || !LN()) return;
+      var b = el('button', 'ah-item'); b.type = 'button'; b.dataset.act = 'noti';
+      function lab() { b.innerHTML = '<span>저녁 8시 알림</span><b class="ah-item-v">' + (notiPref() === 'on' ? '켜짐' : '꺼짐') + '</b>'; }
+      lab(); list.appendChild(b);
+      b.addEventListener('click', function () { buzz(); if (notiPref() === 'on') { notiOff(); lab(); } else notiAsk(function () { lab(); }); });
+    })();
+    // 오늘의 자물쇠를 처음 연 뒤 한 번만 권하기
+    window.__notiOffer = function (box) {
+      if (!LN() || notiPref()) return;
+      var p = el('div', 'nt-offer', '<p>매일 저녁 8시 오늘의 자물쇠와 새 재수사를 알려 드릴까요</p><div><button type="button" class="nt-yes">알림 받기</button><button type="button" class="nt-no">괜찮아요</button></div>');
+      box.appendChild(p);
+      p.querySelector('.nt-yes').onclick = function () { buzz(); notiAsk(function (ok) { p.innerHTML = '<p>' + (ok ? '저녁 8시에 알려 드릴게요 설정에서 끌 수 있어요' : '알림이 꺼져 있어요 설정에서 다시 켤 수 있어요') + '</p>'; }); };
+      p.querySelector('.nt-no').onclick = function () { setNotiPref('off'); p.remove(); };
+    };
+    rvSchedule();
+    window.__ahAfterRows = function () { placeNext(); drawDailyCard(); drawRvCard(); };
   });
 })();

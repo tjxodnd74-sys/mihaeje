@@ -20,5 +20,7 @@ module.exports = {
     // 상태바·내비게이션바: 바 영역은 MainActivity 가 직접 비워 두고(웹이 바 밑으로 들어가지 않게)
     // 아이콘 색만 밝게(어두운 배경용)
     SystemBars: { insetsHandling: 'disable', style: 'DARK' },
+    // 저녁 8시 알림 (기기 안에서 예약 · 서버 없음): 흰색 문 아이콘 + 미해제 빨강
+    LocalNotifications: { smallIcon: 'ic_stat_mihaeje', iconColor: '#cf2a1f' },
   },
 };
