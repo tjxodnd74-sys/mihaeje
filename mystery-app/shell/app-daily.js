@@ -157,8 +157,8 @@
       var goneSet = {};
       cols.forEach(function (c, ci) { shuffle(r, idxByCol[ci]).slice(0, gone[ci]).forEach(function (k) { goneSet[k] = 1; }); });
       var stay = A.map(function (it, k) { return goneSet[k] ? null : it; }).filter(Boolean);
-      var movers = shuffle(r, stay.map(function (_, k) { return k; })).slice(0, 3), others = stay.filter(function (_, k) { return movers.indexOf(k) < 0; });
-      var moved = placeItems(r, movers.map(function (k) { return [stay[k].shape, cols.filter(function (c) { return c[0] === stay[k].col; })[0]]; }), 2, A);
+      var movers = shuffle(r, stay.map(function (_, k) { return k; })).slice(0, 0), others = stay.filter(function (_, k) { return movers.indexOf(k) < 0; });
+      var moved = movers.length ? placeItems(r, movers.map(function (k) { return [stay[k].shape, cols.filter(function (c) { return c[0] === stay[k].col; })[0]]; }), 2, A) : [];
       if (!moved) continue;
       var Bf = others.concat(moved.map(function (m, j) { m.sz = stay[movers[j]].sz; m.rot = stay[movers[j]].rot; return m; }));
       return { type: 'count', cctv: true, L: 4, secret: gone, items: A, items2: shuffle(r, Bf), asks: cols.map(function (c) { return { kind: 'gone', col: c[0], hex: c[2], label: c[1] + ' 것 중 사라진 것' }; }), t1: '22:10', t2: '22:40' };
@@ -252,7 +252,7 @@
       }
       var rot = []; for (var k = 0; k < g * g; k++) rot.push(ri(r, 4));
       if (rot.filter(function (x) { return x; }).length < Math.ceil(g * g * 0.6)) continue;
-      return { type: 'mirror', g: g, mirrored: lv >= 1, fast: fast, equal: lv === 2, h: c.h, m: c.m, dh: dsp.h, dm: dsp.m, answer: c.h + ':' + c.m, shownH: mh, shownM: mm, rot: rot };
+      return { type: 'mirror', g: g, mirrored: lv >= 1, fast: fast, equal: lv === 2, bare: lv === 2, h: c.h, m: c.m, dh: dsp.h, dm: dsp.m, answer: c.h + ':' + c.m, shownH: mh, shownM: mm, rot: rot };
     }
     return null;
   }
@@ -318,11 +318,11 @@
     }
     if (p.type === 'mirror') {
       var mirrorTxt = '거울 속 모양대로 읽으면 ' + p.shownH + '시 ' + p.shownM + '분';
-      if (p.equal) return ['거울에 비친 시계예요 글씨가 뒤집혀 있어요', '두 바늘 길이가 같아요 숫자 사이에 비껴 걸린 쪽이 시침이에요', mirrorTxt];
+      if (p.equal) return ['아래 글씨가 뒤집혀 있어요 거울에 비친 시계예요 위쪽 굵은 눈금이 12시', '두 바늘 길이가 같아요 눈금 사이에 비껴 걸린 쪽이 시침이고 좌우는 거꾸로 읽어요', '거울 속 모양 그대로 읽으면 ' + p.shownH + '시 ' + p.shownM + '분이에요 이걸 좌우로 뒤집어요'];
       return [p.mirrored ? '거울에 비친 시계라 좌우가 반대예요 ' + mirrorTxt : '긴 바늘이 분 짧은 바늘이 시예요'];
     }
     if (p.type === 'safe') {
-      if (p.blind) return ['딸깍이 크게 울리는 눈금을 찾아요 작은 울림은 근처라는 뜻', '처음은 오른쪽 큰 딸깍에서 반대로 돌리기를 번갈아요', '첫 숫자는 ' + p.combo[0]];
+      if (p.blind) return ['딸깍이 크게 울리는 눈금을 찾아요 작게 울리면 근처예요', '처음엔 오른쪽으로 돌려요 크게 딸깍하면 그때부터 왼쪽 다음에 또 오른쪽 이렇게 번갈아요', '첫 숫자는 ' + p.combo[0]];
       return ['첫 번째 숫자는 ' + p.combo[0]];
     }
     if (lv === 2) return ['쪽지를 전부 써야 풀려요 두 쪽지를 나란히 놓고 비교해 보세요', ORD[q] + ' 자리는 ' + p.secret[q]];

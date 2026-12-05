@@ -165,10 +165,11 @@
         '<path class="fm-notch" d="' + (notch === 'l' ? 'M0 0h14l-14 14z' : 'M248 0h-14l14 14z') + '"/>' +
         '<g class="fm-ink"' + (mirrored ? ' transform="translate(248 0) scale(-1 1)"' : '') + '>' + g + '</g></svg>';
     }
-    function clockFace(h, m, mirrored, equal) {
+    function clockFace(h, m, mirrored, equal, bare) {
       var ticks = '', nums = '';
       for (var k = 0; k < 60; k++) { var a = k * 6 * Math.PI / 180, r1 = k % 5 ? 88 : 82; ticks += '<line x1="' + (100 + Math.sin(a) * r1).toFixed(1) + '" y1="' + (100 - Math.cos(a) * r1).toFixed(1) + '" x2="' + (100 + Math.sin(a) * 92).toFixed(1) + '" y2="' + (100 - Math.cos(a) * 92).toFixed(1) + '" class="' + (k % 5 ? 'mi' : 'ma') + '"/>'; }
-      for (var n = 1; n <= 12; n++) { var b = n * 30 * Math.PI / 180; nums += '<text x="' + (100 + Math.sin(b) * 69).toFixed(1) + '" y="' + (100 - Math.cos(b) * 69 + 5).toFixed(1) + '">' + n + '</text>'; }
+      if (bare) nums = '<rect x="96" y="7" width="8" height="15" rx="1.5" class="top12"/>';
+      else for (var n = 1; n <= 12; n++) { var b = n * 30 * Math.PI / 180; nums += '<text x="' + (100 + Math.sin(b) * 69).toFixed(1) + '" y="' + (100 - Math.cos(b) * 69 + 5).toFixed(1) + '">' + n + '</text>'; }
       var face = '<circle cx="100" cy="100" r="96" class="rim"/><circle cx="100" cy="100" r="92" class="face"/>' + ticks + nums +
         '<line class="hh' + (equal ? ' eq' : '') + '" x1="100" y1="100" x2="100" y2="' + (equal ? 36 : 54) + '" transform="rotate(' + ((h % 12) * 30 + m * 0.5) + ' 100 100)"/><line class="mh' + (equal ? ' eq' : '') + '" x1="100" y1="100" x2="100" y2="' + (equal ? 36 : 22) + '" transform="rotate(' + (m * 6) + ' 100 100)"/><circle cx="100" cy="100" r="4.5" class="pin"/>';
       return mirrored ? '<g transform="translate(200 0) scale(-1 1)">' + face + '</g>' : face;
@@ -234,7 +235,7 @@
           function place() { b.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + (fx ? -1 : 1) + ',' + (fy ? -1 : 1) + ')'; }
           function home() { size(); x = Math.max(0, st.clientWidth - b.offsetWidth - 32) / 2; y = st.clientHeight - b.offsetHeight - 32; st.classList.remove('aligned'); place(); }
           function check() {
-            if (fx === needX && fy === needY && Math.abs(x - tx()) < 16 && Math.abs(y) < 16) { x = tx(); y = 0; place(); if (!st.classList.contains('aligned')) { st.classList.add('aligned'); vib([10, 30, 10]); } }
+            if (fx === needX && fy === needY && Math.abs(x - tx()) < 16 && Math.abs(y) < 16) { x = tx(); y = 0; place(); if (P.lv < 2 && !st.classList.contains('aligned')) { st.classList.add('aligned'); vib([10, 30, 10]); } }
             else st.classList.remove('aligned');
           }
           b.addEventListener('pointerdown', function (e) { drag = { sx: e.clientX - x, sy: e.clientY - y }; b.setPointerCapture(e.pointerId); b.classList.add('lift'); });
@@ -389,7 +390,7 @@
       mirror: {
         html: function (P) {
           var g = P.g, cell = 300 / g;
-          var face = '<rect width="300" height="300" fill="#1d2126"/><g transform="translate(25 25) scale(1.25)">' + clockFace(P.dh, P.dm, P.mirrored, P.equal) + '</g>' +
+          var face = '<rect width="300" height="300" fill="#1d2126"/><g transform="translate(25 25) scale(1.25)">' + clockFace(P.dh, P.dm, P.mirrored, P.equal, P.bare) + '</g>' +
             '<g' + (P.mirrored ? ' transform="translate(300 0) scale(-1 1)"' : '') + '><text x="150" y="292" text-anchor="middle" font-family="sans-serif" font-weight="800" font-size="13" letter-spacing="3" fill="#8c949c">MIRU CLOCK</text><rect x="12" y="12" width="34" height="8" rx="2" fill="#cf2a1f"/></g>';
           var tiles = '';
           for (var k = 0; k < g * g; k++) { var tx = (k % g) * cell, ty = Math.floor(k / g) * cell; tiles += '<button type="button" class="mr-t" data-k="' + k + '" style="--r:' + P.rot[k] * 90 + 'deg" aria-label="조각 ' + (k + 1) + '"><svg viewBox="' + tx + ' ' + ty + ' ' + cell + ' ' + cell + '">' + face + '</svg></button>'; }
@@ -420,12 +421,12 @@
           function need(s) { return s % 2 ? -1 : 1; }
           function numOf(t) { return ((Math.round(-t / 9) % 40) + 40) % 40; }
           function ang(e) { var b = dial.getBoundingClientRect(); return Math.atan2(e.clientX - b.left - b.width / 2, -(e.clientY - b.top - b.height / 2)) * 180 / Math.PI; }
-          function pulse(big) { ear.classList.remove('hit', 'tick'); void ear.offsetWidth; ear.classList.add(big ? 'hit' : 'tick'); }
+          function pulse(lv) { ear.classList.remove('hit', 'mid', 'tick'); void ear.offsetWidth; ear.classList.add(lv === 2 ? 'hit' : lv === 1 ? 'mid' : 'tick'); }
           function onNum(n2, dd) {
             var big = stage < N && dd === need(stage) && n2 === P.combo[stage];
             // 고급: 근처 눈금(±1·2)에서도 중간 크기 딸깍이 난다
             var dist = stage < N ? Math.min((n2 - P.combo[stage] + 40) % 40, (P.combo[stage] - n2 + 40) % 40) : 99, mid = !big && P.noisy && dist > 0 && dist <= 2;
-            click(big ? 0.12 : mid ? 0.07 : 0.025, big ? 420 : mid ? 700 : 2200, big ? 0.06 : mid ? 0.04 : 0.015); pulse(big || mid); if (big) vib(25); else if (mid) vib(10);
+            click(big ? 0.12 : mid ? 0.07 : 0.025, big ? 420 : mid ? 700 : 2200, big ? 0.06 : mid ? 0.04 : 0.015); pulse(big ? 2 : mid ? 1 : 0); if (big) vib(25); else if (mid) vib(10);
           }
           function turnTo(t) {
             var dd = t > theta ? 1 : -1, before = num;
@@ -541,6 +542,7 @@
       if (rec.solved) finish(rec, true, false);
       wrap.querySelector('.ad-x').addEventListener('click', closeDaily);
       wrap.querySelector('.ad-q').addEventListener('click', function () { var hw = wrap.querySelector('.ad-how'); hw.hidden = !hw.hidden; buzz(); });
+      wrap.querySelector('.ad-how').addEventListener('click', function () { this.hidden = true; });
 
       function finish(r, already, gotKey) {
         wrap.querySelector('.ad-game').hidden = true;

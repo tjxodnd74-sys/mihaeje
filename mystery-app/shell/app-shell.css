@@ -1055,3 +1055,11 @@ html.is-app .ev-toast.on{transform:none;opacity:1}
 @keyframes sf-h2{15%{height:30px}70%{height:22px}}
 .mr-t text{text-anchor:middle}
 .mr-after{scroll-margin-top:72px}
+/* 금고: 큰 딸깍 · 근처 울림 · 작은 딸깍을 눈으로 구분 */
+.sf-ear.mid .sf-wave{animation:sf-m .35s ease;background:#9aa3ab}
+@keyframes sf-m{40%{height:16px}}
+.sf-ear.hit .sf-wave{width:6px}
+.sf-ear.hit::after{content:"딸깍";margin-left:6px;font-size:13px;font-weight:800;color:#ffb84d;animation:sf-word 1.1s ease forwards}
+@keyframes sf-word{0%{opacity:0;transform:translateY(4px)}15%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
+.ad-clock .top12,.mr-t .top12{fill:#2a2420}
+.ad-how{cursor:pointer}
