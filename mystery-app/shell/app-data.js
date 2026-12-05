@@ -1112,7 +1112,7 @@
     "t": "6번",
     "tag": true,
     "tally": 16,
-    "size": 0.62,
+    "size": 0.85,
     "rot": -4,
     "lean": -1
    },
@@ -1122,7 +1122,7 @@
     "t": "5번",
     "tag": true,
     "tally": 10,
-    "size": 0.62,
+    "size": 0.85,
     "rot": -12,
     "lean": -3,
     "nearL": 0.9
