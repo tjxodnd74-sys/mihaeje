@@ -160,7 +160,7 @@
     function filmSvg(segsList, mirrored, notch) {
       var g = '';
       segsList.forEach(function (segs, k) { segs.forEach(function (sg) { g += segPath(sg, 22 + k * 56, 26, 38, 62); }); });
-      var holes = ''; for (var i = 0; i < 12; i++) holes += '<rect x="' + (8 + i * 20) + '" y="5" width="9" height="7" rx="1.5"/><rect x="' + (8 + i * 20) + '" y="102" width="9" height="7" rx="1.5"/>';
+      var holes = ''; for (var i = 0; i < 12; i++) holes += '<rect x="' + (9.5 + i * 20) + '" y="5" width="9" height="7" rx="1.5"/><rect x="' + (9.5 + i * 20) + '" y="102" width="9" height="7" rx="1.5"/>'; // 좌우 대칭 (뒤집어도 구멍이 겹친다)
       return '<svg viewBox="0 0 248 114" aria-hidden="true"><rect class="fm-base" x="0" y="0" width="248" height="114" rx="4"/><g class="fm-holes">' + holes + '</g>' +
         '<path class="fm-notch" d="' + (notch === 'l' ? 'M0 0h14l-14 14z' : 'M248 0h-14l14 14z') + '"/>' +
         '<g class="fm-ink"' + (mirrored ? ' transform="translate(248 0) scale(-1 1)"' : '') + '>' + g + '</g></svg>';
@@ -260,7 +260,7 @@
             return '<span class="uv-d ' + q.kind + '" style="left:' + (q.x * 100).toFixed(1) + '%;top:' + (q.y * 100).toFixed(1) + '%;--r:' + q.rot.toFixed(0) + 'deg">' + svg + '</span>';
           }).join('');
           return '<div class="uv-order"><span>순서</span><b>' + P.noteOrder.map(function (s) { return '<i>' + s + '</i>'; }).join('') + '</b></div>' +
-            '<div class="uv-wall' + (P.strip ? ' has-strip' : '') + '" style="--rad:' + P.radius + 'px">' + (P.strip ? '<div class="uv-sn"><span>S/N</span><b>' + P.strip.map(function (x) { return '<i>' + x + '</i>'; }).join('') + '</b></div>' : '') + '<div class="uv-hidden">' + marks + dec + '</div><div class="uv-torch"></div>' + (P.lv ? '' : '<p class="uv-tip">문질러서 비춰 보세요</p>') + '</div>' + keypadHtml(P);
+            '<div class="uv-wall' + (P.strip ? ' has-strip' : '') + '" style="--rad:' + P.radius + 'px">' + (P.strip ? '<div class="uv-sn"><span>S/N</span><b>' + P.strip.map(function (x) { return '<i>' + x + '</i>'; }).join('') + '</b></div>' : '') + '<div class="uv-hidden" aria-hidden="true">' + marks + dec + '</div><div class="uv-torch"></div>' + (P.lv ? '' : '<p class="uv-tip">문질러서 비춰 보세요</p>') + '</div>' + keypadHtml(P);
         },
         bind: function (root, P, submit) {
           var w = root.querySelector('.uv-wall');
@@ -483,6 +483,8 @@
     var timer = 0;
     var NO = { film: ['자물쇠가 걸린다', '필름을 다시 겹쳐 본다'], uv: ['삑 틀린 번호입니다', '순서를 다시 본다'], morse: ['삑 틀린 번호입니다', '불빛을 다시 세어 본다'],
       count: ['고리가 꿈쩍도 않는다', '다시 센다'], rub: ['삑 틀린 번호입니다', '화살표를 다시 따라간다'], mirror: ['그 시각이 아니다', '시계를 다시 본다'], safe: ['꿈쩍도 않는다'], lock: ['철컥 걸린다 열리지 않는다', '고리가 꿈쩍도 않는다', '다이얼만 헛돌았다', '쪽지를 다시 본다'] };
+    // 중급에서 처음 만나는 장치는 하는 법을 한 번 펼쳐 둔다
+    function firstSeen(t) { var k = 'mihaeje-howseen-v1', v = load(k, {}); if (v[t]) return false; v[t] = 1; store(k, v); return true; }
     function openPuzzle(P) {
       var rec = recGet(P) || { tries: 0, hint: false, start: Date.now() };
       if (!recGet(P)) recSet(P, rec);
@@ -492,7 +494,7 @@
       wrap.className = 'ad-wrap ad-k-' + P.type + (wrap.hidden ? '' : ' open');
       wrap.innerHTML =
         '<div class="ad-top"><button type="button" class="ad-x" aria-label="닫기"></button><p>' + esc(P.kind.name) + '<small>' + esc(sub) + '</small></p><button type="button" class="ad-q" aria-label="하는 법">?</button></div>' +
-        '<div class="ad-body"><p class="ad-how"' + (P.lv === 0 && P.how ? '' : ' hidden') + '>' + esc(P.how || '설명이 없는 문제예요 장치를 만져 보며 규칙을 찾아요 막히면 힌트를 한 단계씩 열어요') + '</p>' +
+        '<div class="ad-body"><p class="ad-how"' + ((P.lv === 0 || (P.lv === 1 && firstSeen(P.type))) && P.how ? '' : ' hidden') + '>' + esc(P.how || '설명이 없는 문제예요 장치를 만져 보며 규칙을 찾아요 막히면 힌트를 한 단계씩 열어요') + '</p>' +
         '<div class="ad-game">' + G.html(P) + '<p class="ad-msg" role="status"></p><button type="button" class="ad-hint">' + hintLabel(0) + '</button></div>' +
         '<div class="ad-done" hidden></div></div>';
       wrap.scrollTop = 0;
@@ -501,7 +503,7 @@
       setMsg = function (t) { msg.textContent = t; };
       var topBar = wrap.querySelector('.ad-top');
       wrap.onscroll = function () { topBar.classList.toggle('solid', wrap.scrollTop > 60); };
-      function hintLabel(k) { var n = P.hints ? P.hints.length : 1; return k >= n ? '힌트를 다 봤어요' : n > 1 ? '힌트 ' + (k + 1) + '/' + n : '힌트 보기'; }
+      function hintLabel(k) { var n = P.hints ? P.hints.length : 1; return k >= n ? '힌트를 다 봤어요' : n > 1 ? (k ? '다음 힌트 (' + k + '/' + n + ' 봄)' : '힌트 보기 (' + n + '단계)') : '힌트 보기'; }
       var coolUntil = 0;
       function submit(ans, shakeEl, extra) {
         var r = recGet(P) || rec;
@@ -795,9 +797,10 @@
     function rvPaper(from, lines, cls) { return '<div class="rv-paper ' + (cls || '') + '"><p class="rv-from">' + esc(from) + '</p>' + lines.map(function (l) { return '<p>' + esc(l) + '</p>'; }).join('') + '</div>'; }
     function rvRibbon(pr) {
       // 리본: 이름표(위)에서 상자(아래)까지 부드럽게 꼬이는 곡선 — 판 밖으로 나가지 않게 조절점은 30~290 안
-      var W = 320, H = 300, xs = [40, 120, 200, 280], sway = [70, -60, 50, -80], out = '';
+      var W = 320, H = 300, xs = [40, 120, 200, 280], sway = [52, -46, 40, -58], out = '';
       function cl(v) { return Math.max(30, Math.min(290, v)); }
-      pr.tops.forEach(function (_, k) {
+      if (pr.paths) out = pr.paths.map(function (d) { return '<path d="' + d + '"/>'; }).join('');
+      else pr.tops.forEach(function (_, k) {
         var x0 = xs[k], x1 = xs[pr.map[k]], s1 = cl(x1 + sway[k]);
         var m = cl((x0 + x1) / 2 + sway[(k + 1) % 4] * 0.6), c3 = cl(2 * m - s1);
         out += '<path d="M' + x0 + ' 36 C ' + x0 + ' 96, ' + s1 + ' 112, ' + m + ' 150 C ' + c3 + ' 188, ' + x1 + ' 200, ' + x1 + ' 260"/>';
@@ -809,7 +812,7 @@
     }
     function rvPropHtml(r, pr) {
       if (pr.kind === 'note') return rvPaper(pr.label, pr.lines, 'hand');
-      if (pr.kind === 'tag') return '<div class="rv-tag' + (pr.flip ? ' flip' : '') + '"><i></i><b>' + esc(pr.text) + '</b></div><p class="rv-cap">' + esc(pr.label) + '</p>';
+      if (pr.kind === 'tag') return '<div class="rv-tag' + (pr.flip ? ' flip' : '') + '"' + (pr.flip ? ' role="img" aria-label="거꾸로 적힌 숫자 네 개"' : '') + '><i></i><b' + (pr.flip ? ' aria-hidden="true"' : '') + '>' + esc(pr.text) + '</b></div><p class="rv-cap">' + esc(pr.label) + '</p>';
       if (pr.kind === 'env') { var st = ''; for (var i = 0; i < pr.stamps; i++) st += '<i></i>'; return '<div class="rv-env"><span class="rv-stamps">' + st + '</span><span class="rv-mark">' + esc(pr.mark) + '</span><p class="rv-to">봉수 집배원 앞</p><p class="rv-addr">수림리에서</p></div><p class="rv-cap">' + esc(pr.label) + '</p>'; }
       if (pr.kind === 'postcard') return '<div class="rv-post"><span class="rv-mark">' + esc(pr.mark) + '</span>' + pr.lines.map(function (l) { return '<p>' + esc(l) + '</p>'; }).join('') + '</div><p class="rv-cap">' + esc(pr.label) + '</p>';
       if (pr.kind === 'scale') return '<div class="rv-scale">' + pr.stops.map(function (s, k) { return '<span' + (k === pr.at ? ' class="at"' : '') + '>' + esc(s) + '</span>'; }).join('') + '<p>' + esc(pr.note) + '</p></div><p class="rv-cap">' + esc(pr.label) + '</p>';
@@ -827,13 +830,13 @@
       var P = { L: r.lock.L || 4 };
       var lockHtml = r.lock.ui === 'clock' ? clockSetterHtml('맞추기') : r.lock.ui === 'dials' ? dialsHtml(P) : keypadHtml(P);
       var pins = r.props.map(function (pr, k) { return '<button type="button" class="rv-pin k-' + pr.kind + '" data-p="' + k + '" style="left:' + pr.x + '%;top:' + pr.y + '%" aria-label="' + esc(pr.label) + '"></button>'; }).join('') +
-        r.spots.map(function (sp, k) { return '<button type="button" class="rv-spot" data-s="' + k + '" style="left:' + sp.x + '%;top:' + sp.y + '%" aria-label="' + esc(sp.label) + '"></button>'; }).join('');
+        '';
       rvWrap.className = 'ad-wrap rv-wrap' + (rvWrap.hidden ? '' : ' open');
       rvWrap.innerHTML = '<div class="ad-top"><button type="button" class="ad-x" aria-label="닫기"></button><p class="ad-tt"><b>' + esc(r.title) + '</b><small>재수사 · ' + esc(c.title) + '</small></p><span class="ad-q-sp"></span></div>' +
         '<div class="rv-body"><section class="rv-intro">' + rvPaper(r.from, r.intro, 'msg') + '<button type="button" class="rv-go">다시 가 보기</button></section>' +
-        '<section class="rv-play" hidden><div class="rv-scene"><div class="rv-pan"><img src="assets/v2/' + r.id + '/' + r.scene + '-960.webp" alt="">' + pins + '</div></div>' +
-        '<p class="rv-tip">그림을 옆으로 밀어 보며 그 뒤로 달라진 것을 찾아요</p><div class="rv-found"></div>' +
-        '<div class="rv-lock"><p class="rv-lname">' + esc(r.lock.name) + '</p>' + lockHtml + '<p class="ad-msg rv-msg" role="status"></p><button type="button" class="ad-hint rv-hint">힌트 1/' + r.hints.length + '</button><ol class="ad-hints rv-hints"></ol></div></section>' +
+        '<section class="rv-play" hidden><div class="rv-scene-w"><div class="rv-scene"><div class="rv-pan"><img src="assets/v2/' + r.id + '/' + r.scene + '-960.webp" alt="">' + pins + '</div></div><span class="rv-more" aria-hidden="true"></span></div>' +
+        '<p class="rv-tip">그림을 옆으로 밀고 궁금한 곳을 눌러 가까이 봐요</p><div class="rv-found"></div>' +
+        '<div class="rv-lock"><p class="rv-lname">' + esc(r.lock.name) + '</p>' + lockHtml + '<p class="ad-msg rv-msg" role="status"></p><button type="button" class="ad-hint rv-hint"></button><ol class="ad-hints rv-hints"></ol></div></section>' +
         '<section class="rv-done" hidden></section></div>' +
         '<div class="rv-card-w" hidden><div class="rv-card-dim"></div><div class="rv-card-box"><div class="rv-card-in"></div><button type="button" class="rv-card-x">닫기</button></div></div>';
       var intro = rvWrap.querySelector('.rv-intro'), play = rvWrap.querySelector('.rv-play'), doneEl = rvWrap.querySelector('.rv-done');
@@ -848,19 +851,25 @@
       }
       foundEl.addEventListener('click', function (e) { var b = e.target.closest('[data-f]'); if (!b) return; buzz(); var k = b.dataset.f; showCard(k.charAt(0) === 'p' ? rvPropHtml(r, r.props[+k.slice(1)]) : rvSpotHtml(r, r.spots[+k.slice(1)])); });
       rvWrap.querySelector('.rv-pan').addEventListener('click', function (e) {
-        var b = e.target.closest('.rv-pin,.rv-spot'); if (!b) return; buzz();
-        if (b.dataset.p != null) { var pr = r.props[+b.dataset.p]; found['p' + b.dataset.p] = pr.label; b.classList.add('seen'); showCard(rvPropHtml(r, pr)); }
-        else { var sp = r.spots[+b.dataset.s]; found['s' + b.dataset.s] = sp.label; b.classList.add('seen'); showCard(rvSpotHtml(r, sp)); }
-        drawFound();
+        var b = e.target.closest('.rv-pin'); buzz();
+        if (b) { var pr = r.props[+b.dataset.p]; found['p' + b.dataset.p] = pr.label; b.classList.add('seen'); showCard(rvPropHtml(r, pr)); drawFound(); return; }
+        // 아무 데나 눌러 가까이 보기 (돋보기) — 그림 속 원래 물건(spots) 자리면 찾은 것으로
+        var bx = this.getBoundingClientRect(), fx = (e.clientX - bx.left) / bx.width, fy = (e.clientY - bx.top) / bx.height;
+        var hit = -1; r.spots.forEach(function (sp, k) { if (fx >= sp.crop[0] && fx <= sp.crop[2] && fy >= sp.crop[1] && fy <= sp.crop[3]) hit = k; });
+        if (hit >= 0) { var sp = r.spots[hit]; found['s' + hit] = sp.label; showCard(rvSpotHtml(r, sp)); drawFound(); return; }
+        var w = 0.3, hh = w * 960 / 645 * 0.75, x0 = Math.max(0, Math.min(1 - w, fx - w / 2)), y0 = Math.max(0, Math.min(1 - hh, fy - hh / 2));
+        showCard(rvSpotHtml(r, { label: '가까이 본 모습', crop: [x0, y0, x0 + w, y0 + hh] }));
       });
+      var scEl = rvWrap.querySelector('.rv-scene'), moreEl = rvWrap.querySelector('.rv-more');
+      scEl.addEventListener('scroll', function () { moreEl.classList.toggle('off', scEl.scrollLeft + scEl.clientWidth >= scEl.scrollWidth - 8); });
       function startPlay() {
         intro.hidden = true; play.hidden = false; drawFound();
-        var sc = rvWrap.querySelector('.rv-scene'); requestAnimationFrame(function () { sc.scrollLeft = (sc.scrollWidth - sc.clientWidth) / 2; });
+        var sc = rvWrap.querySelector('.rv-scene'); requestAnimationFrame(function () { sc.scrollLeft = 0; });
       }
       rvWrap.querySelector('.rv-go').addEventListener('click', function () { buzz(); startPlay(); });
       var tries = 0, wrong = 0, coolUntil = 0, hintN = (my && my.hints) || 0;
       var hintBtn = rvWrap.querySelector('.rv-hint'), hintBox = rvWrap.querySelector('.rv-hints');
-      function showHints() { hintBox.innerHTML = r.hints.slice(0, hintN).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join(''); hintBtn.textContent = hintN >= r.hints.length ? '힌트를 다 봤어요' : '힌트 ' + (hintN + 1) + '/' + r.hints.length; hintBtn.disabled = hintN >= r.hints.length; }
+      function showHints() { hintBox.innerHTML = r.hints.slice(0, hintN).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join(''); hintBtn.textContent = hintN >= r.hints.length ? '힌트를 다 봤어요' : hintN ? '다음 힌트 (' + hintN + '/' + r.hints.length + ' 봄)' : '힌트 보기 (' + r.hints.length + '단계)'; hintBtn.disabled = hintN >= r.hints.length; }
       hintBtn.addEventListener('click', function () { buzz(); hintN = Math.min(r.hints.length, hintN + 1); showHints(); });
       showHints();
       function finish(fresh) {

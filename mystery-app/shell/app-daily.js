@@ -122,7 +122,8 @@
       return { type: 'morse', L: L, secret: ds, code: ds.map(function (x) { return rev(MORSE[x]); }), chart: [[sa, rev(MORSE[sa])], [sb, rev(MORSE[sb])]], unit: 200, test: true };
     }
     ds.forEach(function (x, i) { if (lv >= 1 || i < 2) miss[x] = 1; });
-    var shown = shuffle(r, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]).filter(function (x) { return !miss[x]; }).slice(0, [4, 3, 2][lv]);
+    // 초급은 표 전부 · 중급은 답에 없는 숫자 셋만 (나머지는 규칙으로)
+    var shown = lv === 0 ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 0] : shuffle(r, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]).filter(function (x) { return !miss[x]; }).slice(0, 3);
     shown.sort(function (a, b) { return (a || 10) - (b || 10); });
     return { type: 'morse', L: L, secret: ds, code: ds.map(function (x) { return MORSE[x]; }), chart: shown.map(function (x) { return [x, MORSE[x]]; }), unit: [270, 230, 190][lv] };
   }
@@ -137,7 +138,7 @@
       var t = 0, x, y, sz = 0.06 + r() * 0.022;
       do { x = 0.07 + r() * 0.86; y = 0.07 + r() * 0.86; t++; } while (t < 300 && all.some(function (q) { return Math.hypot(q.x - x, q.y - y) < (q.sz + sz) * 0.95; }));
       if (t >= 300) return null;
-      var it = { x: x, y: y, sz: sz, rot: ri(r, 360), shape: items[j][0], col: items[j][1][0], hex: items[j][1][2] };
+      var it = { x: x, y: y, sz: sz, rot: items[j][0] === 'square' ? ri(r, 30) - 15 : ri(r, 360), shape: items[j][0], col: items[j][1][0], hex: items[j][1][2] };
       pos.push(it); all.push(it);
     }
     return pos;
@@ -173,9 +174,9 @@
       var items = []; for (var i = 0; i < total; i++) items.push(pairs[ri(r, pairs.length)]);
       // 묻는 칸: 초급 '빨간 세모' 셋 · 중급 넷 · 고급 '빨간 세모' 둘 + '세모 전부' + '빨간 것 전부'
       var asks = [];
-      var pq = shuffle(r, pairs).slice(0, lv === 0 ? 3 : lv === 1 ? 4 : 2);
+      var pq = shuffle(r, pairs).slice(0, lv === 0 ? 3 : 2);
       pq.forEach(function (pr) { asks.push({ kind: 'pair', shape: pr[0], col: pr[1][0], hex: pr[1][2], label: pr[1][1] + ' ' + SHAPE_KO[pr[0]] }); });
-      if (lv === 2) {
+      if (lv >= 1) {
         var sh = SHAPES[ri(r, 4)], cc = cols[ri(r, cols.length)];
         asks.push({ kind: 'shape', shape: sh, label: SHAPE_KO[sh] + ' 전부' });
         asks.push({ kind: 'color', col: cc[0], hex: cc[2], label: cc[1] + ' 것 전부' });
@@ -187,7 +188,7 @@
       for (var j = 0; j < items.length && ok; j++) {
         var t = 0, x, y, sz = (lv >= 1 ? 0.058 : 0.066) + r() * 0.025;
         do { x = 0.07 + r() * 0.86; y = 0.07 + r() * 0.86; t++; } while (t < 300 && pos.some(function (q) { return Math.hypot(q.x - x, q.y - y) < (q.sz + sz) * 0.95; }));
-        if (t >= 300) ok = false; else pos.push({ x: x, y: y, sz: sz, rot: ri(r, 360), shape: items[j][0], col: items[j][1][0], hex: items[j][1][2] });
+        if (t >= 300) ok = false; else pos.push({ x: x, y: y, sz: sz, rot: items[j][0] === 'square' ? ri(r, 30) - 15 : ri(r, 360), shape: items[j][0], col: items[j][1][0], hex: items[j][1][2] });
       }
       if (!ok) continue;
       return { type: 'count', L: asks.length, secret: ans, items: pos, asks: asks };
@@ -237,7 +238,7 @@
   // ── 조각 시계: 조각을 돌려 맞추면 시계, 중급부터는 거울에 비친 시계 ──
   function clockOf(t) { var h = Math.floor(t / 12), m = (t % 12) * 5; return { h: h === 0 ? 12 : h, m: m }; }
   function makeMirror(seed, lv) {
-    var g = [3, 4, 4][lv];
+    var g = [3, 3, 4][lv];
     for (var att = 0; att < 80; att++) {
       var r = rng(hash('mirror|' + seed + '|' + att)), T = ri(r, 144), fast = 0;
       var c = clockOf(T), dsp = c;
@@ -285,9 +286,9 @@
       film: p.flip === 'x' ? '아래 필름을 끌어다 위 필름에 겹쳐요 좌우로 뒤집어야 맞아요' : '아래 필름을 끌어다 위 필름에 겹쳐요 그대로는 안 맞아요',
       uv: '판을 손가락으로 훑으면 불빛이 비쳐요 위에 적힌 기호 순서대로 숫자를 눌러요',
       morse: '불빛이 같은 신호를 되풀이해요 긴 어둠 다음이 처음이에요' + (p.lv === 0 ? ' 옆 표와 맞춰 읽어요' : ''),
-      count: '칸마다 그려진 모양과 색이 같은 것만 세요',
+      count: p.lv === 0 ? '칸마다 그려진 모양과 색이 같은 것만 세요' : '칸에 그려진 대로 세요 테두리만 있으면 그 모양 전부 별무늬 동그라미는 그 색 전부',
       rub: '회색 판을 문질러요 드러난 화살표를 키패드 위에서 따라가요',
-      mirror: p.mirrored ? '조각을 눌러 돌려서 맞춘 뒤 실제 시각을 맞춰요' : '조각을 눌러 돌려서 맞춘 뒤 그 시각을 맞춰요',
+      mirror: p.mirrored ? '조각을 눌러 돌려서 맞춰요 거울에 비친 시계라 바늘은 숫자를 기준으로 읽어요' : '조각을 눌러 돌려서 맞춘 뒤 그 시각을 맞춰요',
       safe: '다이얼을 돌리다 딸깍이 크게 울리면 반대로 돌려요 처음은 오른쪽',
       lock: '쪽지는 맞힌 숫자와 자리 개수만 알려 줘요 같은 숫자는 두 번 쓰지 않아요'
     }[p.type];
