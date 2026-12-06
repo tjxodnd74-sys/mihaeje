@@ -235,7 +235,6 @@ export default {
         const S = cur();
         const o = [
           // 가로등 기둥(그림 x 10.1~10.8%)에 묶인 안내판 (기둥의 원래 전기함 y 53~58% 위)
-          { x: 8.55, y: 41.5, w: 3.8, h: 8.2, cls: 'apt-sign', html: '<i></i>' },
           // 3층(가운데 줄) 맨 오른쪽 창 셋 = 301 (밖에서 왼→오: 안방 · 거실 · 작은방) 작은방(맨 오른쪽)은 그림에 처음부터 켜져 있다
           // 패치는 켜진 유리(그림 픽셀 안방 757~798×225~251 · 거실 824~869×222~249) + 그 아래 개울의 노란 반사 줄기, 나머지는 투명 (1024×688 그림 픽셀 744,220 / 812,218 에서 자름)
           { x: 72.656, y: 31.977, w: 6.641, h: 63.953, cls: 'apt-win' + (ev(S, 'anbang') ? ' on' : ''), html: `<img src="${P}props/bank-anbang.webp" alt="">` },
@@ -266,7 +265,6 @@ export default {
         if (S.solved.includes('mailbox')) return '301 칸에서 꺼낸 고지서를 쥐고 섰다 관리실 유리창 안 스탠드는 아직 켜져 있다 문은 닫혀 있지만 잠기진 않았다';
         return '정문으로 돌아 들어왔다 형광등은 비상 배터리로 겨우 버틴다 왼쪽 벽에 우편함 서른 칸, 맞은편 관리실 유리창 안에 스탠드가 켜져 있다 전기가 없는 건물인데';
       },
-      overlays: [{ x: 9.6, y: 14.4, w: 11.2, h: 5.4, cls: 'apt-plate', html: '<i></i>' }],
       hotspots: [
         { id: 'plate', x: 15.2, y: 17, label: '우편함 위 호수 안내', kind: 'doc', doc: 'plate' },
         { id: 'board', x: 40, y: 40, r: 14, label: '게시판의 이주 현황', kind: 'doc', doc: 'board' },
@@ -325,7 +323,6 @@ export default {
       get overlays() {
         const S = cur();
         return [
-          { x: 46, y: 40, w: 3.4, h: 7, cls: 'apt-plan', html: '<i></i>' },
           // 안방 문 안쪽 빛: 문틀 안쪽(그림에서 잰 값 · 윗틀 밑변 51.85,8.9 → 68.3,4.6 · 문턱 51.85,71.6 → 68.3,74.8)만 밝히고, 바닥 빛은 문턱에서 시작
           { x: 51.6, y: 4.4, w: 16.8, h: 70.6, cls: 'apt-anbang' + (ev(S, 'anbang') ? ' on' : ''), html: '<i></i>', style: 'clip-path:polygon(1.5% 6.4%,99.4% .3%,100% 99.7%,1.5% 95.2%)' },
           { x: 47, y: 71.6, w: 32, h: 22, cls: 'apt-spill' + (ev(S, 'anbang') ? ' on' : ''), html: '<i></i>' },
