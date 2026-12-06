@@ -253,3 +253,4 @@ NODE_PATH=... node qa-tools/walk-episodes.mjs --mobile && node qa-tools/walk-nat
 ## v147 (2026-11-26) 추적 꼬리표 정리
 - 모든 html <title> 앞 인라인 스크립트가 utm_*, fbclid, gclid, igshid/igsh, si, mc_*, _ga, ttclid를 주소창에서 지운다 (history.replaceState, 다른 쿼리·해시는 그대로)
 - 인스타 프로필 링크로 들어와도 주소가 https://mihaeje.com/ 로 깔끔하게 보인다
+- 2026-12-06: 그림 위에 CSS 상자·글자를 얹지 않는다 — 쪽지·라벨·안내문·숨은 글씨는 "실제로 붙어 있을 법하게" 사진에 합성(원근·조명·흐림·결 맞춤)하고, 누르는 자리는 투명하게. 도구: `mystery-app/scripts/bake-rv/` (story_bake.py = 이야기 장면, bake_all.py = 재수사). 새 장면·단서도 이 방식으로
