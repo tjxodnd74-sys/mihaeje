@@ -865,8 +865,7 @@
       return '<span class="rv-micro rv-tag' + (m.paper ? ' p-' + m.paper : '') + '" aria-hidden="true" style="left:' + m.x + '%;top:' + m.y + '%;font-size:' + ((m.size || 1.2) * 8) + 'cqw;transform:translate(-50%,-50%) rotate(' + (m.rot || 0) + 'deg) scale(.125);color:' + (m.color || '#1d2c5a') + '">' + body + (m.tally ? rvTally(m.tally, m.tally * 7 + Math.round(m.x)) : '') + '</span>';
     }
     function rvBakedImg(r) {
-      if (!(r.micro && r.micro.length)) return '';
-      return 'app-rv/' + r.id + '/' + r.scene + (r.isBonus ? '-rvb' : '-rv');
+      return 'app-rv/' + r.id + '/' + r.scene + (r.isBonus ? '-rvb' : '-rv'); // 모든 재수사 장면은 쪽지·글씨를 사진에 합성해 둔 그림을 쓴다
     }
     function rvLayer(r, si, inZoom) {
       // 숨은 글씨가 있는 장면은 글씨를 사진에 합성해 둔 그림을 쓴다 (app-rv/, 화면 위에 글자를 얹지 않는다)
@@ -929,7 +928,7 @@
       }
       function propsNow() { return r.props.filter(function (pr) { return (pr.stage || 0) <= si; }); }
       function drawPan() {
-        panEl.innerHTML = rvLayer(r, si, false) + r.props.map(function (pr, k) { return (pr.stage || 0) <= si ? '<button type="button" class="rv-pin k-' + pr.kind + (found['p' + k] ? ' seen' : '') + '" data-p="' + k + '" style="left:' + pr.x + '%;top:' + pr.y + '%" aria-label="' + esc(pr.label) + '"></button>' : ''; }).join('');
+        panEl.innerHTML = rvLayer(r, si, false) + r.props.map(function (pr, k) { return (pr.stage || 0) <= si ? '<button type="button" class="rv-pin k-' + pr.kind + (found['p' + k] ? ' seen' : '') + '" data-p="' + k + '" style="left:' + pr.x + '%;top:' + pr.y + '%;--k:' + k + '" aria-label="' + esc(pr.label) + '"></button>' : ''; }).join('');
       }
       function drawFound() {
         var tot = propsNow().length + r.spots.filter(function (sp) { return (sp.stage || 0) <= si; }).length;

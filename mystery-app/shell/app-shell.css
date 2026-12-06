@@ -1153,3 +1153,10 @@ html.is-app .ev-toast.on{transform:none;opacity:1}
 .rv-tag b.ml{white-space:pre;text-align:center;line-height:1.15;letter-spacing:-.04em}
 .rv-tag b{font-size:inherit;display:block}
 .rv-tag:has(svg) b{font-size:1.7em;line-height:.9}
+/* 쪽지·엽서는 사진 안에 있다: 핀은 종이 모양 대신 작게 반짝이는 점만 (이야기 장면과 같은 방식) */
+.rv-pin::before{display:none}
+.rv-pin::after{display:block;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:rgba(255,226,160,.98);box-shadow:0 0 0 1.5px rgba(70,40,10,.6),0 0 8px 3px rgba(255,200,110,.55);animation:rv-twinkle 4.2s ease-in-out infinite;animation-delay:calc(var(--k,0) * -1.3s)}
+.rv-pin.seen::after{animation:none;opacity:0}
+@keyframes rv-twinkle{0%,62%,100%{opacity:0;transform:scale(.6)}72%{opacity:1;transform:scale(1)}84%{opacity:.25;transform:scale(.8)}}
+@media (prefers-reduced-motion:reduce){.rv-pin::after{animation:none;opacity:.55}}
+.rv-zp{background:transparent;opacity:1}

@@ -65,6 +65,9 @@ def bake(scene, lab, center, width, angle=0, lean=0, near_left=1.0, near_right=1
     mean = reg.reshape(-1, 3).mean(0)
     lab_np = np.asarray(warped, float); rgb = lab_np[..., :3] / 255; al = lab_np[..., 3:] / 255
     lit = rgb * (light[0] + light[1] * L)
+    Lc = np.asarray(region.filter(ImageFilter.GaussianBlur(max(3, (x1 - x0) / 5))), float) / 255
+    chroma = (Lc + 0.02) / (Lc.mean(-1, keepdims=True) + 0.02)  # 주변 빛 색(암실의 붉은 빛 등)을 종이에 옮긴다
+    lit = lit * np.clip(chroma, 0.2, 2.5) ** 0.85
     dark = float(np.asarray(region.convert('L'), float).mean() / 255)
     if dark < 0.3: lit = lit * (0.62 + dark)  # 어두운 곳의 종이는 더 어둡게
     lit = lit * (1 - tint) + (lit.mean(-1, keepdims=True) * (mean / max(mean.mean(), 1e-3))) * tint
