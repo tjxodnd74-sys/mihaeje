@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:P;src:url(Pretendard-Black.woff2) format("woff2");font-weight:900}
+@font-face{font-family:P;src:url(Pretendard-ExtraBold.woff2) format("woff2");font-weight:800}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#1b2230;font-family:P,sans-serif;color:#fff;word-break:keep-all}
+canvas{position:absolute;inset:0}
+#hud{position:absolute;left:0;right:0;top:880px;text-align:center;font-weight:900;font-size:92px;line-height:1.1;color:#9ff7ff;letter-spacing:-.03em;text-shadow:0 0 18px rgba(80,240,255,.85),0 0 4px #000,0 3px 0 rgba(0,40,60,.8);opacity:0}
+#hud small{display:block;font-size:46px;color:#d8fbff;margin-top:8px}
+#hud.warn{color:#ffd84a;text-shadow:0 0 18px rgba(255,190,40,.85),0 0 4px #000,0 3px 0 rgba(60,40,0,.8)}
+#cap{position:absolute;left:50%;top:1730px;transform:translateX(-50%);z-index:5;font-size:50px;font-weight:800;white-space:nowrap;background:rgba(0,0,0,.72);padding:12px 30px;border-radius:22px;opacity:0}
+#zoomlab{position:absolute;left:50%;top:330px;transform:translateX(-50%);font-size:46px;font-weight:900;background:#ffd84a;color:#000;padding:10px 28px;border-radius:40px;border:5px solid #000;opacity:0;white-space:nowrap}
+#brand{position:absolute;left:0;right:0;top:1520px;text-align:center;font-size:40px;font-weight:900;color:#fff;-webkit-text-stroke:8px #000;paint-order:stroke fill;opacity:0}
+#flash{position:absolute;inset:0;background:#fff;opacity:0}
+#vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 55%,rgba(0,0,0,.35) 100%)}
+</style>
+<script type="importmap">{"imports":{"three":"./three/build/three.module.js","three/addons/":"./three/examples/jsm/"}}</script>
+</head><body>
+<div id="vig"></div>
+<div id="hud"></div>
+<div id="zoomlab"></div>
+<div id="brand">로드로그 · 매일 운전 상식 1개</div>
+<div id="flash"></div>
+<div id="cap"></div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const S = window.SPEC, NO = S.narrOffset, M = S.m;
+const W = 1080, H = 1920;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H); renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+document.body.insertBefore(renderer.domElement, document.body.firstChild);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0xc7d3e2); scene.fog = new THREE.Fog(0xc7d3e2, 60, 260);
+const cam = new THREE.PerspectiveCamera(62, W / H, 0.05, 600); scene.add(cam);
+const hemi = new THREE.HemisphereLight(0xeaf2ff, 0x7a8698, 1.5); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff1dc, 1.4); sun.position.set(-40, 30, 20); scene.add(sun);
+const sm = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, ...o });
+const add = (geo, m, x, y, z, p = scene) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); p.add(o); return o; };
+const flat = (w, l, c, x, y, z, o = {}) => { const m = add(new THREE.PlaneGeometry(w, l), sm(c, o), x, y, z); m.rotation.x = -Math.PI / 2; return m; };
+// height profile (downhill after DH0)
+const DH0 = M.dh0, DH1 = M.dh1;
+const hAt = z => z > DH0 ? 0 : z > DH1 ? (z - DH0) * 0.09 : (DH1 - DH0) * 0.09;
+// road strip with height
+const ZA = 60, ZB = -1000;
+function strip(w, x, col, y0 = 0, mat) { const segs = 400; const g = new THREE.PlaneGeometry(w, ZA - ZB, 1, segs); g.rotateX(-Math.PI / 2); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const z = p.getZ(i) + (ZA + ZB) / 2; p.setZ(i, z); p.setY(i, hAt(z) + y0); p.setX(i, p.getX(i) + x); } g.computeVertexNormals(); const m = new THREE.Mesh(g, mat || sm(col)); scene.add(m); return m; }
+strip(7.6, 0, 0x4b5059);
+strip(0.14, -3.6, 0xffffff, 0.01, new THREE.MeshBasicMaterial({ color: 0xffffff }));
+strip(0.14, 3.6, 0xffffff, 0.01, new THREE.MeshBasicMaterial({ color: 0xffffff }));
+for (let z = 40; z > ZB; z -= 9) { const d = flat(0.14, 3, 0xffffff, 0, hAt(z) + 0.012, z); d.material = new THREE.MeshBasicMaterial({ color: 0xf2c200 }); }
+// ground (snowy) except bridge water section
+const BR0 = M.br0, BR1 = M.br1, TN = M.tn, SH0 = M.sh0, SH1 = M.sh1;
+const ground = (z0, z1, x0, x1, col, y = -0.02) => { const g = new THREE.PlaneGeometry(x1 - x0, z0 - z1, 1, Math.max(1, Math.round((z0 - z1) / 4))); g.rotateX(-Math.PI / 2); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const z = p.getZ(i) + (z0 + z1) / 2; p.setZ(i, z); p.setY(i, hAt(z) + y); p.setX(i, p.getX(i) + (x0 + x1) / 2); } g.computeVertexNormals(); const m = new THREE.Mesh(g, sm(col)); scene.add(m); return m; };
+for (const [x0, x1] of [[-220, -3.8], [3.8, 220]]) { ground(ZA, BR0, x0, x1, 0xeef2f6); ground(BR1, ZB, x0, x1, 0xeef2f6); }
+flat(440, BR0 - BR1, 0x5f7f99, 0, -6, (BR0 + BR1) / 2, { roughness: 0.2, metalness: 0.2 });
+// bridge railings + girders
+for (const x of [-4.1, 4.1]) { add(new THREE.BoxGeometry(0.15, 1.0, BR0 - BR1), sm(0x9aa3ad), x, 0.5, (BR0 + BR1) / 2); add(new THREE.BoxGeometry(0.5, 1.6, BR0 - BR1), sm(0x7e8792), x * 1.05, -0.8, (BR0 + BR1) / 2); for (let z = BR0; z > BR1; z -= 3) add(new THREE.BoxGeometry(0.12, 1.0, 0.12), sm(0x9aa3ad), x, 0.5, z); }
+for (let z = BR0 - 20; z > BR1; z -= 30) for (const x of [-4.3, 4.3]) add(new THREE.BoxGeometry(1.2, 6, 1.2), sm(0x8a929c), x, -3, z);
+// tunnel portal + mountain
+{ const mt = add(new THREE.ConeGeometry(70, 60, 8), sm(0x8a9aa8), 0, 18 + hAt(TN), TN - 40); const f = add(new THREE.BoxGeometry(40, 16, 6), sm(0x9aa1a8), 0, 8 + hAt(TN), TN); const hole = add(new THREE.PlaneGeometry(9.4, 7), new THREE.MeshBasicMaterial({ color: 0x0b0d10 }), 0, 3.5 + hAt(TN), TN + 3.02); const snowcap = add(new THREE.BoxGeometry(40.4, 0.6, 6.4), sm(0xffffff), 0, 16.2 + hAt(TN), TN); for (let i = 0; i < 6; i++) { const l = add(new THREE.SphereGeometry(0.25, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffd27a }), -4 + i * 1.6, 6.6 + hAt(TN), TN + 3.1); } }
+// shade section: tall rock walls / hills
+for (let z = SH0; z > SH1; z -= 12) for (const s of [-1, 1]) { const hgt = 22 + Math.abs(Math.sin(z)) * 10; const r = add(new THREE.BoxGeometry(14, hgt, 13), sm(0x5d6670), s * 12, hgt / 2 + hAt(z) - 1, z); const t = add(new THREE.ConeGeometry(2, 6, 7), sm(0x2f4d3a), s * 8, hgt + hAt(z), z + 3); }
+const shadeRoad = flat(7.6, SH0 - SH1, 0x2e3238, 0, 0.006, (SH0 + SH1) / 2); shadeRoad.material.transparent = true; shadeRoad.material.opacity = 0.55;
+// trees and poles elsewhere
+for (let z = 30; z > ZB; z -= 14) { if (z < BR0 && z > BR1) continue; if (z < SH0 + 10 && z > SH1 - 10) continue; if (Math.abs(z - TN) < 30) continue; for (const s of [-1, 1]) { const x = s * (9 + Math.abs(Math.sin(z * 0.7)) * 6); add(new THREE.ConeGeometry(1.6, 5, 7), sm(0x3c6448), x, 2.5 + hAt(z), z); add(new THREE.ConeGeometry(1.1, 2.2, 7), sm(0xffffff), x, 4.6 + hAt(z), z); } add(new THREE.BoxGeometry(0.15, 6, 0.15), sm(0x777f88), 5.2, 3 + hAt(z), z - 7); }
+// black ice patches (glossy)
+const iceM = new THREE.MeshStandardMaterial({ color: 0x6d8296, roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.75, emissive: 0x1d3550, emissiveIntensity: 0.4 });
+const iceAt = [];
+for (const [z, w, l] of M.ice) { const g = new THREE.CircleGeometry(1, 40); g.scale(w / 2, l / 2, 1); const m = new THREE.Mesh(g, iceM); m.rotation.x = -Math.PI / 2; m.position.set(0.6, hAt(z) + 0.02, z); scene.add(m); iceAt.push(m); }
+// frost glints
+const glN = 140, glP = new Float32Array(glN * 3); for (let i = 0; i < glN; i++) { const k = i % M.ice.length; const [z, w, l] = M.ice[k]; glP[i * 3] = 0.6 + (Math.random() - 0.5) * w * 0.9; glP[i * 3 + 2] = z + (Math.random() - 0.5) * l * 0.9; glP[i * 3 + 1] = hAt(glP[i * 3 + 2]) + 0.04; }
+const glG = new THREE.BufferGeometry(); glG.setAttribute('position', new THREE.BufferAttribute(glP, 3));
+const glints = new THREE.Points(glG, new THREE.PointsMaterial({ color: 0xffffff, size: 0.08, transparent: true, opacity: 0.9 })); scene.add(glints);
+// chevrons (distance markers)
+for (let z = M.ld0; z > M.ld1; z -= 12) { for (const s of [-1, 1]) { const b = flat(0.35, 2.2, 0xffffff, s * 0.9, hAt(z) + 0.015, z); b.rotation.z = s * 0.6; b.material = new THREE.MeshBasicMaterial({ color: 0xffffff }); } }
+// lead car
+const loader = new GLTFLoader(); const lead = await new Promise(r => loader.load('glb/suv.glb', g => r(g.scene)));
+{ const bb = new THREE.Box3().setFromObject(lead); lead.scale.setScalar(4.6 / (bb.max.z - bb.min.z)); lead.rotation.y = Math.PI; scene.add(lead); }
+// snow
+const fN = 500, fP = new Float32Array(fN * 3), fs = []; for (let i = 0; i < fN; i++) fs.push([Math.random() * 30 - 15, Math.random() * 14, Math.random() * 40 - 40, 1 + Math.random()]);
+const fG = new THREE.BufferGeometry(); fG.setAttribute('position', new THREE.BufferAttribute(fP, 3)); scene.add(new THREE.Points(fG, new THREE.PointsMaterial({ color: 0xffffff, size: 0.06 })));
+// ===== cockpit (attached to camera rig) =====
+const RIG = new THREE.Group(); scene.add(RIG); RIG.add(cam);
+const ck = new THREE.Group(); RIG.add(ck);
+const dk = 0x22262d;
+const hood = add(new THREE.BoxGeometry(2.0, 0.08, 1.6), sm(0xb8473c, { roughness: 0.45 }), 0.35, -0.55, -1.75, ck); hood.rotation.x = 0.06;
+const hoodEdge = add(new THREE.BoxGeometry(2.0, 0.1, 0.06), sm(0x8e332b), 0.35, -0.6, -2.55, ck);
+const dash = add(new THREE.BoxGeometry(2.4, 0.4, 0.6), sm(dk, { roughness: 0.6 }), 0.35, -0.62, -1.05, ck);
+const binn = add(new THREE.BoxGeometry(0.46, 0.14, 0.12), sm(0x1a1d22), 0, -0.37, -0.82, ck);
+const mkTex = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return [c, c.getContext('2d'), t]; };
+const [clC, clX, clT] = mkTex(512, 256);
+const cluster = add(new THREE.PlaneGeometry(0.38, 0.19), new THREE.MeshBasicMaterial({ map: clT }), 0, -0.37, -0.755, ck);
+const [scC, scX, scT] = mkTex(640, 400);
+const screen = add(new THREE.PlaneGeometry(0.34, 0.21), new THREE.MeshBasicMaterial({ map: scT }), 0.5, -0.4, -0.69, ck); screen.rotation.y = -0.2;
+const SW = new THREE.Group(); SW.position.set(0, -0.56, -0.6); SW.rotation.x = -0.3; ck.add(SW);
+add(new THREE.TorusGeometry(0.19, 0.024, 10, 32), sm(0x15171b, { roughness: 0.5 }), 0, 0, 0, SW);
+add(new THREE.CylinderGeometry(0.06, 0.06, 0.04, 16), sm(0x2a2e35), 0, 0, 0, SW).rotation.x = Math.PI / 2;
+for (const a of [0, Math.PI, -Math.PI / 2]) { const sp = add(new THREE.BoxGeometry(0.16, 0.02, 0.02), sm(0x2a2e35), Math.cos(a) * 0.09, Math.sin(a) * 0.09, 0, SW); sp.rotation.z = a; }
+const skin = sm(0xf1c7a3);
+for (const s of [-1, 1]) { const hnd = add(new THREE.SphereGeometry(0.042, 12, 10), skin, s * 0.17, 0.08, 0.015, SW); hnd.scale.set(1, 1.3, 0.9); const arm = add(new THREE.CylinderGeometry(0.035, 0.045, 0.45, 10), sm(0x3d4b66), s * 0.25, -0.05, 0.24, SW); arm.rotation.x = 1.15; arm.rotation.z = s * 0.35; }
+const GL = new THREE.Group(); GL.position.set(0.42, -0.72, -0.5); ck.add(GL);
+add(new THREE.BoxGeometry(0.22, 0.04, 0.32), sm(0x1b1e23), 0, 0, 0, GL);
+const knob = add(new THREE.SphereGeometry(0.045, 14, 10), sm(0x3a3f47), 0, 0.1, 0, GL); add(new THREE.CylinderGeometry(0.012, 0.012, 0.1), sm(0x777f88), 0, 0.05, 0, GL);
+const [gC, gX, gT] = mkTex(256, 128); const gpl = add(new THREE.PlaneGeometry(0.18, 0.09), new THREE.MeshBasicMaterial({ map: gT, transparent: true }), 0, 0.024, 0.08, GL); gpl.rotation.x = -Math.PI / 2;
+// ===== helpers =====
+const ease = p => p < 0 ? 0 : p > 1 ? 1 : 1 - Math.pow(1 - p, 3);
+const eio = p => p < 0 ? 0 : p > 1 ? 1 : p * p * (3 - 2 * p);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, u) => a + (b - a) * u;
+const $ = id => document.getElementById(id);
+const pick = (arr, t) => { let r = null; for (const q of arr) if (t >= q[0]) r = q; return r; };
+await document.fonts.load('900 40px P');
+function drawCluster(spd, gear, gearLab) { const g = clX; g.fillStyle = '#05070a'; g.fillRect(0, 0, 512, 256); g.strokeStyle = '#2a3442'; g.lineWidth = 6; g.beginPath(); g.arc(150, 140, 100, Math.PI * 0.8, Math.PI * 2.2); g.stroke(); g.strokeStyle = '#5ad1ff'; g.beginPath(); g.arc(150, 140, 100, Math.PI * 0.8, Math.PI * (0.8 + 1.4 * spd / 140)); g.stroke(); g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = '900 78px P'; g.fillText(Math.round(spd), 150, 160); g.font = '800 26px P'; g.fillStyle = '#9aa3ad'; g.fillText('km/h', 150, 195); g.font = '900 90px P'; g.fillStyle = gear === 'D' ? '#fff' : '#ffd84a'; g.fillText(gear, 390, 150); g.font = '800 30px P'; g.fillStyle = '#ffd84a'; g.fillText(gearLab || '', 390, 200); g.fillStyle = '#7ad7ff'; g.font = '800 30px P'; g.fillText('-3℃ ❄', 390, 60); clT.needsUpdate = true; }
+function drawScreen(mode, u) { const g = scX; g.fillStyle = '#0d1520'; g.fillRect(0, 0, 640, 400); g.textAlign = 'center';
+  if (mode === 'map') { g.fillStyle = '#1b2a3a'; g.fillRect(20, 20, 600, 360); g.strokeStyle = '#3d5878'; g.lineWidth = 26; g.beginPath(); g.moveTo(320, 390); g.lineTo(320, 40); g.stroke(); g.strokeStyle = '#5ad1ff'; g.lineWidth = 10; g.beginPath(); g.moveTo(320, 390); g.lineTo(320, 40); g.stroke();
+    const pins = [[320, 300, '다리'], [320, 190, '터널'], [320, 80, '그늘']]; pins.forEach((p, i) => { const a = clamp(u * 3 - i); if (a <= 0) return; g.globalAlpha = a; g.fillStyle = '#ffd84a'; g.beginPath(); g.arc(p[0], p[1], 26, 0, Math.PI * 2); g.fill(); g.fillStyle = '#000'; g.font = '900 30px P'; g.fillText(String(i + 1), p[0], p[1] + 11); g.fillStyle = '#fff'; g.font = '900 44px P'; g.textAlign = 'left'; g.fillText(p[2], p[0] + 44, p[1] + 15); g.textAlign = 'center'; g.globalAlpha = 1; });
+    g.fillStyle = '#ffd84a'; g.font = '900 36px P'; g.textAlign = 'left'; g.fillText('❄ 결빙 주의', 40, 70); g.textAlign = 'center'; }
+  else if (mode === 'sum') { g.fillStyle = '#ffd84a'; g.font = '900 54px P'; g.fillText('다리 · 터널 · 그늘', 320, 120); g.fillStyle = '#fff'; g.font = '900 64px P'; g.fillText('속도부터 ↓', 320, 220); g.fillStyle = '#9ff7ff'; g.font = '800 38px P'; g.fillText('차간거리 2배 이상', 320, 310); }
+  else { g.fillStyle = '#16202c'; g.fillRect(20, 20, 600, 360); g.fillStyle = '#5ad1ff'; g.font = '800 40px P'; g.fillText('♪  운전 중', 320, 210); }
+  scT.needsUpdate = true; }
+function drawGear(lab) { gX.clearRect(0, 0, 256, 128); gX.fillStyle = '#ddd'; gX.font = '900 60px P'; gX.textAlign = 'center'; gX.fillText(lab, 128, 86); gT.needsUpdate = true; }
+// car path keyframes per shot
+const SH = M.shots; // [t0, z0, z1, type]
+const curShot = t => { let s = SH[0]; for (const q of SH) if (t >= q[0]) s = q; return s; };
+window.seek = async t => {
+  const s = curShot(t), idx = SH.indexOf(s), t1 = idx + 1 < SH.length ? SH[idx + 1][0] : S.total;
+  const u = clamp((t - s[0]) / (t1 - s[0]));
+  const z = lerp(s[1], s[2], u);
+  const y = hAt(z);
+  // lead car distance
+  lead.visible = s[3] === 'lead' || s[3] === 'wheel';
+  if (lead.visible) { const gap = s[3] === 'lead' ? lerp(14, 28, eio((t - s[0]) / 1.6)) : 28; lead.position.set(0, hAt(z - gap), z - gap); }
+  // rig
+  RIG.position.set(-0.9, y + 1.25, z); RIG.rotation.set(0, 0, 0);
+  const slope = (hAt(z - 4) - hAt(z)) / 4; RIG.rotation.x = Math.atan(slope);
+  RIG.position.x += Math.sin(t * 1.3) * 0.02; RIG.position.y += Math.sin(t * 7) * 0.006;
+  ck.visible = true; cam.fov = 62; cam.position.set(0, 0, 0); cam.rotation.set(-0.06, 0, 0);
+  if (s[3] === 'road') { cam.position.set(1.4, -0.75, -0.6); cam.rotation.set(-0.22, 0, 0); cam.fov = 55; ck.visible = false; }
+  if (s[3] === 'screen' || s[3] === 'sum') { const k = eio(u * 3); cam.position.set(lerp(0, 0.34, k), lerp(0, -0.3, k), lerp(0, -0.32, k)); cam.rotation.set(lerp(-0.06, -0.2, k), lerp(0, -0.36, k), 0); cam.fov = lerp(62, 70, k); }
+  if (s[3] === 'wheel') { const k = eio(u * 3); cam.position.set(0, lerp(0, -0.05, k), lerp(0, -0.05, k)); cam.rotation.set(lerp(-0.06, -0.62, k), 0, 0); cam.fov = lerp(62, 56, k); }
+  if (s[3] === 'gear') { const k = eio((t - M.gearT) / 0.5); cam.position.set(lerp(0, 0.36, k), lerp(0, -0.38, k), lerp(0, -0.3, k)); cam.rotation.set(lerp(-0.06, -1.25, k), lerp(0, -0.15, k), 0); cam.fov = lerp(62, 44, k); }
+  cam.updateProjectionMatrix();
+  SW.rotation.z = Math.sin(t * 0.9) * 0.03;
+  // lighting: tunnel / shade darker
+  const inShade = z < SH0 && z > SH1; hemi.intensity = inShade ? 0.9 : 1.5; sun.intensity = inShade ? 0.35 : 1.4; scene.fog.color.setHex(inShade ? 0x9aa6b4 : 0xc7d3e2);
+  // snow
+  for (let i = 0; i < fN; i++) { const f = fs[i]; let yy = (f[1] - t * f[3]) % 14; if (yy < 0) yy += 14; fP[i * 3] = RIG.position.x + f[0]; fP[i * 3 + 1] = y + yy; fP[i * 3 + 2] = z + f[2]; } fG.attributes.position.needsUpdate = true;
+  glints.material.opacity = 0.5 + 0.5 * Math.abs(Math.sin(t * 5));
+  // cockpit textures
+  const sp = pick(M.speed, t); const spd = sp ? sp[1] : 70; const gearOn = t >= M.gearT + 0.4 && t < S.total;
+  drawCluster(spd, gearOn ? '3' : 'D', gearOn ? '엔진브레이크' : '');
+  drawGear(gearOn ? 'D → 3' : 'D');
+  drawScreen(s[3] === 'screen' ? 'map' : (s[3] === 'sum' ? 'sum' : 'idle'), u);
+  renderer.render(scene, cam);
+  // overlays
+  const hp = pick(S.hud, t); const he = $('hud');
+  if (hp && hp[1]) { if (he.dataset.h !== hp[1]) { he.innerHTML = hp[1]; he.dataset.h = hp[1]; } he.className = hp[2] ? 'warn' : ''; const a = t - hp[0]; he.style.opacity = clamp(a / 0.12) * (0.85 + 0.15 * Math.sin(t * 9)); he.style.top = (hp[3] || 880) + 'px'; he.style.transform = `translateY(${(1 - ease(a / 0.25)) * 30}px)`; } else he.style.opacity = 0;
+  const zl = pick(S.zoom, t); const ze = $('zoomlab'); if (zl && zl[1]) { ze.textContent = zl[1]; ze.style.opacity = clamp((t - zl[0]) / 0.1); } else ze.style.opacity = 0;
+  // cut flashes
+  let fa = 0; for (const q of SH) { const a = t - q[0]; if (q[0] > 0 && a >= 0 && a < 0.12) fa = Math.max(fa, 0.35 * (1 - a / 0.12)); } $('flash').style.opacity = fa;
+  $('brand').style.opacity = t >= M.brandT ? clamp((t - M.brandT) / 0.3) : 0;
+  let c = null; for (const q of S.caps) { const a = q[0] + NO; if (t >= a && t < q[2] + NO + 0.15) c = q[1]; }
+  const ce = $('cap'); if (c) { if (ce.dataset.h !== c) { ce.textContent = c; ce.dataset.h = c; } ce.style.opacity = 1; ce.style.transform = 'translateX(-50%) scale(1)'; const w = ce.getBoundingClientRect().width; if (w > 1020) ce.style.transform = `translateX(-50%) scale(${1020 / w})`; } else ce.style.opacity = 0;
+};
+window.ready = async () => { await document.fonts.ready; };
+window.__ok = true;
+</script></body></html>
