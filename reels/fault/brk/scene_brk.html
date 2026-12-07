@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<link rel="stylesheet" href="fonts/nanum-pen-script/index.css">
+<style>
+@font-face{font-family:P;src:url(Pretendard-Black.woff2) format("woff2");font-weight:900}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#a9cfee;font-family:P,sans-serif;color:#fff;word-break:keep-all}
+canvas{position:absolute;inset:0}
+.paper{background:repeating-linear-gradient(#fffdf2 0 84px,#cfe0f2 84px 86px);background-position:0 22px;background-color:#fffdf2;box-shadow:0 14px 30px rgba(0,0,0,.35);border-radius:4px;color:#1d1d1d;font-family:'Nanum Pen Script',cursive}
+#note{position:absolute;left:90px;top:150px;width:900px;padding:30px 40px 26px 92px;z-index:6;transform:rotate(-1.6deg);font-size:110px;line-height:86px;white-space:nowrap}
+#note::before,#memo::before{content:"";position:absolute;left:62px;top:0;bottom:0;width:4px;background:#f29a9a}
+.paper b{font-weight:400;color:#e0261b}
+.paper i{font-style:normal;color:#1a8a3a}
+.paper u{text-decoration:none;background:linear-gradient(transparent 58%,rgba(255,214,10,.8) 58% 92%,transparent 92%)}
+.tape{position:absolute;top:-26px;width:170px;height:52px;background:rgba(240,232,200,.82);box-shadow:0 2px 6px rgba(0,0,0,.15)}
+#memo{position:absolute;left:110px;top:520px;width:860px;padding:40px 40px 40px 100px;z-index:6;transform:rotate(1.2deg);font-size:112px;line-height:120px;white-space:nowrap;display:none;
+  background:repeating-linear-gradient(#fffdf2 0 118px,#cfe0f2 118px 120px);background-position:0 40px;background-color:#fffdf2}
+#memo .ln{display:block;height:120px}
+#frame{position:absolute;z-index:4;border:14px solid #fffdf2;box-shadow:0 10px 24px rgba(0,0,0,.4);display:none;transform:rotate(-1.5deg)}
+#frame .tape{top:-30px}
+#cap{position:absolute;left:60px;right:60px;top:1362px;text-align:center;z-index:6;font-family:'Nanum Pen Script',cursive;font-size:84px;line-height:1.05;color:#fff;-webkit-text-stroke:9px #000;paint-order:stroke fill}
+#dood{position:absolute;inset:0;z-index:7;pointer-events:none;overflow:visible}
+.hw{position:absolute;z-index:5;font-family:'Nanum Pen Script',cursive;white-space:nowrap;line-height:1;display:none;-webkit-text-stroke:10px rgba(0,0,0,.85);paint-order:stroke fill;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
+#brand{position:absolute;left:0;right:0;top:1258px;text-align:center;font-family:'Nanum Pen Script',cursive;font-size:70px;color:#fff;-webkit-text-stroke:9px #000;paint-order:stroke fill;opacity:0;z-index:6}
+#pre{position:absolute;left:0;top:0;width:1080px;font-family:'Nanum Pen Script';font-size:40px;opacity:0;white-space:nowrap;overflow:hidden;height:50px}
+</style>
+<script type="importmap">{"imports":{"three":"./three/build/three.module.js","three/addons/":"./three/examples/jsm/"}}</script>
+</head><body>
+<div id="frame"><div class="tape" style="left:40px;transform:rotate(-8deg);width:120px"></div></div>
+<div id="note" class="paper"><div class="tape" style="left:70px;transform:rotate(-6deg)"></div><div class="tape" style="right:60px;transform:rotate(5deg)"></div><span id="noteTx"></span></div>
+<div id="memo" class="paper"><div class="tape" style="left:90px;transform:rotate(-5deg)"></div><div class="tape" style="right:80px;transform:rotate(6deg)"></div><span id="memoTx"></span></div>
+<svg id="dood" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<div id="hwBox"></div>
+<div id="cap"></div>
+<div id="brand">로드로그 · 매일 운전 상식 1개</div>
+<div id="pre"></div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+const S = window.SPEC, M = S.m;
+const W = 1080, H = 1920;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.autoClear = false;
+document.body.insertBefore(renderer.domElement, document.body.firstChild);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0xa9cfee); scene.fog = new THREE.Fog(0xa9cfee, 60, 170);
+const cam = new THREE.PerspectiveCamera(60, W / H, 0.05, 400);
+const camIn = new THREE.PerspectiveCamera(40, 1, 0.05, 50);
+scene.add(new THREE.HemisphereLight(0xeef5ff, 0x6a6f60, 1.6));
+const sun = new THREE.DirectionalLight(0xfff4e0, 1.6); sun.position.set(-20, 40, 15); scene.add(sun);
+const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, ...o });
+const box = (w, h, d, c, x, y, z, o, parent = scene) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(c, o)); m.position.set(x, y, z); parent.add(m); return m; };
+const flatRect = (w, d, c, x, z, y = 0.012, parent = scene) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ color: c })); m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); parent.add(m); return m; };
+const lerp = (a, b, u) => a + (b - a) * u;
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const easeIO = p => p < 0 ? 0 : p > 1 ? 1 : p * p * (3 - 2 * p);
+const $ = id => document.getElementById(id);
+const rnd = s => { const x = Math.sin(s * 127.1) * 43758.5453; return x - Math.floor(x); };
+
+// ================= flat world (x≈0, we drive -z) =================
+box(1200, 0.2, 1200, 0x7d8a6a, 0, -0.12, 0);
+box(9, 0.02, 400, 0x3a3d42, 0, 0, -60, { roughness: 0.95 });
+for (const sx of [-1, 1]) box(3, 0.25, 400, 0xb8b4aa, sx * 6, 0.12, -60);
+for (let z = 130; z > -250; z -= 8) { flatRect(0.15, 4, 0xffffff, 0, z); }
+for (const sx of [-1, 1]) { const l = flatRect(0.14, 400, 0xf2f2f2, sx * 4.2, -60); }
+const bcol = [0xe8d7b9, 0xc9d6e3, 0xd9b9a6, 0xbfcdb5, 0xe3c9cf, 0xd2d2c8]; let bi = 0;
+for (const sx of [-1, 1]) for (let z = 120; z > -250; z -= 13) {
+  const h = 7 + ((bi * 37) % 12); const b = box(9, h, 10, bcol[bi++ % bcol.length], sx * 14, h / 2, z);
+  for (let fy = 2; fy < h - 1; fy += 3) for (const fz of [-3, 0, 3]) { const wn = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.4), new THREE.MeshBasicMaterial({ color: 0x5b7fa3 })); wn.position.set(sx * 14 - sx * 4.51, fy, z + fz); wn.rotation.y = sx > 0 ? -Math.PI / 2 : Math.PI / 2; scene.add(wn); }
+}
+for (const sx of [-1, 1]) for (let z = 126; z > -250; z -= 13) { box(0.3, 2, 0.3, 0x6b4a2f, sx * 6.6, 1.1, z); const c = new THREE.Mesh(new THREE.SphereGeometry(1.2, 14, 10), mat(0x4f8a3e)); c.position.set(sx * 6.6, 2.9, z); scene.add(c); }
+// puddle
+const PZ = M.puddleZ;
+const pud = new THREE.Mesh(new THREE.CircleGeometry(1, 40), new THREE.MeshStandardMaterial({ color: 0x5f9fd6, roughness: 0.05, metalness: 0.3, transparent: true, opacity: 0.85 }));
+pud.rotation.x = -Math.PI / 2; pud.scale.set(3.6, 5.5, 1); pud.position.set(0.3, 0.025, PZ); scene.add(pud);
+const pud2 = new THREE.Mesh(new THREE.CircleGeometry(1, 30), new THREE.MeshBasicMaterial({ color: 0xbfe2ff, transparent: true, opacity: 0.5 })); pud2.rotation.x = -Math.PI / 2; pud2.scale.set(1.4, 2.2, 1); pud2.position.set(-0.6, 0.03, PZ + 1.2); scene.add(pud2);
+
+// ================= downhill world (x=200) =================
+const SA = M.slope, SX = 200, tanA = Math.tan(SA);
+const ySlope = z => (z + 300) * tanA;
+const hill = new THREE.Group(); hill.position.set(SX, ySlope(-150), -150); hill.rotation.x = -SA; scene.add(hill);
+box(120, 0.4, 330, 0x7f9a62, 0, -0.45, 0, {}, hill);
+box(9, 0.04, 330, 0x3a3d42, 0, 0, 0, { roughness: 0.95 }, hill);
+for (let z = -160; z < 160; z += 8) flatRect(0.15, 4, 0xffffff, 0, z, 0.03, hill);
+for (const sx of [-1, 1]) flatRect(0.14, 330, 0xf2f2f2, sx * 4.2, 0, 0.03, hill);
+for (let z = -160; z < 160; z += 4) { box(0.15, 0.8, 0.15, 0xcfd3d8, -5.2, 0.4, z, {}, hill); }
+box(0.1, 0.3, 330, 0xdfe3e8, -5.2, 0.75, 0, {}, hill);
+for (let z = -158; z < 160; z += 9) for (const sx of [-1, 1]) { const tr = new THREE.Mesh(new THREE.ConeGeometry(1.4, 4, 10), mat(0x3f7a3a)); tr.position.set(sx > 0 ? 24 + rnd(z) * 10 : -(8 + rnd(z) * 6), 2, z); hill.add(tr); }
+for (let i = 0; i < 9; i++) { const mtn = new THREE.Mesh(new THREE.ConeGeometry(40 + rnd(i) * 20, 50 + rnd(i + 3) * 30, 8), mat(0x6f8f6a)); mtn.position.set(SX - 120 + i * 30, 10, -330 - rnd(i + 7) * 40); scene.add(mtn); }
+// slope sign "긴 내리막" drawn as canvas plane
+{ const cv = document.createElement('canvas'); cv.width = 512; cv.height = 256; const c = cv.getContext('2d'); c.fillStyle = '#f2c200'; c.fillRect(0, 0, 512, 256); c.strokeStyle = '#111'; c.lineWidth = 14; c.strokeRect(10, 10, 492, 236);
+  c.fillStyle = '#111'; c.beginPath(); c.moveTo(60, 70); c.lineTo(250, 200); c.lineTo(60, 200); c.closePath(); c.fill(); c.font = '900 92px P'; c.fillText('', 290, 165);
+  const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; window.__signTex = { tx, cv, c };
+  const sg = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.2), new THREE.MeshBasicMaterial({ map: tx })); for (const zz of [140, 112]) { const s2 = sg.clone(); s2.position.set(-6.2, 2.8, zz); s2.rotation.y = 0.5; hill.add(s2); box(0.15, 2.4, 0.15, 0x777777, -6.2, 1.2, zz - 0.05, {}, hill); } }
+
+// ================= car =================
+function makeCar(color, shirt, hairC) {
+  const CAR = new THREE.Group(); scene.add(CAR);
+  const sm = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.45, ...o });
+  const body = new THREE.Mesh(new RoundedBoxGeometry(1.84, 0.72, 4.1, 4, 0.22), sm(color)); body.position.y = 0.68; CAR.add(body);
+  const glassM = new THREE.MeshStandardMaterial({ color: 0xbfe6ff, transparent: true, opacity: 0.16, roughness: 0.05, depthWrite: false, side: THREE.DoubleSide });
+  const cab = new THREE.Mesh(new THREE.BoxGeometry(1.64, 0.62, 2.0), glassM); cab.position.set(0, 1.34, -0.25); CAR.add(cab);
+  const roof = new THREE.Mesh(new RoundedBoxGeometry(1.7, 0.1, 2.1, 3, 0.04), sm(color)); roof.position.set(0, 1.68, -0.25); CAR.add(roof);
+  const dark = new THREE.Color(color).multiplyScalar(0.8).getHex();
+  for (const [x, z] of [[0.8, 0.72], [-0.8, 0.72], [0.8, -1.22], [-0.8, -1.22]]) { const pl = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.64, 0.08), sm(dark)); pl.position.set(x, 1.36, z); CAR.add(pl); }
+  const wheels = [], discs = [];
+  for (const [x, z] of [[0.86, 1.3], [-0.86, 1.3], [0.86, -1.32], [-0.86, -1.32]]) {
+    const g = new THREE.Group(); g.position.set(x, 0.36, z); CAR.add(g);
+    const w = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.28, 20), sm(0x22252b)); w.rotation.z = Math.PI / 2; g.add(w);
+    const dm = new THREE.MeshStandardMaterial({ color: 0x8a8f96, roughness: 0.35, metalness: 0.5, emissive: 0x000000 });
+    const d = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.03, 28), dm); d.rotation.z = Math.PI / 2; d.position.x = Math.sign(x) * 0.15; g.add(d); discs.push(dm);
+    const spin = new THREE.Group(); g.add(spin);
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.04, 20), sm(0x3a3d44)); hub.rotation.z = Math.PI / 2; hub.position.x = Math.sign(x) * 0.17; spin.add(hub);
+    for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2; const lg = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 6), sm(0xd8dbe0)); lg.position.set(Math.sign(x) * 0.195, Math.sin(a) * 0.06, Math.cos(a) * 0.06); spin.add(lg); }
+    const cal = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.16, 0.2), sm(0xd23a2a)); cal.position.set(Math.sign(x) * 0.17, 0.16, -0.08); g.add(cal);
+    wheels.push({ g, spin });
+  }
+  const TLs = [];
+  for (const x of [0.55, -0.55]) { const hl = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.14, 0.05), new THREE.MeshBasicMaterial({ color: 0xfff6d0 })); hl.position.set(x, 0.78, 2.06); CAR.add(hl); const tl = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.14, 0.05), new THREE.MeshBasicMaterial({ color: 0x8a1414 })); tl.position.set(x, 0.82, -2.06); CAR.add(tl); TLs.push(tl); }
+  const DRV = new THREE.Group(); DRV.position.set(0.42, 0, -0.1); CAR.add(DRV);
+  const skin = sm(0xffd3ad, { roughness: 0.6 });
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.27, 32, 24), skin); head.position.set(0, 1.3, 0); DRV.add(head);
+  const hair = new THREE.Mesh(new THREE.SphereGeometry(0.28, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.42), sm(hairC)); hair.position.set(0, 1.31, -0.02); hair.rotation.x = -0.25; DRV.add(hair);
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.25, 6, 12), sm(shirt)); torso.position.set(0, 0.92, -0.05); DRV.add(torso);
+  const SW = new THREE.Group(); SW.position.set(0, 1.0, 0.42); SW.rotation.x = -0.9; DRV.add(SW); SW.add(new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.03, 8, 24), sm(0x22252b)));
+  return { CAR, wheels, discs, TLs };
+}
+const A = makeCar(0xe2483a, 0x4f7dd6, 0x3a2a22);
+const F = makeCar(0x3d7be0, 0x2f2f36, 0x1c1c1c);
+const brakeL = new THREE.PointLight(0xff2a1a, 0, 5, 1.5); scene.add(brakeL);
+// cones
+const loader = new GLTFLoader();
+const loadG = (f, s) => new Promise(r => loader.load('glb/' + f, g => { const o = g.scene; o.scale.setScalar(s); r(o); }));
+const coneT = await loadG('cone.glb', 1.6);
+for (let i = 0; i < 5; i++) { const c = coneT.clone(); c.position.set(-3 + i * 1.5, 0, M.coneZ); scene.add(c); }
+// smoke & splash particles
+const smokeM = new THREE.MeshStandardMaterial({ color: 0xdddddd, transparent: true, opacity: 0.5, depthWrite: false });
+const smoke = []; for (let i = 0; i < 14; i++) { const s = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), smokeM.clone()); scene.add(s); smoke.push(s); }
+const splM = new THREE.MeshStandardMaterial({ color: 0xcfeaff, roughness: 0.1, transparent: true, opacity: 0.85 });
+const spl = []; for (let i = 0; i < 70; i++) { const s = new THREE.Mesh(new THREE.SphereGeometry(0.06 + rnd(i) * 0.06, 8, 6), splM); scene.add(s); spl.push(s); }
+const drip = []; for (let i = 0; i < 16; i++) { const s = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 6), splM); scene.add(s); drip.push(s); }
+
+// ================= pedal box (underground, inset) =================
+const PB = new THREE.Group(); PB.position.set(0, -60, 0); scene.add(PB);
+const encl = new THREE.Mesh(new THREE.BoxGeometry(4, 3, 4), new THREE.MeshStandardMaterial({ color: 0x2b2e33, side: THREE.BackSide, roughness: 0.9 })); encl.position.y = 1.2; PB.add(encl);
+box(4, 0.05, 4, 0x1c1e22, 0, 0.0, 0, { roughness: 1 }, PB);                              // floor mat
+const pivot = new THREE.Group(); pivot.position.set(0, 1.05, 0.55); PB.add(pivot);       // pedal hangs from pivot, faces -z (driver side +z? driver at -z)
+const arm = box(0.06, 0.62, 0.06, 0x9aa0a8, 0, -0.31, 0, {}, pivot);
+const pad = new THREE.Mesh(new RoundedBoxGeometry(0.34, 0.42, 0.07, 3, 0.03), mat(0x2a2a2a, { roughness: 0.6 })); pad.position.set(0, -0.62, -0.03); pivot.add(pad);
+for (let i = 0; i < 4; i++) box(0.3, 0.025, 0.02, 0x555555, 0, -0.5 - i * 0.08, -0.075, {}, pivot);
+const gas = new THREE.Group(); gas.position.set(-0.45, 0.95, 0.5); PB.add(gas); box(0.2, 0.5, 0.05, 0x2a2a2a, 0, -0.35, 0, {}, gas);
+const PL = new THREE.PointLight(0xffffff, 6, 6, 1.2); PL.position.set(1.2, 1.4, -1.4); PB.add(PL);
+// foot: heel pivot on floor behind pedal (at -z)
+const FOOT = new THREE.Group(); FOOT.position.set(0, 0.07, -0.25); PB.add(FOOT);
+const shoe = new THREE.Mesh(new RoundedBoxGeometry(0.3, 0.2, 0.8, 4, 0.09), mat(0xf4f4f4, { roughness: 0.5 })); shoe.position.set(0, 0.08, 0.38); FOOT.add(shoe);
+const toe = new THREE.Mesh(new THREE.SphereGeometry(0.15, 16, 12), mat(0xf4f4f4, { roughness: 0.5 })); toe.scale.set(1, 0.65, 1); toe.position.set(0, 0.06, 0.7); FOOT.add(toe);
+const sole = new THREE.Mesh(new RoundedBoxGeometry(0.32, 0.07, 0.95, 3, 0.03), mat(0xe05a3a)); sole.position.set(0, -0.03, 0.42); FOOT.add(sole);
+const lace = box(0.14, 0.02, 0.3, 0x3d7be0, 0, 0.19, 0.42, {}, FOOT);
+const sock = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.18, 14), mat(0xffffff)); sock.position.set(0, 0.25, 0.08); FOOT.add(sock);
+const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.15, 1.1, 14), mat(0x2f3d66)); leg.position.set(0, 0.68, -0.12); leg.rotation.x = -0.35; FOOT.add(leg);
+// pedal angle p: 0 rest .. 1 floored ; lift: foot hovering
+function pedalPose(p, lift) {
+  pivot.rotation.x = 0.1 - p * 0.55;      // pedal pad swings forward (+z) when pressed
+  FOOT.position.z = -0.25 + p * 0.3 - lift * 0.12;
+  FOOT.rotation.x = -(0.45 - p * 0.12) - lift * 0.4;   // negative = toe up
+}
+// ================= gear console (underground) =================
+const GB = new THREE.Group(); GB.position.set(12, -60, 0); scene.add(GB);
+const encl2 = encl.clone(); GB.add(encl2);
+const GL = new THREE.PointLight(0xffffff, 6, 6, 1.2); GL.position.set(0.8, 1.8, 1.4); GB.add(GL);
+box(1.2, 0.6, 2.2, 0x26282c, 0, 0.3, 0, { roughness: 0.7 }, GB);
+const gcv = document.createElement('canvas'); gcv.width = 256; gcv.height = 768; const gctx = gcv.getContext('2d');
+const gtx = new THREE.CanvasTexture(gcv); gtx.colorSpace = THREE.SRGBColorSpace;
+const gplate = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 1.8), new THREE.MeshBasicMaterial({ map: gtx })); gplate.rotation.x = -Math.PI / 2; gplate.position.set(0.25, 0.605, 0); GB.add(gplate);
+const GEARS = ['P', 'R', 'N', 'D', '2', 'L'];
+let gcur = -1;
+function drawGate(sel) { if (sel === gcur) return; gcur = sel; const c = gctx; c.fillStyle = '#16181b'; c.fillRect(0, 0, 256, 768); c.font = '900 92px P'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  GEARS.forEach((g, i) => { const y = 70 + i * 125; if (i === sel) { c.fillStyle = '#ffd60a'; c.fillRect(40, y - 52, 176, 104); c.fillStyle = '#111'; } else c.fillStyle = '#e8e8e8'; c.fillText(g, 128, y + 4); }); gtx.needsUpdate = true; }
+const knob = new THREE.Group(); GB.add(knob);
+const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.5, 10), mat(0x777777)); stick.position.y = 0.85; knob.add(stick);
+const kb = new THREE.Mesh(new THREE.SphereGeometry(0.17, 20, 14), mat(0x222222, { roughness: 0.4 })); kb.scale.set(1, 1.25, 1); kb.position.y = 1.15; knob.add(kb);
+const slot = box(0.06, 0.02, 1.5, 0x0a0a0a, -0.22, 0.61, 0, {}, GB);
+const gateZ = i => -0.9 + 0.07 + i * (1.8 / 6);  // label rows along +z
+knob.position.x = -0.22;
+
+// ================= kinematics =================
+function simWrong() { const out = []; let z = M.s1.z0, v = M.s1.v0; for (let i = 0; i <= 400; i++) { const t = i * 0.01; out.push(z); const on = t > 0.3 && ((t - 0.3) % 0.5) < 0.25; const a = t > 0.3 ? (on ? 7 : 0.8) : 0; v = Math.max(0, v - a * 0.01); z -= v * 0.01; } return out; }
+const WR = simWrong();
+const pumpOn = t => t > 0.3 && ((t - 0.3) % 0.5) < 0.25;
+function zRight(tau) { const v0 = M.s1.v0, tb = 0.35, a = 8; if (tau < tb) return M.s2z0 - v0 * tau; const d = tau - tb; const ts = v0 / a; const dd = Math.min(d, ts); return M.s2z0 - v0 * tb - (v0 * dd - 0.5 * a * dd * dd); }
+const zPud = t => M.s6z0 - M.v6 * (t - M.T.s6);
+const zHill = t => M.s4z0 - M.v4 * (t - M.T.s4);
+const proj = v => { const p = v.clone().project(cam); return [(p.x + 1) / 2 * W, (1 - p.y) / 2 * H, p.z]; };
+// ================= doodles =================
+const svg = $('dood'); const NS = 'http://www.w3.org/2000/svg';
+function circlePath(cx, cy, rx, ry, seed) { let d = ''; const n = 40, turns = 1.18, a0 = -2.2 + rnd(seed) * 0.6; for (let i = 0; i <= n; i++) { const a = a0 + i / n * Math.PI * 2 * turns; const j = 1 + (rnd(seed + i) - 0.5) * 0.08 + i / n * 0.07; d += (i ? 'L' : 'M') + (cx + Math.cos(a) * rx * j).toFixed(1) + ' ' + (cy + Math.sin(a) * ry * j).toFixed(1); } return d; }
+function arrowPath(x1, y1, x2, y2, bend) { const mx = (x1 + x2) / 2 - (y2 - y1) * bend, my = (y1 + y2) / 2 + (x2 - x1) * bend; const ang = Math.atan2(y2 - my, x2 - mx); const hl = 44; const h1 = [x2 - Math.cos(ang - 0.45) * hl, y2 - Math.sin(ang - 0.45) * hl], h2 = [x2 - Math.cos(ang + 0.45) * hl, y2 - Math.sin(ang + 0.45) * hl]; return `M${x1} ${y1} Q${mx} ${my} ${x2} ${y2} M${h1[0]} ${h1[1]} L${x2} ${y2} L${h2[0]} ${h2[1]}`; }
+function dblArrow(x1, y1, x2, y2) { const ang = Math.atan2(y2 - y1, x2 - x1), hl = 40; const hd = (x, y, a) => `M${x - Math.cos(a - 0.5) * hl} ${y - Math.sin(a - 0.5) * hl}L${x} ${y}L${x - Math.cos(a + 0.5) * hl} ${y - Math.sin(a + 0.5) * hl}`; return `M${x1} ${y1}L${x2} ${y2}` + hd(x2, y2, ang) + hd(x1, y1, ang + Math.PI); }
+const xPath = (x, y, r) => `M${x - r} ${y - r * 0.9}Q${x} ${y + 4} ${x + r} ${y + r}M${x + r * 0.95} ${y - r}Q${x + 6} ${y - 2} ${x - r} ${y + r * 0.95}`;
+const chk = (x, y, r) => `M${x - r} ${y}L${x - r * 0.25} ${y + r * 0.75}L${x + r * 1.1} ${y - r * 0.9}`;
+const zig = (x, y, w, h, n) => { let d = `M${x} ${y}`; for (let i = 1; i <= n; i++) d += `L${x + (i % 2 ? h : -h) * 0.5} ${y - w * i / n}`; return d; };
+const pathEls = {};
+function drawPath(id, d, t, t0, dur, t1, col, wdt) {
+  let el = pathEls[id]; if (!el) { el = document.createElementNS(NS, 'path'); el.setAttribute('fill', 'none'); el.setAttribute('stroke-linecap', 'round'); el.setAttribute('stroke-linejoin', 'round'); svg.appendChild(el); const sh = document.createElementNS(NS, 'path'); sh.setAttribute('fill', 'none'); sh.setAttribute('stroke-linecap', 'round'); sh.setAttribute('stroke-linejoin', 'round'); svg.insertBefore(sh, el); el._sh = sh; pathEls[id] = el; }
+  const on = t >= t0 && t < t1; el.style.display = el._sh.style.display = on ? '' : 'none'; if (!on) return;
+  el.setAttribute('d', d); el._sh.setAttribute('d', d);
+  el.setAttribute('stroke', col); el.setAttribute('stroke-width', wdt); el._sh.setAttribute('stroke', 'rgba(0,0,0,.55)'); el._sh.setAttribute('stroke-width', wdt + 8);
+  const L = el.getTotalLength(); const u = clamp((t - t0) / dur);
+  for (const e of [el, el._sh]) { e.style.strokeDasharray = L + 1; e.style.strokeDashoffset = (1 - u) * (L + 1); }
+}
+const hwEls = {};
+function hw(id, txt, t, t0, t1, x, y, size, col, rot = 0, anchor = 'l') {
+  let el = hwEls[id]; if (!el) { el = document.createElement('div'); el.className = 'hw'; $('hwBox').appendChild(el); hwEls[id] = el; }
+  if (txt && el._t !== txt) { el.innerHTML = txt; el._t = txt; }
+  const on = t >= t0 && t < t1; el.style.display = on ? 'block' : 'none'; if (!on) return;
+  el.style.fontSize = (size * 1.3) + 'px'; el.style.color = col;
+  const u = clamp((t - t0) / Math.max(0.25, txt.length * 0.045));
+  el.style.left = x + 'px'; el.style.top = y + 'px';
+  const tx = anchor === 'c' ? 'translateX(-50%) ' : anchor === 'r' ? 'translateX(-100%) ' : '';
+  el.style.transform = tx + `rotate(${rot}deg)`;
+  el.style.clipPath = `inset(-30px ${(1 - u) * 100}% -30px -30px)`;
+}
+const RED = '#ff3b30', YEL = '#ffd60a', WHT = '#ffffff', GRN = '#3ee07a';
+const T = M.T;
+const curShot = t => { let s = M.shots[0]; for (const x of M.shots) if (t >= x[0]) s = x; return s; };
+const shotStart = n => { for (const x of M.shots) if (x[1] === n) return x[0]; return 0; };
+const INS = M.inset; // [x,y,w,h]
+window.seek = async t => {
+  const [st, nm] = curShot(t);
+  // ---------- car A placement by section ----------
+  let carPos = new THREE.Vector3(), pitch = 0, braking = 0, spinDist = 0, pedalP = 0, lift = 0, disc = 0;
+  if (t < T.s2) { const i = Math.min(400, Math.round(t * 100)); carPos.set(1.9, 0, WR[i]); spinDist = M.s1.z0 - WR[i]; const on = pumpOn(t); braking = on ? 1 : 0.3 * (t > 0.3); pedalP = on ? 0.95 : 0.15; lift = (!on && t > 0.3) ? 0.6 : 0; if (t <= 0.3) { pedalP = 0; lift = 0.7; } }
+  else if (t < T.s4) { const tau = t - T.s2; const z = zRight(tau); carPos.set(1.9, 0, z); spinDist = M.s2z0 - z; braking = tau > 0.35 ? 1 : 0; pedalP = tau > 0.35 ? 1 : 0; lift = tau > 0.35 ? 0 : 0.6;
+    if (t >= T.s3) { const u = t - T.s3; // close-up sequence: hold, lift, pump
+      if (u < 0.52) { pedalP = 1; lift = 0; } else if (u < 1.2) { const k = clamp((u - 0.52) / 0.3); pedalP = 1 - k; lift = k * 0.9; } else { const ph = ((u - 1.2) % 0.42) / 0.42; const on = ph < 0.5; pedalP = on ? 0.95 : 0.05; lift = on ? 0 : 0.65; } braking = 0; } }
+  else if (t < T.s6) { const z = zHill(t); carPos.set(SX + 1.9 * 1, ySlope(z), z); pitch = -SA; spinDist = (M.s4z0 - z) / Math.cos(SA);
+    if (t < T.s5) { braking = t > T.brk ? 1 : 0; disc = clamp((t - T.brk - 0.4) / 2.0); } else { braking = 0; disc = clamp(1 - (t - T.s5) / 1.0); } }
+  else { const z = zPud(t); carPos.set(1.9, 0, z); spinDist = M.s6z0 - z; braking = 0;
+    if (t >= T.s7) { const taps = M.taps; pedalP = 0; lift = 0.35; for (const a of taps) { if (t >= a && t < a + 0.3) { const k = Math.sin((t - a) / 0.3 * Math.PI); pedalP = 0.35 * k; lift = 0.35 * (1 - k); braking = k; } } } }
+  A.CAR.position.copy(carPos); A.CAR.rotation.set(pitch, Math.PI, 0);
+  A.wheels.forEach(w => w.spin.rotation.x = -spinDist / 0.36);
+  A.TLs.forEach(l => l.material.color.setHex(braking > 0.5 ? 0xff2a1a : 0x8a1414)); brakeL.intensity = braking > 0.5 ? 4 : 0; brakeL.position.copy(carPos).add(new THREE.Vector3(0, 0.9, 2.6));
+  const dcol = new THREE.Color(0x8a8f96).lerp(new THREE.Color(0xff5a1a), disc);
+  A.discs.forEach(m => { m.color.copy(dcol); m.emissive.setRGB(disc * 1.0, disc * 0.25, 0); });
+  // front car (S7/S8)
+  F.CAR.visible = t >= T.s7 - 0.01; F.CAR.position.set(1.9, 0, zPud(t) - M.gap); F.CAR.rotation.set(0, Math.PI, 0); F.wheels.forEach(w => w.spin.rotation.x = -(M.s6z0 - zPud(t)) / 0.36);
+  // smoke from discs (downhill wrong)
+  smoke.forEach((s, i) => { const life = 1.2, ph = ((t * 1.0 + i / smoke.length * life) % life) / life; const on = disc > 0.35 && t < T.s5 + 0.6; s.visible = on;
+    if (on) { const w = A.wheels[i % 2 ? 3 : 1].g; const v = new THREE.Vector3(); w.getWorldPosition(v); s.position.set(v.x + 0.5 + ph * 0.4, v.y + 0.2 + ph * 1.6, v.z + (rnd(i) - 0.5) * 0.6 + ph * 1.2); s.scale.setScalar(0.7 + ph * 2.2); s.material.opacity = 0.55 * (1 - ph) * clamp(disc); } });
+  // splash
+  const pin = PZ + 4, pout = PZ - 4;
+  spl.forEach((s, i) => { const b = T.s6 + (M.s6z0 - pin) / M.v6 + rnd(i) * ((pin - pout) / M.v6); const age = t - b; s.visible = t < T.s7 && age > 0 && age < 0.9;
+    if (s.visible) { const zb = zPud(b); const side = i % 2 ? 1 : -1; const wz = zb + (i % 4 < 2 ? -1.3 : 1.3); s.position.set(1.9 + side * (1.0 + age * (2 + rnd(i + 9) * 3)), 0.1 + age * (3.5 + rnd(i + 3) * 2) - 4.9 * age * age, wz + age * (rnd(i + 5) * 3)); } });
+  drip.forEach((s, i) => { const w = A.wheels[1].g; const v = new THREE.Vector3(); w.getWorldPosition(v); const ph = ((t * 1.3 + i / drip.length) % 1); s.visible = t >= T.s6b && t < T.s7; s.position.set(v.x - 0.18 - rnd(i) * 0.05, v.y + 0.3 - ph * 0.7, v.z + (rnd(i + 2) - 0.5) * 0.6); });
+  // pedal + gear
+  pedalPose(pedalP + (t >= T.s2 + 0.35 && t < T.s2 + 2.9 ? Math.sin(t * 90) * 0.02 : 0), lift);
+  const gsel = t < T.shift ? 3 : 4; drawGate(gsel); const gk = t < T.shift ? 0 : clamp((t - T.shift) / 0.35); knob.position.z = lerp(gateZ(3), gateZ(4), easeIO(gk));
+  // ---------- camera ----------
+  let cp, ct, fov = 55;
+  const name = nm.replace(/\d+$/, '');
+  if (name === 'cones') { cp = carPos.clone().add(new THREE.Vector3(3.0, 2.9, 8.5)); ct = carPos.clone().add(new THREE.Vector3(-1.1, 0.2, -3.5)); fov = 54; }
+  else if (name === 'pedal') { cp = PB.position.clone().add(new THREE.Vector3(1.35, 1.25, -1.25)); ct = PB.position.clone().add(new THREE.Vector3(0, 0.42, 0.3)); fov = 50; }
+  else if (name === 'hill') { const u = (t - st) * 0.3; cp = carPos.clone().add(new THREE.Vector3(3.2 - u * 0.3, 5.5, 13)); ct = carPos.clone().add(new THREE.Vector3(-0.8, -1.6, -12)); fov = 56; }
+  else if (name === 'wheel') { const v = new THREE.Vector3(); A.wheels[3].g.getWorldPosition(v); cp = v.clone().add(new THREE.Vector3(3.2, 0.9, -1.3)); ct = v.clone().add(new THREE.Vector3(0, 0.35, 0.4)); fov = 50; }
+  else if (name === 'hill2') { cp = carPos.clone().add(new THREE.Vector3(4.5, -0.2, -14)); ct = carPos.clone().add(new THREE.Vector3(0, 0.6, 0)); fov = 50; }
+  else if (name === 'puddle') { cp = new THREE.Vector3(6.5, 1.5, PZ - 8); ct = new THREE.Vector3(0.8, 0.3, PZ + 3); fov = 55; }
+  else if (name === 'wet') { const v = new THREE.Vector3(); A.wheels[1].g.getWorldPosition(v); cp = v.clone().add(new THREE.Vector3(2.3, 0.6, -1.6)); ct = v.clone().add(new THREE.Vector3(0, 0.15, 0.4)); fov = 50; }
+  else if (name === 'follow') { cp = carPos.clone().add(new THREE.Vector3(1.0, 8.5, 9)); ct = carPos.clone().add(new THREE.Vector3(2.6, 0, -M.gap * 0.6)); fov = 54; }
+  else if (name === 'sum') { const u = easeIO((t - st) / 3); cp = carPos.clone().add(new THREE.Vector3(lerp(6, 4, u), lerp(5, 9, u), lerp(10, 12, u))); ct = carPos.clone().add(new THREE.Vector3(0, 0, -6)); fov = 56; }
+  cam.position.copy(cp); cam.fov = fov; cam.aspect = W / H; cam.updateProjectionMatrix(); cam.lookAt(ct);
+  renderer.setViewport(0, 0, W, H); renderer.setScissorTest(false); renderer.clear(); renderer.render(scene, cam);
+  // ---------- inset ----------
+  let inset = null;
+  if ((t >= M.insP[0] && t < M.insP[1]) || (t >= M.insP2[0] && t < M.insP2[1])) inset = 'pedal';
+  if (t >= M.insG[0] && t < M.insG[1]) inset = 'gear';
+  const fr = $('frame');
+  if (inset) { const [ix, iy, iw, ih] = INS;
+    if (inset === 'pedal') { camIn.position.copy(PB.position).add(new THREE.Vector3(1.45, 1.2, -1.2)); camIn.fov = 40; camIn.aspect = iw / ih; camIn.updateProjectionMatrix(); camIn.lookAt(PB.position.clone().add(new THREE.Vector3(0, 0.45, 0.3))); }
+    else { camIn.position.copy(GB.position).add(new THREE.Vector3(0.9, 2.2, 1.9)); camIn.fov = 44; camIn.aspect = iw / ih; camIn.updateProjectionMatrix(); camIn.lookAt(GB.position.clone().add(new THREE.Vector3(0, 0.75, 0.15))); }
+    renderer.setViewport(ix, H - iy - ih, iw, ih); renderer.setScissor(ix, H - iy - ih, iw, ih); renderer.setScissorTest(true); renderer.render(scene, camIn); renderer.setScissorTest(false);
+    fr.style.display = 'block'; fr.style.left = (ix - 14) + 'px'; fr.style.top = (iy - 14) + 'px'; fr.style.width = (iw + 28) + 'px'; fr.style.height = (ih + 28) + 'px'; fr.style.transform = 'none';
+  } else fr.style.display = 'none';
+  // ---------- doodles ----------
+  const [ix, iy, iw, ih] = INS; const icx = ix + iw / 2, icy = iy + ih / 2;
+  // wrong/right label
+  let lab = null; for (const [a, k] of M.labels) if (t >= a) lab = k;
+  const lblTxt = { x: '잘못', o: '이렇게', x2: '이러면' };
+  for (const k of ['x', 'o', 'x2']) { const on = lab === k; const a0 = on ? M.labels.filter(r => r[1] === k && r[0] <= t).slice(-1)[0][0] : 99; hw('lab_' + k, lblTxt[k], t, on ? a0 : 99, on ? 99 : 0, 760, 360, 92, k === 'o' ? GRN : RED, -5); }
+  { const a0 = (() => { let s = 99; for (const [a, k] of M.labels) if (t >= a) s = a; return s; })(); const isO = lab === 'o', isX = lab === 'x' || lab === 'x2';
+    drawPath('labX', xPath(lab === 'x2' ? 1010 : 968, 408, 26), t, isX ? a0 + 0.2 : 99, 0.25, isX ? 999 : 0, RED, 11);
+    drawPath('labO', chk(lab === 'o' ? 1010 : 990, 410, 30), t, isO ? a0 + 0.2 : 99, 0.25, isO ? 999 : 0, GRN, 12); }
+  // S1 wrong pumping
+  drawPath('s1x', xPath(icx, icy, 120), t, M.d.s1x, 0.35, T.s2, RED, 16);
+  hw('s1t', '끊어 밟기', t, M.d.s1x - 0.25, T.s2, ix + iw / 2, iy + ih + 26, 84, RED, -4, 'c');
+  { const [cx, cy] = name === 'cones' ? proj(A.CAR.position.clone().add(new THREE.Vector3(0, 2.2, 0))) : [0, 0]; hw('s1a', '어어… 안 서!', t, 0.9, T.s2, 70, Math.max(470, cy - 170), 90, WHT, -4); }
+  // S2 right: circle pedal, stop gap, 꾹
+  drawPath('s2c', `M${icx} ${icy}` + circlePath(icx, icy, iw * 0.42, ih * 0.42, 7).slice(0), t, M.d.s2c, 0.45, T.s3, GRN, 13);
+  hw('s2k', '꾹—!', t, M.d.s2k, T.s3, ix + iw / 2, iy + ih + 10, 130, YEL, -6, 'c');
+  if (name === 'cones' && t >= T.s2) { const [ax, ay] = proj(new THREE.Vector3(1.9, 0.4, M.stopZ - 2.2)); const [bx, by] = proj(new THREE.Vector3(1.9, 0.4, M.coneZ + 0.3));
+    drawPath('s2g', dblArrow(ax, ay, bx, by), t, M.d.s2g, 0.35, T.s3, YEL, 10); hw('s2gt', '멈췄다', t, M.d.s2g + 0.2, T.s3, (ax + bx) / 2 + 60, (ay + by) / 2 - 60, 88, YEL, -4); }
+  else drawPath('s2g', 'M0 0', t, 99, 1, 99, YEL, 10), hw('s2gt', '', t, 99, 99, 0, 0, 10, YEL);
+  // S3 close-up: lift X, pump X
+  hw('s3a', '발 떼기', t, M.d.s3a, T.s4, 120, 560, 104, RED, -4); drawPath('s3ax', xPath(470, 640, 40), t, M.d.s3a + 0.3, 0.25, T.s4, RED, 13);
+  hw('s3b', '펌프질', t, M.d.s3b, T.s4, 600, 560, 104, RED, -3); drawPath('s3bx', xPath(920, 640, 40), t, M.d.s3b + 0.3, 0.25, T.s4, RED, 13);
+  hw('s3c', '멈출 때까지 꾹', t, M.d.s3c, T.s4, 540, 1180, 100, YEL, -3, 'c');
+  // S4 downhill wrong
+  if (name === 'hill' && t < T.s5) { const [bx, by] = proj(A.CAR.position.clone().add(new THREE.Vector3(0, 0.9, 2.1).applyEuler(A.CAR.rotation))); drawPath('s4a', arrowPath(bx + 240, by - 260, bx + 30, by - 30, 0.2), t, M.d.s4a, 0.35, T.s4b, RED, 11); hw('s4at', '브레이크만 계속…', t, M.d.s4a + 0.1, T.s4b, Math.min(bx + 40, 560), by - 380, 92, WHT, -4); }
+  else drawPath('s4a', 'M0 0', t, 99, 1, 99, RED, 10), hw('s4at', '', t, 99, 99, 0, 0, 10, RED);
+  if (name === 'wheel') { const v = new THREE.Vector3(); A.wheels[3].g.getWorldPosition(v); v.x += 0.15; const [wx, wy] = proj(v); drawPath('s4c', circlePath(wx, wy, 190, 190, 21), t, M.d.s4c, 0.45, T.s5, YEL, 12);
+    hw('s4ct', '앗 뜨거', t, M.d.s4c + 0.5, T.s5, wx - 170, wy - 420, 120, RED, -5); for (let k = 0; k < 3; k++) drawPath('heat' + k, zig(wx - 60 + k * 60, wy - 230, 120, 36, 6), t, M.d.s4c + 0.3 + k * 0.1, 0.3, T.s5, RED, 9);
+    hw('s4dt', '잘 안 들어요', t, M.d.s4d, T.s5, wx, wy + 230, 104, WHT, -3, 'c'); }
+  else { drawPath('s4c', 'M0 0', t, 99, 1, 99, YEL, 10); for (let k = 0; k < 3; k++) drawPath('heat' + k, 'M0 0', t, 99, 1, 99, RED, 9); hw('s4ct', '', t, 99, 99, 0, 0, 10, RED); hw('s4dt', '', t, 99, 99, 0, 0, 10, RED); }
+  // S5 gear inset
+  drawPath('s5c', circlePath(icx - 10, icy + 30, iw * 0.38, ih * 0.4, 31), t, M.d.s5c, 0.45, T.s6, YEL, 12);
+  hw('s5t', '기어 낮은 단', t, M.d.s5c - 0.2, T.s6, ix - 30, iy + 40, 92, YEL, -4, 'r');
+  hw('s5e', '엔진 브레이크 같이!', t, M.d.s5e, T.s6, ix + iw / 2, iy + ih + 40, 88, WHT, -3, 'c');
+  drawPath('s5k', chk(ix - 90, iy + 220, 50), t, M.d.s5e + 0.5, 0.3, T.s6, GRN, 15);
+  // S6 puddle
+  if (name === 'puddle') { const [px, py] = proj(new THREE.Vector3(0.3, 0, PZ)); drawPath('s6c', circlePath(px, py, 330, 120, 41), t, M.d.s6c, 0.45, T.s6b, YEL, 12); hw('s6ct', '물웅덩이', t, M.d.s6c + 0.2, T.s6b, px - 140, py + 140, 100, YEL, -4); }
+  else drawPath('s6c', 'M0 0', t, 99, 1, 99, YEL, 10), hw('s6ct', '', t, 99, 99, 0, 0, 10, YEL);
+  if (name === 'wet') { const v = new THREE.Vector3(); A.wheels[1].g.getWorldPosition(v); const [wx, wy] = proj(v); drawPath('s6w', arrowPath(330, wy - 330, wx - 40, wy - 60, 0.2), t, M.d.s6w, 0.35, T.s7, YEL, 11);
+    hw('s6wt', '브레이크 젖음', t, M.d.s6w + 0.1, T.s7, 80, wy - 480, 96, YEL, -4); hw('s6dt', '덜 들어요', t, M.d.s6d, T.s7, wx, wy + 250, 110, WHT, -3, 'c'); }
+  else { drawPath('s6w', 'M0 0', t, 99, 1, 99, YEL, 10); hw('s6wt', '', t, 99, 99, 0, 0, 10, YEL); hw('s6dt', '', t, 99, 99, 0, 0, 10, YEL); }
+  // S7 follow gap + taps
+  if (name === 'follow') { const [ax, ay] = proj(new THREE.Vector3(1.9, 0.5, carPos.z - 2.6)); const [bx, by] = proj(new THREE.Vector3(1.9, 0.5, carPos.z - M.gap + 2.4)); drawPath('s7g', dblArrow(ax, ay, bx, by), t, M.d.s7g, 0.4, T.s8, YEL, 11); hw('s7gt', '거리 두고', t, M.d.s7g + 0.2, T.s8, Math.max(ax, bx) + 50, (ay + by) / 2 + 40, 96, YEL, -5); }
+  else drawPath('s7g', 'M0 0', t, 99, 1, 99, YEL, 10), hw('s7gt', '', t, 99, 99, 0, 0, 10, YEL);
+  hw('s7t', '가볍게 톡 톡 톡', t, M.d.s7t, T.s8, ix + iw / 2 - 60, iy + ih + 20, 100, GRN, -4, 'c');
+  drawPath('s7c', circlePath(icx, icy, iw * 0.42, ih * 0.42, 51), t, M.d.s7t + 0.1, 0.45, T.s8, GRN, 13);
+  // ---------- note / memo / caption ----------
+  let nt = ''; for (const [a, s] of S.text.note) if (t >= a) nt = s;
+  $('note').style.display = nt ? 'block' : 'none'; if ($('noteTx')._t !== nt) { $('noteTx').innerHTML = nt; $('noteTx')._t = nt; }
+  const memoOn = t >= T.s8 + 0.1; $('memo').style.display = memoOn ? 'block' : 'none';
+  if (memoOn) { const lines = S.text.memo; let html = ''; lines.forEach(([a, s], i) => { const u = clamp((t - a) / 0.5); html += `<span class="ln" style="clip-path:inset(-20px ${(1 - u) * 100}% -20px -20px)">${s}</span>`; }); if ($('memoTx')._h !== html) { $('memoTx').innerHTML = html; $('memoTx')._h = html; } }
+  lines_chk: { for (let i = 0; i < 3; i++) { const a = S.text.memo[i + 1] ? S.text.memo[i + 1][0] : 99; drawPath('mk' + i, chk(840, 760 + i * 120, 34), t, memoOn ? a + 0.45 : 99, 0.25, memoOn ? 999 : 0, GRN, 13); } }
+  let cp2 = ''; for (const [a, s, b] of S.caps) if (t >= a && t < b) cp2 = s; if ($('cap')._t !== cp2) { $('cap').textContent = cp2; $('cap')._t = cp2; }
+  $('brand').style.opacity = t >= M.brandT ? clamp((t - M.brandT) / 0.3) : 0;
+};
+window.ready = async () => {
+  const all = JSON.stringify(S) + '끊어밟기어어…안서!꾹—!멈췄다발떼기펌프질멈출때까지꾹브레이크만계속…앗뜨거잘안들어요기어낮은단엔진브레이크같이!물웅덩이브레이크젖음덜들어요거리두고가볍게톡톡톡잘못이렇게이러면로드로그·매일운전상식1개';
+  $('pre').textContent = all; await document.fonts.load("40px 'Nanum Pen Script'", all); await document.fonts.load("900 40px P", '8%PRNDL2'); await document.fonts.ready;
+  const s = window.__signTex; s.c.font = '900 92px P'; s.c.fillStyle = '#f2c200'; s.c.fillRect(280, 80, 200, 120); s.c.fillStyle = '#111'; s.c.fillText(M.slopeTxt, 290, 165); s.tx.needsUpdate = true; gcur = -1;
+};
+window.__ok = true;
+</script></body></html>
