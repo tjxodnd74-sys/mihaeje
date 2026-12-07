@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:P;src:url(Pretendard-Black.woff2) format("woff2");font-weight:900}
+@font-face{font-family:P;src:url(Pretendard-ExtraBold.woff2) format("woff2");font-weight:800}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#1b2230;font-family:P,sans-serif;color:#fff;word-break:keep-all}
+canvas{position:absolute;inset:0}
+#hud{position:absolute;left:0;right:0;top:640px;text-align:center;font-weight:900;font-size:88px;line-height:1.12;color:#9ff7ff;letter-spacing:-.03em;text-shadow:0 0 18px rgba(80,240,255,.85),0 0 4px #000,0 3px 0 rgba(0,40,60,.8);opacity:0}
+#hud small{display:block;font-size:46px;color:#d8fbff;margin-top:8px}
+#hud.warn{color:#ffd84a;text-shadow:0 0 18px rgba(255,190,40,.85),0 0 4px #000,0 3px 0 rgba(60,40,0,.8)}
+#cap{position:absolute;left:50%;top:1730px;transform:translateX(-50%);z-index:5;font-size:50px;font-weight:800;white-space:nowrap;background:rgba(0,0,0,.72);padding:12px 30px;border-radius:22px;opacity:0}
+#zoomlab{position:absolute;left:50%;top:330px;transform:translateX(-50%);font-size:46px;font-weight:900;background:#ffd84a;color:#000;padding:10px 28px;border-radius:40px;border:5px solid #000;opacity:0;white-space:nowrap}
+#brand{position:absolute;left:0;right:0;top:1520px;text-align:center;font-size:40px;font-weight:900;color:#fff;-webkit-text-stroke:8px #000;paint-order:stroke fill;opacity:0}
+#flash{position:absolute;inset:0;background:#fff;opacity:0}
+#vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 55%,rgba(0,0,0,.3) 100%)}
+</style>
+<script type="importmap">{"imports":{"three":"./three/build/three.module.js","three/addons/":"./three/examples/jsm/"}}</script>
+</head><body>
+<div id="vig"></div>
+<div id="hud"></div>
+<div id="zoomlab"></div>
+<div id="brand">로드로그 · 매일 운전 상식 1개</div>
+<div id="flash"></div>
+<div id="cap"></div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const S = window.SPEC, NO = S.narrOffset, M = S.m;
+const W = 1080, H = 1920;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H); renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.insertBefore(renderer.domElement, document.body.firstChild);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x9fcbf0); scene.fog = new THREE.Fog(0xb9d8f2, 80, 320);
+const cam = new THREE.PerspectiveCamera(62, W / H, 0.05, 700);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a9a78, 1.5));
+const sun = new THREE.DirectionalLight(0xfff3dc, 1.5); sun.position.set(-40, 60, 20); scene.add(sun);
+const sm = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, ...o });
+const add = (geo, m, x, y, z, p = scene) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); p.add(o); return o; };
+const flat = (w, l, c, x, y, z, basic) => { const m = add(new THREE.PlaneGeometry(w, l), basic ? new THREE.MeshBasicMaterial({ color: c }) : sm(c), x, y, z); m.rotation.x = -Math.PI / 2; return m; };
+// world: road along -z, two lanes same direction: left x=-1.8, right x=1.8
+const ZA = 200, ZB = -1600, ZL = ZA - ZB, ZM = (ZA + ZB) / 2;
+flat(900, ZL + 400, 0x8fae6a, 0, -0.02, ZM);
+flat(9.6, ZL, 0x4a4f57, 0, 0, ZM);
+flat(0.16, ZL, 0xffffff, -3.75, 0.01, ZM, true); flat(0.16, ZL, 0xffffff, 3.75, 0.01, ZM, true);
+for (let z = ZA; z > ZB; z -= 12) flat(0.15, 5, 0xffffff, 0, 0.012, z, true);
+for (const x of [-4.6, 4.6]) add(new THREE.BoxGeometry(0.2, 0.7, ZL), sm(0xc9ced4), x, 0.35, ZM);
+for (let z = ZA; z > ZB; z -= 16) for (const s of [-1, 1]) { const x = s * (10 + Math.abs(Math.sin(z * 0.37)) * 14); add(new THREE.ConeGeometry(1.8, 6, 7), sm(0x3f6d3e), x, 3, z); add(new THREE.CylinderGeometry(0.25, 0.25, 1.2), sm(0x6b4f35), x, 0.4, z); }
+for (let z = ZA; z > ZB; z -= 60) { add(new THREE.BoxGeometry(0.2, 7, 0.2), sm(0x8a929c), 5.4, 3.5, z); add(new THREE.BoxGeometry(2.4, 0.15, 0.15), sm(0x8a929c), 4.4, 7, z); }
+for (let i = 0; i < 6; i++) add(new THREE.ConeGeometry(60, 30 + i * 4, 6), sm(0x89a6b8), -200 + i * 80, 12, -650 - (i % 2) * 120);
+// traffic
+const loader = new GLTFLoader(); const load = f => new Promise(r => loader.load('glb/' + f, g => r(g.scene)));
+const prep = (c, L) => { const bb = new THREE.Box3().setFromObject(c); c.scale.setScalar(L / (bb.max.z - bb.min.z)); c.rotation.y = Math.PI; scene.add(c); return c; };
+const carA = prep(await load('suv.glb'), 4.7);
+const truck = prep(await load('truck.glb').catch(() => load('van.glb')), 7.5);
+const far1 = prep(await load('hatchback-sports.glb'), 4.3);
+// ===== our car: rig =====
+const RIG = new THREE.Group(); scene.add(RIG); RIG.add(cam);
+const ck = new THREE.Group(); RIG.add(ck);
+const dk = 0x22262d;
+add(new THREE.BoxGeometry(2.0, 0.08, 1.6), sm(0x2f5fa8, { roughness: 0.45 }), 0.35, -0.55, -1.75, ck).rotation.x = 0.06;
+add(new THREE.BoxGeometry(2.4, 0.4, 0.6), sm(dk, { roughness: 0.6 }), 0.35, -0.62, -1.05, ck);
+add(new THREE.BoxGeometry(0.46, 0.14, 0.12), sm(0x1a1d22), 0, -0.37, -0.82, ck);
+// own body sides (seen in side mirror / shoulder check)
+add(new THREE.BoxGeometry(0.1, 0.6, 3.8), sm(0x2f5fa8, { roughness: 0.4 }), -0.98, -0.65, 0.9, ck);
+add(new THREE.BoxGeometry(0.08, 1.0, 0.12), sm(dk), -0.96, 0.1, 0.45, ck);
+add(new THREE.BoxGeometry(0.08, 1.0, 0.25), sm(dk), -0.96, 0.1, 1.9, ck);
+add(new THREE.BoxGeometry(0.08, 0.08, 3.4), sm(dk), -0.96, 0.6, 0.6, ck);
+add(new THREE.BoxGeometry(2.4, 0.1, 3.4), sm(0x3a3f47), 0.35, 0.68, 0.6, ck);
+const mkTex = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return [c, c.getContext('2d'), t]; };
+const [clC, clX, clT] = mkTex(512, 256);
+add(new THREE.PlaneGeometry(0.38, 0.19), new THREE.MeshBasicMaterial({ map: clT }), 0, -0.37, -0.755, ck);
+const [scC, scX, scT] = mkTex(640, 400);
+const screen = add(new THREE.PlaneGeometry(0.34, 0.21), new THREE.MeshBasicMaterial({ map: scT }), 0.5, -0.4, -0.69, ck); screen.rotation.y = -0.2;
+const SW = new THREE.Group(); SW.position.set(0, -0.56, -0.6); SW.rotation.x = -0.3; ck.add(SW);
+add(new THREE.TorusGeometry(0.19, 0.024, 10, 32), sm(0x15171b, { roughness: 0.5 }), 0, 0, 0, SW);
+add(new THREE.CylinderGeometry(0.06, 0.06, 0.04, 16), sm(0x2a2e35), 0, 0, 0, SW).rotation.x = Math.PI / 2;
+for (const a of [0, Math.PI, -Math.PI / 2]) { const sp = add(new THREE.BoxGeometry(0.16, 0.02, 0.02), sm(0x2a2e35), Math.cos(a) * 0.09, Math.sin(a) * 0.09, 0, SW); sp.rotation.z = a; }
+const skin = sm(0xf1c7a3);
+for (const s of [-1, 1]) { const hnd = add(new THREE.SphereGeometry(0.042, 12, 10), skin, s * 0.17, 0.08, 0.015, SW); hnd.scale.set(1, 1.3, 0.9); const arm = add(new THREE.CylinderGeometry(0.035, 0.045, 0.45, 10), sm(0x3d4b66), s * 0.25, -0.05, 0.24, SW); arm.rotation.x = 1.15; arm.rotation.z = s * 0.35; }
+const stalk = add(new THREE.BoxGeometry(0.16, 0.02, 0.02), sm(0x2a2e35), -0.2, -0.5, -0.66, ck);
+// mirrors with render targets
+const rtS = new THREE.WebGLRenderTarget(420, 300), rtR = new THREE.WebGLRenderTarget(520, 150);
+const mcS = new THREE.PerspectiveCamera(32, 420 / 300, 0.1, 500), mcR = new THREE.PerspectiveCamera(30, 520 / 150, 0.1, 500);
+RIG.add(mcS); RIG.add(mcR);
+mcS.position.set(-1.12, -0.18, -0.7); mcS.lookAt(new THREE.Vector3(-1.12 - 0.55, -0.35, 6).add(new THREE.Vector3(0, 0, 0)));
+mcR.position.set(0.3, 0.32, -0.55); mcR.rotation.set(0.0, Math.PI, 0);
+const flipMat = rt => { rt.texture.colorSpace = THREE.SRGBColorSpace; const m = new THREE.MeshBasicMaterial({ map: rt.texture }); m.map.wrapS = THREE.RepeatWrapping; m.map.repeat.x = -1; return m; };
+const sideHousing = new THREE.Group(); sideHousing.position.set(-1.12, -0.18, -0.72); sideHousing.rotation.y = 0.75; ck.add(sideHousing);
+add(new THREE.BoxGeometry(0.3, 0.2, 0.08), sm(0x2f5fa8), 0, 0, -0.03, sideHousing);
+const sideMirror = add(new THREE.PlaneGeometry(0.26, 0.17), flipMat(rtS), 0, 0, 0.012, sideHousing);
+const roomHousing = new THREE.Group(); roomHousing.position.set(0.3, 0.32, -0.6); roomHousing.rotation.set(-0.05, -0.35, 0); ck.add(roomHousing);
+add(new THREE.BoxGeometry(0.3, 0.09, 0.03), sm(0x1a1d22), 0, 0, -0.016, roomHousing);
+const roomMirror = add(new THREE.PlaneGeometry(0.28, 0.075), flipMat(rtR), 0, 0, 0.001, roomHousing);
+// ===== helpers =====
+const ease = p => p < 0 ? 0 : p > 1 ? 1 : 1 - Math.pow(1 - p, 3);
+const eio = p => p < 0 ? 0 : p > 1 ? 1 : p * p * (3 - 2 * p);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, u) => a + (b - a) * u;
+const $ = id => document.getElementById(id);
+const pick = (arr, t) => { let r = null; for (const q of arr) if (t >= q[0]) r = q; return r; };
+const keyf = (arr, t) => { if (t <= arr[0][0]) return arr[0][1]; for (let i = 1; i < arr.length; i++) if (t <= arr[i][0]) { const a = arr[i - 1], b = arr[i]; return lerp(a[1], b[1], eio((t - a[0]) / (b[0] - a[0]))); } return arr[arr.length - 1][1]; };
+await document.fonts.load('900 40px P');
+function drawCluster(spd, blinkL, blinkR, on) { const g = clX; g.fillStyle = '#05070a'; g.fillRect(0, 0, 512, 256); g.textAlign = 'center';
+  g.strokeStyle = '#2a3442'; g.lineWidth = 6; g.beginPath(); g.arc(256, 150, 95, Math.PI * 0.8, Math.PI * 2.2); g.stroke(); g.strokeStyle = '#5ad1ff'; g.beginPath(); g.arc(256, 150, 95, Math.PI * 0.8, Math.PI * (0.8 + 1.4 * spd / 140)); g.stroke();
+  g.fillStyle = '#fff'; g.font = '900 76px P'; g.fillText(Math.round(spd), 256, 170); g.font = '800 26px P'; g.fillStyle = '#9aa3ad'; g.fillText('km/h', 256, 205);
+  const arrow = (x, dir, lit) => { g.fillStyle = lit ? '#22e06b' : '#1e2a22'; g.beginPath(); g.moveTo(x + dir * 46, 90); g.lineTo(x, 50); g.lineTo(x, 70); g.lineTo(x - dir * 36, 70); g.lineTo(x - dir * 36, 110); g.lineTo(x, 110); g.lineTo(x, 130); g.closePath(); g.fill(); };
+  arrow(80, -1, blinkL && on); arrow(432, 1, blinkR && on); clT.needsUpdate = true; }
+function drawScreen(mode) { const g = scX; g.fillStyle = '#0d1520'; g.fillRect(0, 0, 640, 400); g.textAlign = 'center';
+  if (mode === 'sum') { const items = [['깜빡이', '#22e06b'], ['거울', '#5ad1ff'], ['고개', '#ffd84a']]; items.forEach((it, i) => { g.fillStyle = it[1]; g.beginPath(); g.arc(110 + i * 210, 150, 62, 0, Math.PI * 2); g.fill(); g.fillStyle = '#000'; g.font = '900 64px P'; g.fillText(String(i + 1), 110 + i * 210, 172); g.fillStyle = '#fff'; g.font = '900 48px P'; g.fillText(it[0], 110 + i * 210, 270); if (i < 2) { g.fillStyle = '#9aa3ad'; g.font = '900 50px P'; g.fillText('→', 215 + i * 210, 168); } }); g.fillStyle = '#9ff7ff'; g.font = '800 34px P'; g.fillText('깜빡이는 30m 전 · 고속도로 100m 전', 320, 360); }
+  else { g.fillStyle = '#16202c'; g.fillRect(20, 20, 600, 360); g.strokeStyle = '#3d5878'; g.lineWidth = 22; g.beginPath(); g.moveTo(320, 390); g.lineTo(320, 40); g.stroke(); g.fillStyle = '#5ad1ff'; g.beginPath(); g.moveTo(320, 250); g.lineTo(300, 290); g.lineTo(340, 290); g.closePath(); g.fill(); g.font = '800 34px P'; g.fillText('직진 2.4km', 320, 90); }
+  scT.needsUpdate = true; }
+const SH = M.shots;
+const curShot = t => { let s = SH[0]; for (const q of SH) if (t >= q[0]) s = q; return s; };
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+window.seek = async t => {
+  const s = curShot(t), idx = SH.indexOf(s), t1 = idx + 1 < SH.length ? SH[idx + 1][0] : S.total; const u = clamp((t - s[0]) / (t1 - s[0]));
+  const v = M.v; const z = -v * t; const x = keyf(M.lane, t);
+  const dx = (keyf(M.lane, t + 0.05) - keyf(M.lane, t - 0.05)) / 0.1;
+  RIG.position.set(x - 0.4, 1.25 + Math.sin(t * 7) * 0.005, z); RIG.rotation.set(0, -Math.atan2(dx, v) * 0.9, 0);
+  SW.rotation.z = -dx * 0.12;
+  // traffic
+  carA.position.set(-1.8, 0, z + keyf(M.offA, t)); truck.position.set(1.8, 0, z + keyf(M.offT, t)); far1.position.set(-1.8, 0, z - 160 + t * 2);
+  sun.position.set(-40, 60, z + 20); sun.target.position.set(0, 0, z - 10); scene.add(sun.target);
+  // cluster / screen
+  const bl = pick(M.blink, t); const dir = bl ? bl[1] : 0; const on = Math.floor(t * 2.6) % 2 === 0;
+  drawCluster(M.kmh, dir < 0, dir > 0, on); drawScreen(s[3] === 'sum' ? 'sum' : 'nav');
+  stalk.rotation.z = dir < 0 ? 0.25 : dir > 0 ? -0.25 : 0;
+  // camera per shot
+  ck.visible = true; cam.position.set(0, 0, 0); cam.rotation.set(-0.06, 0, 0); cam.fov = 62;
+  const zoomTo = (obj, fov, k, off = V(0, 0, 0)) => { const wp = new THREE.Vector3(); obj.getWorldPosition(wp); const lp = RIG.worldToLocal(wp.clone()); const p = lp.clone().multiplyScalar(0.55 * k).add(off.clone().multiplyScalar(k)); cam.position.copy(p); cam.up.set(0, 1, 0); const look = new THREE.Vector3(); const base = RIG.localToWorld(V(0, -0.06, -1)); look.copy(base).lerp(wp, k); cam.lookAt(look); cam.fov = lerp(62, fov, k); };
+  if (s[3] === 'side') zoomTo(sideMirror, 40, eio((t - s[0]) / 0.5));
+  if (s[3] === 'room' || s[3] === 'room2') zoomTo(roomMirror, 34, eio((t - s[0]) / 0.5));
+  if (s[3] === 'head') { const k = eio((t - s[0]) / 0.6) * (1 - eio((t - (t1 - 0.5)) / 0.5)); cam.rotation.set(-0.08, lerp(0, 1.75, k), 0); cam.position.set(lerp(0, 0.05, k), 0, lerp(0, 0.05, k)); cam.fov = 66; }
+  if (s[3] === 'sum') zoomTo(screen, 64, eio((t - s[0]) / 0.7), V(0, 0.02, 0.12));
+  cam.updateProjectionMatrix();
+  // mirrors render
+  ck.visible = false; mcS.updateMatrixWorld(); mcR.updateMatrixWorld();
+  renderer.setRenderTarget(rtS); renderer.render(scene, mcS); renderer.setRenderTarget(rtR); renderer.render(scene, mcR); renderer.setRenderTarget(null);
+  ck.visible = true;
+  renderer.render(scene, cam);
+  // overlays
+  const hp = pick(S.hud, t); const he = $('hud');
+  if (hp && hp[1]) { if (he.dataset.h !== hp[1]) { he.innerHTML = hp[1]; he.dataset.h = hp[1]; } he.className = hp[2] ? 'warn' : ''; const a = t - hp[0]; he.style.opacity = clamp(a / 0.12) * (0.88 + 0.12 * Math.sin(t * 9)); he.style.top = (hp[3] || 640) + 'px'; he.style.transform = `translateY(${(1 - ease(a / 0.25)) * 30}px)`; } else he.style.opacity = 0;
+  const zl = pick(S.zoom, t); const ze = $('zoomlab'); if (zl && zl[1]) { ze.textContent = zl[1]; ze.style.opacity = clamp((t - zl[0]) / 0.1); } else ze.style.opacity = 0;
+  let fa = 0; for (const q of SH) { const a = t - q[0]; if (q[0] > 0 && a >= 0 && a < 0.12 && q[4] !== 'nocut') fa = Math.max(fa, 0.3 * (1 - a / 0.12)); } $('flash').style.opacity = fa;
+  $('brand').style.opacity = t >= M.brandT ? clamp((t - M.brandT) / 0.3) : 0;
+  let c = null; for (const q of S.caps) { const a = q[0] + NO; if (t >= a && t < q[2] + NO + 0.15) c = q[1]; }
+  const ce = $('cap'); if (c) { if (ce.dataset.h !== c) { ce.textContent = c; ce.dataset.h = c; } ce.style.opacity = 1; ce.style.transform = 'translateX(-50%) scale(1)'; const w = ce.getBoundingClientRect().width; if (w > 1020) ce.style.transform = `translateX(-50%) scale(${1020 / w})`; } else ce.style.opacity = 0;
+};
+window.ready = async () => { await document.fonts.ready; };
+window.__ok = true;
+</script></body></html>
