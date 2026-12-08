@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:P;src:url(Pretendard-Black.woff2) format("woff2");font-weight:900}
+@font-face{font-family:P;src:url(Pretendard-ExtraBold.woff2) format("woff2");font-weight:800}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#1b2230;font-family:P,sans-serif;color:#fff;word-break:keep-all}
+canvas{position:absolute;inset:0}
+#hud{position:absolute;left:0;right:0;top:260px;text-align:center;font-weight:900;font-size:84px;line-height:1.12;color:#9ff7ff;letter-spacing:-.03em;text-shadow:0 0 18px rgba(80,240,255,.85),0 0 4px #000,0 3px 0 rgba(0,40,60,.8);opacity:0}
+#hud small{display:block;font-size:46px;color:#d8fbff;margin-top:10px}
+#hud.warn{color:#ff7a6a;text-shadow:0 0 18px rgba(255,80,60,.85),0 0 4px #000,0 3px 0 rgba(60,0,0,.8)}
+#cap{position:absolute;left:50%;top:1730px;transform:translateX(-50%);z-index:5;font-size:50px;font-weight:800;white-space:nowrap;background:rgba(0,0,0,.72);padding:12px 30px;border-radius:22px;opacity:0}
+#zoomlab{position:absolute;left:50%;top:230px;transform:translateX(-50%);font-size:52px;font-weight:900;background:#ffd84a;color:#000;padding:12px 32px;border-radius:40px;border:5px solid #000;opacity:0;white-space:nowrap;z-index:4}
+#brand{position:absolute;left:0;right:0;top:1560px;text-align:center;font-size:40px;font-weight:900;color:#fff;-webkit-text-stroke:8px #000;paint-order:stroke fill;opacity:0}
+#flash{position:absolute;inset:0;background:#fff;opacity:0}
+#vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 55%,rgba(0,0,0,.3) 100%)}
+#mframe{position:absolute;left:40px;right:40px;top:420px;height:1060px;border:26px solid #15181d;border-radius:70px;box-shadow:0 0 0 6px #3a3f47,0 0 0 2400px rgba(18,21,26,.94),inset 0 0 60px rgba(0,0,0,.55);opacity:0}
+#mask{position:absolute;inset:0;background:#15181d;opacity:0;-webkit-mask:radial-gradient(#000,#000);}
+.tag{position:absolute;font-weight:900;font-size:58px;padding:8px 22px;border-radius:18px;border:5px solid #000;white-space:nowrap;opacity:0;transform:translate(-50%,-50%)}
+.bad{background:#ff5a4a;color:#fff}.good{background:#32d26a;color:#04210f}
+#onom{position:absolute;font-weight:900;font-size:120px;color:#fff;-webkit-text-stroke:12px #000;paint-order:stroke fill;opacity:0;transform:translate(-50%,-50%) rotate(-8deg)}
+</style>
+<script type="importmap">{"imports":{"three":"./three/build/three.module.js","three/addons/":"./three/examples/jsm/"}}</script>
+</head><body>
+<div id="vig"></div>
+<div id="mframe"></div>
+<div id="hud"></div>
+<div id="zoomlab"></div>
+<div id="t1" class="tag bad"></div>
+<div id="t2" class="tag good"></div>
+<div id="onom"></div>
+<div id="brand">로드로그 · 매일 운전 상식 1개</div>
+<div id="flash"></div>
+<div id="cap"></div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const S = window.SPEC, NO = S.narrOffset, M = S.m;
+const W = 1080, H = 1920;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H); renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.insertBefore(renderer.domElement, document.body.firstChild);
+const cv = renderer.domElement;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0xc9d6e2); scene.fog = new THREE.Fog(0xd5dfe8, 60, 300);
+const cam = new THREE.PerspectiveCamera(62, W / H, 0.02, 700);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a9a8a, 1.5));
+const sun = new THREE.DirectionalLight(0xfff3dc, 1.4); sun.position.set(-40, 60, 20); scene.add(sun);
+const sm = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, ...o });
+const add = (geo, m, x, y, z, p = scene) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); p.add(o); return o; };
+const flat = (w, l, c, x, y, z, basic, p = scene) => { const m = add(new THREE.PlaneGeometry(w, l), basic ? new THREE.MeshBasicMaterial({ color: c }) : sm(c), x, y, z, p); m.rotation.x = -Math.PI / 2; return m; };
+// ===== winter road =====
+const ZA = 200, ZB = -1200, ZL = ZA - ZB, ZM = (ZA + ZB) / 2;
+flat(900, ZL + 400, 0xe9eef3, 0, -0.02, ZM);
+flat(9.6, ZL, 0x50555d, 0, 0, ZM);
+flat(0.16, ZL, 0xffffff, -3.75, 0.01, ZM, true); flat(0.16, ZL, 0xffd23a, -4.6, 0.01, ZM, true);
+for (let z = ZA; z > ZB; z -= 12) flat(0.15, 5, 0xffffff, 0, 0.012, z, true);
+for (let z = ZA; z > ZB; z -= 14) for (const s of [-1, 1]) { const x = s * (9 + Math.abs(Math.sin(z * 0.37)) * 14); add(new THREE.ConeGeometry(1.7, 6, 7), sm(0x4f6e57), x, 3, z); add(new THREE.ConeGeometry(1.2, 2.2, 7), sm(0xf4f7fa), x, 5.4, z); }
+for (let z = ZA; z > ZB; z -= 50) add(new THREE.BoxGeometry(0.2, 7, 0.2), sm(0x8a929c), 5.4, 3.5, z);
+const loader = new GLTFLoader(); const load = f => new Promise(r => loader.load('glb/' + f, g => r(g.scene)));
+const prep = (c, L) => { const bb = new THREE.Box3().setFromObject(c); c.scale.setScalar(L / (bb.max.z - bb.min.z)); c.rotation.y = Math.PI; scene.add(c); return c; };
+const carA = prep(await load('suv.glb'), 4.7);
+const carB = prep(await load('hatchback-sports.glb'), 4.3); carB.rotation.y = 0;
+const carC = prep(await load('sedan.glb').catch(() => load('van.glb')), 4.5); carC.rotation.y = Math.PI;
+// ===== our car rig =====
+const RIG = new THREE.Group(); scene.add(RIG); RIG.add(cam);
+const ck = new THREE.Group(); RIG.add(ck);
+const dk = 0x22262d;
+add(new THREE.BoxGeometry(2.0, 0.08, 1.6), sm(0x8b2d2d, { roughness: 0.45 }), 0.35, -0.55, -1.75, ck).rotation.x = 0.06;
+add(new THREE.BoxGeometry(2.4, 0.4, 0.6), sm(dk, { roughness: 0.6 }), 0.35, -0.62, -1.05, ck);
+add(new THREE.BoxGeometry(0.46, 0.14, 0.12), sm(0x1a1d22), 0, -0.37, -0.82, ck);
+add(new THREE.BoxGeometry(0.08, 1.0, 0.12), sm(dk), -0.96, 0.1, -0.45, ck).rotation.x = 0.5;
+add(new THREE.BoxGeometry(0.08, 1.0, 0.12), sm(dk), 1.66, 0.1, -0.45, ck).rotation.x = 0.5;
+add(new THREE.BoxGeometry(2.6, 0.1, 2.0), sm(0x3a3f47), 0.35, 0.62, 0.4, ck);
+add(new THREE.BoxGeometry(0.1, 0.5, 1.6), sm(0x2c3036), -0.98, -0.65, 0.0, ck); // door
+add(new THREE.BoxGeometry(0.55, 0.15, 0.7), sm(0x2a2d33), 0, -1.05, -0.05, ck); // seat cushion
+const mkTex = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return [c, c.getContext('2d'), t]; };
+const [clC, clX, clT] = mkTex(512, 256);
+add(new THREE.PlaneGeometry(0.38, 0.19), new THREE.MeshBasicMaterial({ map: clT }), 0, -0.37, -0.755, ck);
+const [scC, scX, scT] = mkTex(640, 440);
+const screen = add(new THREE.PlaneGeometry(0.34, 0.234), new THREE.MeshBasicMaterial({ map: scT }), 0.5, -0.4, -0.69, ck); screen.rotation.y = -0.2;
+const SW = new THREE.Group(); SW.position.set(0, -0.56, -0.6); SW.rotation.x = -0.3; ck.add(SW);
+add(new THREE.TorusGeometry(0.19, 0.024, 10, 32), sm(0x15171b, { roughness: 0.5 }), 0, 0, 0, SW);
+add(new THREE.CylinderGeometry(0.06, 0.06, 0.04, 16), sm(0x2a2e35), 0, 0, 0, SW).rotation.x = Math.PI / 2;
+for (const a of [0, Math.PI, -Math.PI / 2]) { const sp = add(new THREE.BoxGeometry(0.16, 0.02, 0.02), sm(0x2a2e35), Math.cos(a) * 0.09, Math.sin(a) * 0.09, 0, SW); sp.rotation.z = a; }
+const skin = sm(0xf1c7a3);
+// ===== driver body (seen in room mirror) =====
+const BODY = new THREE.Group(); ck.add(BODY);
+const sweaterM = sm(0x34405a);
+const [qC, qX, qT] = mkTex(64, 512); qX.fillStyle = '#ff8a2a'; qX.fillRect(0, 0, 64, 512); qX.fillStyle = '#c85f14'; for (let i = 1; i < 12; i++) qX.fillRect(0, i * 42.6 - 3, 64, 6);
+const padM = sm(0xffffff, { map: qT, roughness: 0.6, transparent: true, opacity: 1 });
+const padDk = sm(0x9a4a12, { transparent: true, opacity: 1 });
+const TC = new THREE.Vector3(0, -0.53, 0.06); // torso centre
+const torso = add(new THREE.SphereGeometry(1, 28, 20), sweaterM, TC.x, TC.y, TC.z, BODY); torso.scale.set(0.2, 0.28, 0.12);
+add(new THREE.SphereGeometry(1, 20, 14), sm(0x2d3545), 0, -0.86, -0.08, BODY).scale.set(0.2, 0.1, 0.22);
+add(new THREE.BoxGeometry(0.34, 0.14, 0.5), sm(0x2b3140), 0, -0.9, -0.35, BODY);
+add(new THREE.BoxGeometry(0.52, 0.85, 0.1), sm(0x2a2d33), 0, -0.45, 0.24, BODY); // seat back
+add(new THREE.BoxGeometry(0.3, 0.22, 0.1), sm(0x2a2d33), 0, 0.08, 0.26, BODY); // headrest
+const HEAD = new THREE.Group(); HEAD.position.set(0, -0.03, 0.08); BODY.add(HEAD);
+add(new THREE.CylinderGeometry(0.05, 0.06, 0.14, 12), skin, 0, -0.14, 0.01, HEAD);
+add(new THREE.SphereGeometry(0.11, 24, 18), skin, 0, 0, 0, HEAD);
+add(new THREE.SphereGeometry(0.117, 20, 14, 0, Math.PI * 2, 0, Math.PI / 2.1), sm(0x2b1d16), 0, 0.02, 0.02, HEAD);
+for (const s of [-1, 1]) { add(new THREE.SphereGeometry(0.013, 8, 6), sm(0x111111), s * 0.04, 0.0, -0.103, HEAD); const br = add(new THREE.BoxGeometry(0.04, 0.008, 0.01), sm(0x2b1d16), s * 0.04, 0.032, -0.104, HEAD); br.name = 'brow' + s; }
+const mouthW = add(new THREE.TorusGeometry(0.026, 0.006, 6, 14, Math.PI), sm(0x7a2a2a), 0, -0.052, -0.1, HEAD);
+const mouthS = add(new THREE.TorusGeometry(0.03, 0.006, 6, 14, Math.PI), sm(0x7a2a2a), 0, -0.035, -0.1, HEAD); mouthS.rotation.z = Math.PI;
+const PAD = new THREE.Group(); BODY.add(PAD);
+const padBody = add(new THREE.SphereGeometry(1, 32, 24), padM, TC.x, TC.y, TC.z, PAD); padBody.scale.set(0.28, 0.31, 0.19);
+const collar = add(new THREE.TorusGeometry(0.1, 0.045, 10, 24), padM, 0, TC.y + 0.3, TC.z + 0.01, PAD); collar.rotation.x = Math.PI / 2;
+// arms: shoulder -> hand, rebuilt each frame
+const armM = sm(0xff8a2a, { roughness: 0.6 });
+const arms = [0, 1].map(() => add(new THREE.CylinderGeometry(1, 1, 1, 12), armM, 0, 0, 0, ck));
+const hands = [0, 1].map(() => { const h = add(new THREE.SphereGeometry(0.042, 12, 10), skin, 0, 0, 0, ck); h.scale.set(1, 1.3, 0.9); return h; });
+const tmpV = new THREE.Vector3();
+function limb(m, a, b, r) { const d = tmpV.copy(b).sub(a); const L = d.length(); m.position.copy(a).addScaledVector(d, 0.5); m.scale.set(r, L, r); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); }
+// belt strap built from segments
+const beltM = sm(0x1c1f24, { roughness: 0.5 }), ghostM = new THREE.MeshBasicMaterial({ color: 0xff3b30, transparent: true, opacity: 0.0 }), okM = new THREE.MeshBasicMaterial({ color: 0x32d26a, transparent: true, opacity: 0.0 });
+const NSEG = 22;
+const mkStrap = (m, w) => Array.from({ length: NSEG }, () => add(new THREE.BoxGeometry(w, 1, 0.012), m, 0, 0, 0, ck));
+const belt = mkStrap(beltM, 0.055), ghost = mkStrap(ghostM, 0.05), glow = mkStrap(okM, 0.075);
+const lap = mkStrap(beltM, 0.055);
+const buckle = add(new THREE.BoxGeometry(0.06, 0.08, 0.03), sm(0x9aa3ad, { metalness: 0.6, roughness: 0.3 }), 0.2, -0.85, 0.0, ck);
+function layStrap(segs, pts) { const c = new THREE.CatmullRomCurve3(pts); for (let i = 0; i < NSEG; i++) { const a = c.getPoint(i / NSEG), b = c.getPoint((i + 1) / NSEG); const d = b.clone().sub(a); const L = d.length(); const s = segs[i]; s.position.copy(a).addScaledVector(d, 0.5); s.scale.set(1, L * 1.08, 1); const up = d.normalize(); const fwd = new THREE.Vector3(0, 0.25, -1).normalize(); const x = new THREE.Vector3().crossVectors(up, fwd).normalize(); const z = new THREE.Vector3().crossVectors(x, up); s.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, up, z)); } }
+// surface point on torso ellipsoid front at (x,y) with extra offset
+function front(x, y, scl, off) { const sx = scl.x, sy = scl.y, sz = scl.z; const u = Math.min(0.98, (x / sx) ** 2 + ((y - TC.y) / sy) ** 2); return new THREE.Vector3(x, y, TC.z - sz * Math.sqrt(1 - u) - off); }
+// ===== rear cabin (seen in room mirror shot) =====
+const REAR = new THREE.Group(); RIG.add(REAR);
+add(new THREE.BoxGeometry(1.7, 0.22, 0.6), sm(0x3a3f47), 0.35, -0.72, 1.45, REAR);
+const rb = add(new THREE.BoxGeometry(1.7, 0.85, 0.16), sm(0x3a3f47), 0.35, -0.25, 1.78, REAR); rb.rotation.x = -0.18;
+add(new THREE.BoxGeometry(2.0, 0.08, 1.0), sm(0x2c3036), 0.35, 0.5, 1.6, REAR);
+add(new THREE.BoxGeometry(0.1, 0.9, 0.1), sm(0x2c3036), -0.75, 0.1, 2.1, REAR); add(new THREE.BoxGeometry(0.1, 0.9, 0.1), sm(0x2c3036), 1.45, 0.1, 2.1, REAR);
+const CS = new THREE.Group(); CS.position.set(0.55, -0.55, 1.5); REAR.add(CS);
+const csM = sm(0x2b2f37, { roughness: 0.7 });
+add(new THREE.BoxGeometry(0.46, 0.75, 0.08), csM, 0, 0.42, 0.18, CS).rotation.x = -0.15;
+for (const s of [-1, 1]) add(new THREE.BoxGeometry(0.07, 0.6, 0.34), csM, s * 0.24, 0.38, 0.05, CS);
+add(new THREE.BoxGeometry(0.46, 0.1, 0.42), csM, 0, 0.05, 0.0, CS);
+const kTor = add(new THREE.SphereGeometry(1, 20, 14), sm(0x7fb6e8), 0, 0.33, 0.05, CS); kTor.scale.set(0.13, 0.17, 0.09);
+const kHead = add(new THREE.SphereGeometry(0.095, 20, 16), skin, 0, 0.62, 0.06, CS);
+add(new THREE.SphereGeometry(0.1, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2), sm(0x3b2a20), 0, 0.64, 0.08, CS);
+for (const s of [-1, 1]) { const e = add(new THREE.SphereGeometry(0.012, 8, 6), sm(0x111111), s * 0.033, 0.635, -0.025, CS); }
+const kSmile = add(new THREE.TorusGeometry(0.025, 0.005, 6, 12, Math.PI), sm(0x7a2a2a), 0, 0.6, -0.03, CS); kSmile.rotation.z = Math.PI;
+const kLeg = add(new THREE.BoxGeometry(0.2, 0.09, 0.26), sm(0x5d6f8a), 0, 0.14, -0.15, CS);
+const kPad = add(new THREE.SphereGeometry(1, 20, 14), sm(0xff8a2a, { transparent: true, opacity: 1, roughness: 0.6 }), 0, 0.33, 0.04, CS); kPad.scale.set(0.19, 0.22, 0.15);
+const strapM = sm(0xd23b3b);
+const kStraps = [-1, 1].map(s => { const st = add(new THREE.BoxGeometry(0.035, 0.3, 0.012), strapM, s * 0.06, 0.34, -0.06, CS); return st; });
+const kBuck = add(new THREE.BoxGeometry(0.06, 0.04, 0.02), sm(0x9aa3ad), 0, 0.24, -0.07, CS);
+const blanket = add(new THREE.BoxGeometry(0.4, 0.42, 0.03), sm(0xffd26a, { roughness: 0.95 }), 0, 0.26, -0.16, CS); blanket.rotation.x = 0.25;
+const bl2 = add(new THREE.BoxGeometry(0.4, 0.03, 0.3), sm(0xffd26a, { roughness: 0.95 }), 0, 0.17, -0.25, CS);
+// ===== side cutaway studio (scene2) =====
+const scene2 = new THREE.Scene(); scene2.background = new THREE.Color(0x1f2733);
+scene2.add(new THREE.HemisphereLight(0xffffff, 0x445566, 1.7)); const s2l = new THREE.DirectionalLight(0xffffff, 1.2); s2l.position.set(1, 2, 3); scene2.add(s2l);
+const cam2 = new THREE.PerspectiveCamera(36, W / H, 0.05, 50); cam2.position.set(0.18, 0.36, 2.35); cam2.lookAt(0.18, 0.33, 0);
+const grid = new THREE.GridHelper(4, 40, 0x3a4658, 0x2c3544); grid.rotation.x = Math.PI / 2; grid.position.z = -0.5; scene2.add(grid);
+add(new THREE.BoxGeometry(0.55, 0.12, 0.5), sm(0x3b404a), 0.12, -0.02, 0, scene2);
+const sb = add(new THREE.BoxGeometry(0.1, 0.85, 0.5), sm(0x3b404a), -0.2, 0.45, 0, scene2); sb.rotation.z = 0.18;
+const MAN = new THREE.Group(); scene2.add(MAN);
+const manM = sm(0xc9d2dc, { transparent: true, opacity: 0.55, roughness: 0.5 });
+const mPelvis = add(new THREE.SphereGeometry(1, 24, 16), manM, 0.02, 0.15, 0, MAN); mPelvis.scale.set(0.15, 0.12, 0.17);
+const UP = new THREE.Group(); UP.position.set(-0.04, 0.2, 0); MAN.add(UP);
+const mTorso = add(new THREE.SphereGeometry(1, 24, 16), manM, 0.0, 0.26, 0, UP); mTorso.scale.set(0.12, 0.27, 0.17);
+add(new THREE.SphereGeometry(0.1, 20, 16), manM, 0.03, 0.66, 0, UP); add(new THREE.CylinderGeometry(0.045, 0.05, 0.14, 12), manM, 0.02, 0.55, 0, UP);
+const thigh = add(new THREE.BoxGeometry(0.42, 0.13, 0.3), manM, 0.27, 0.13, 0, MAN);
+const shin = add(new THREE.BoxGeometry(0.11, 0.42, 0.28), manM, 0.48, -0.1, 0, MAN);
+const bone = add(new THREE.TorusGeometry(0.075, 0.022, 10, 24), sm(0xf3ead2, { emissive: 0x332a10 }), 0.04, 0.13, 0, MAN); bone.scale.set(1, 0.8, 1);
+const boneRing = add(new THREE.TorusGeometry(0.13, 0.008, 8, 40), new THREE.MeshBasicMaterial({ color: 0x32d26a, transparent: true, opacity: 0 }), 0.06, 0.12, 0.2, MAN);
+const bellyRing = add(new THREE.SphereGeometry(0.09, 20, 14), new THREE.MeshBasicMaterial({ color: 0xff3b30, transparent: true, opacity: 0 }), 0.12, 0.33, 0.0, MAN);
+const padS = add(new THREE.SphereGeometry(1, 24, 16), sm(0xff8a2a, { transparent: true, opacity: 0.5, roughness: 0.6, depthWrite: false }), 0.0, 0.25, 0, UP); padS.scale.set(0.2, 0.33, 0.21);
+const padP = add(new THREE.SphereGeometry(1, 24, 16), sm(0xff8a2a, { transparent: true, opacity: 0.5, roughness: 0.6, depthWrite: false }), 0.04, 0.14, 0, MAN); padP.scale.set(0.2, 0.12, 0.2);
+const lapS = add(new THREE.BoxGeometry(0.035, 0.065, 0.42), sm(0x15171b), 0.2, 0.12, 0, MAN);
+const lapGlow = add(new THREE.BoxGeometry(0.05, 0.085, 0.43), new THREE.MeshBasicMaterial({ color: 0x32d26a, transparent: true, opacity: 0 }), 0.2, 0.12, 0, MAN);
+const shS = add(new THREE.BoxGeometry(0.03, 1, 0.07), sm(0x15171b), 0, 0, 0.1, scene2);
+// ===== helpers =====
+const ease = p => p < 0 ? 0 : p > 1 ? 1 : 1 - Math.pow(1 - p, 3);
+const eio = p => p < 0 ? 0 : p > 1 ? 1 : p * p * (3 - 2 * p);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, u) => a + (b - a) * u;
+const $ = id => document.getElementById(id);
+const pick = (arr, t) => { let r = null; for (const q of arr) if (t >= q[0]) r = q; return r; };
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+await document.fonts.load('900 40px P');
+function drawCluster(spd) { const g = clX; g.fillStyle = '#05070a'; g.fillRect(0, 0, 512, 256); g.textAlign = 'center';
+  g.strokeStyle = '#2a3442'; g.lineWidth = 6; g.beginPath(); g.arc(256, 150, 95, Math.PI * 0.8, Math.PI * 2.2); g.stroke(); g.strokeStyle = '#5ad1ff'; g.beginPath(); g.arc(256, 150, 95, Math.PI * 0.8, Math.PI * (0.8 + 1.4 * spd / 140)); g.stroke();
+  g.fillStyle = '#fff'; g.font = '900 76px P'; g.fillText(Math.round(spd), 256, 170); g.font = '800 26px P'; g.fillStyle = '#9aa3ad'; g.fillText('km/h', 256, 205); clT.needsUpdate = true; }
+function drawScreen(mode, k) { const g = scX; g.fillStyle = '#0d1520'; g.fillRect(0, 0, 640, 440); g.textAlign = 'left';
+  if (mode === 'sum') { const items = [['패딩 벗고 매기', '못 벗으면 지퍼 열기'], ['아래 띠는 골반뼈', '배 ✕'], ['어깨띠 한 번 당기기', '느슨한 곳 없게'], ['패딩·담요는 띠 위에', '아이도 똑같이']];
+    items.forEach((it, i) => { const a = clamp((k - i * 0.12) / 0.15); if (a <= 0) return; g.globalAlpha = a; const y = 30 + i * 102; g.fillStyle = '#32d26a'; g.beginPath(); g.arc(52, y + 42, 32, 0, Math.PI * 2); g.fill(); g.fillStyle = '#04210f'; g.font = '900 40px P'; g.textAlign = 'center'; g.fillText('✓', 52, y + 56); g.textAlign = 'left'; g.fillStyle = '#fff'; g.font = '900 44px P'; g.fillText(it[0], 100, y + 44); g.fillStyle = '#9ff7ff'; g.font = '800 28px P'; g.fillText(it[1], 102, y + 82); g.globalAlpha = 1; }); }
+  else { g.fillStyle = '#16202c'; g.fillRect(20, 20, 600, 400); g.strokeStyle = '#3d5878'; g.lineWidth = 22; g.beginPath(); g.moveTo(320, 430); g.lineTo(320, 40); g.stroke(); g.fillStyle = '#5ad1ff'; g.beginPath(); g.moveTo(320, 270); g.lineTo(300, 310); g.lineTo(340, 310); g.closePath(); g.fill(); g.font = '800 34px P'; g.textAlign = 'center'; g.fillText('직진 1.8km', 320, 90); }
+  scT.needsUpdate = true; }
+const SH = M.shots;
+const curShot = t => { let s = SH[0]; for (const q of SH) if (t >= q[0]) s = q; return s; };
+const tagAt = (el, txt, x, y, a, sc = 1) => { if (el.textContent !== txt) el.textContent = txt; el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.opacity = a; el.style.transform = `translate(-50%,-50%) scale(${sc})`; };
+window.seek = async t => {
+  const s = curShot(t), idx = SH.indexOf(s), t1 = idx + 1 < SH.length ? SH[idx + 1][0] : S.total; const lt = t - s[0];
+  const v = M.v; const z = -v * t;
+  RIG.position.set(-1.8 - 0.4, 1.25 + Math.sin(t * 7) * 0.006, z); RIG.rotation.set(0, 0, 0);
+  carA.position.set(-1.8, 0, z - 26 - Math.sin(t * 0.4) * 3); carB.position.set(1.8, 0, z - 90 + ((t * 30) % 260)); carC.position.set(-1.8, 0, z + 30 + Math.sin(t * 0.3) * 4);
+  sun.position.set(-40, 60, z + 20); sun.target.position.set(0, 0, z - 10); scene.add(sun.target);
+  drawCluster(M.kmh + Math.sin(t * 0.7) * 1.5); drawScreen(s[1] === 'sum' ? 'sum' : 'nav', clamp((t - s[0] - 0.4) / 0.9));
+  // ---- driver state ----
+  const off = clamp((t - M.padOff[0]) / (M.padOff[1] - M.padOff[0])); const pk = eio(off); // 0 padding on, 1 off
+  const pad = 1 - pk; const gapA = t >= M.gap && t < M.padOff[0] ? eio((t - M.gap) / 0.4) : 0; padM.opacity = padDk.opacity = (1 - clamp(pk * 1.4)) * (1 - 0.55 * gapA); padM.depthWrite = gapA < 0.1; PAD.visible = pad > 0.02;
+  mouthW.visible = t < M.padOff[1]; mouthS.visible = !mouthW.visible; HEAD.children.forEach(c => { if (c.name.startsWith('brow')) { c.rotation.z = 0; c.position.y = mouthW.visible ? 0.045 : 0.032; } });
+  PAD.scale.set(lerp(1, 0.75, pk), 1, lerp(1, 0.6, pk)); PAD.position.z = lerp(0, 0.01, pk);
+  armM.color.setHex(pk > 0.5 ? 0x34405a : 0xff8a2a);
+  const breathe = 1 + Math.sin(t * 2.4) * 0.012;
+  const scl = V(0.28 * breathe, 0.31, 0.19 * breathe); const sclB = V(0.2, 0.28, 0.12); padBody.scale.set(0.28 * breathe, 0.31, 0.19 * breathe);
+  const eff = V(lerp(scl.x, sclB.x, pk), lerp(0.31, 0.28, pk), lerp(scl.z, sclB.z, pk));
+  // slack for pull shot
+  const sl = t < M.pull[0] ? 1 : 1 - eio((t - M.pull[0]) / (M.pull[1] - M.pull[0]));
+  const slack = (t >= M.pull[0] - 3.2 && t < M.pull[1] + 0.1 ? sl : (t >= M.pull[1] ? 0 : 0)) * 0.06;
+  const bOff = 0.012 + (t < M.padOff[0] ? 0.008 * (1 + Math.sin(t * 5)) : 0);
+  const ptsOn = [V(-0.19, -0.25, 0.1), front(-0.12, -0.37, eff, bOff), front(-0.04, -0.49, eff, bOff + slack * 0.7), front(0.06, -0.61, eff, bOff + slack), front(0.13, -0.73, eff, bOff), V(0.19, -0.85, 0.0)];
+  layStrap(belt, ptsOn);
+  const ptsBody = [V(-0.19, -0.27, 0.06), front(-0.12, -0.37, sclB, 0.006), front(-0.04, -0.49, sclB, 0.006), front(0.06, -0.61, sclB, 0.006), front(0.13, -0.73, sclB, 0.006), V(0.19, -0.85, 0.0)];
+  layStrap(ghost, ptsBody); layStrap(glow, ptsOn.map(p => p.clone().add(V(0, 0, 0.004))));
+  const gp = gapA * (0.6 + 0.3 * Math.sin(t * 7)); ghostM.opacity = gp;
+  okM.opacity = (t > M.padOff[1] && t < M.padOff[1] + 3.2) ? 0.55 * (0.6 + 0.4 * Math.sin(t * 6)) : (t > M.pull[1] && t < M.pull[1] + 1.6 ? 0.5 : 0);
+  layStrap(lap, [V(-0.24, -0.84, 0.06), V(-0.12, -0.84, lerp(-0.2, -0.13, pk)), V(0.06, -0.84, lerp(-0.2, -0.13, pk)), V(0.19, -0.85, 0.0)]);
+  // arms: hands on wheel (left hand pulls belt during pull)
+  SW.updateMatrixWorld(); const hw = [-1, 1].map(s => SW.localToWorld(V(s * 0.17, 0.08, 0.015))).map(p => ck.worldToLocal(p));
+  let lh = hw[0]; const pp = (t >= M.pull[0] - 0.8 && t < M.pull[1] + 1.0); if (pp) { const a = eio((t - (M.pull[0] - 0.8)) / 0.6) * (1 - eio((t - (M.pull[1] + 0.4)) / 0.6)); const g0 = front(-0.05, -0.5, eff, 0.03); const g1 = front(-0.12, -0.37, eff, 0.04); const gg = g0.clone().lerp(g1, eio((t - M.pull[0]) / (M.pull[1] - M.pull[0]))); lh = hw[0].clone().lerp(gg, a); }
+  const rh = s[1] === 'me' ? V(0.17, -0.8, -0.22) : hw[1]; hands[0].position.copy(lh); hands[1].position.copy(rh);
+  const shL = V(-0.22, -0.3, 0.07), shR = V(0.22, -0.3, 0.07);
+  const ar = lerp(0.075, 0.05, pk);
+  limb(arms[0], shL, lh, ar); limb(arms[1], shR, rh, ar);
+  // ---- room mirror: child ----
+  const kp = eio(clamp((t - M.kid[0]) / 0.9)); kPad.material.opacity = 1 - kp; kPad.visible = kp < 0.99; kPad.scale.set(lerp(0.19, 0.13, kp), lerp(0.22, 0.17, kp), lerp(0.15, 0.09, kp));
+  const st = eio(clamp((t - M.kid[1]) / 0.6)); kStraps.forEach((sp, i) => { sp.visible = st > 0.02; sp.position.z = lerp(-0.12, -0.09, st); sp.scale.y = lerp(0.3, 1, st); }); kBuck.visible = st > 0.5;
+  const bk = eio(clamp((t - M.kid[2]) / 0.8)); blanket.visible = bl2.visible = bk > 0.01; blanket.scale.y = bk; blanket.position.y = 0.26 + (1 - bk) * 0.2; bl2.scale.z = bk;
+  // ---- side studio ----
+  let useS2 = false; const sideMode = s[1];
+  if (sideMode === 'cut' || sideMode === 'pel') {
+    useS2 = true; const padOnS = sideMode === 'cut';
+    padS.visible = padP.visible = padOnS;
+    const br = sideMode === 'cut' ? eio(clamp((t - M.brake) / 0.35)) : 0; // brake lunge
+    MAN.position.x = br * 0.09; UP.rotation.z = -br * 0.28;
+    padS.scale.set(lerp(0.2, 0.15, br), 0.33, 0.21); padP.scale.set(lerp(0.2, 0.15, br), lerp(0.12, 0.1, br), 0.2);
+    let ly, lx, red = 0;
+    if (sideMode === 'cut') { ly = lerp(0.15, 0.31, br); lx = lerp(0.25, 0.17, br); red = br; }
+    else { const d = eio(clamp((t - M.pelDown) / 0.6)); ly = lerp(0.31, 0.1, d); lx = lerp(0.14, 0.2, d); red = 1 - d; boneRing.material.opacity = d * (0.7 + 0.3 * Math.sin(t * 8)); lapGlow.material.opacity = d * 0.6; }
+    if (sideMode === 'cut') { boneRing.material.opacity = 0; lapGlow.material.opacity = 0; }
+    lapS.position.set(lx, ly, 0); lapGlow.position.set(lx, ly, 0);
+    lapS.material.color.setHex(red > 0.5 ? 0xd8302a : 0x15171b);
+    bellyRing.material.opacity = red * (0.35 + 0.25 * Math.sin(t * 10));
+    // shoulder strap from shoulder to lap belt
+    MAN.updateMatrixWorld(); const a = UP.localToWorld(V(padOnS ? 0.1 : 0.05, 0.5, 0)); const b = MAN.localToWorld(V(lx, ly + 0.02, 0));
+    const d = b.clone().sub(a); shS.position.copy(a).addScaledVector(d, 0.5); shS.position.z = 0.12; shS.scale.y = d.length(); shS.rotation.z = Math.atan2(d.y, d.x) - Math.PI / 2;
+    const cz = lerp(1.95, 1.75, eio(lt / 4));
+    cam2.position.set(0.12, 0.36, cz); cam2.lookAt(0.12, 0.33, 0);
+    // tags (project to screen)
+    const pj = p => { const q = p.clone().project(cam2); return [(q.x + 1) / 2 * W, (1 - q.y) / 2 * H]; };
+    const bp = pj(MAN.localToWorld(V(lx, ly, 0.2)));
+    if (sideMode === 'cut') { tagAt($('t1'), '배를 꾹', Math.min(bp[0] + 120, 900), bp[1] - 150, clamp((t - M.brake - 0.35) / 0.2)); $('t2').style.opacity = 0;
+      const on = $('onom'); on.textContent = '끼익!'; on.style.left = '760px'; on.style.top = '560px'; on.style.opacity = clamp((t - M.brake + 0.1) / 0.1) * (1 - clamp((t - M.brake - 1.0) / 0.3)); }
+    else { const d = eio(clamp((t - M.pelDown) / 0.6)); tagAt($('t1'), '배 ✕', Math.min(bp[0] + 150, 940), bp[1] - 60, (1 - d) * clamp(lt / 0.2)); tagAt($('t2'), '골반뼈 ✓', Math.min(bp[0] + 150, 880), bp[1] + 60, clamp((t - M.pelDown - 0.3) / 0.2)); $('onom').style.opacity = 0; }
+  } else { $('t1').style.opacity = 0; $('t2').style.opacity = 0; $('onom').style.opacity = 0; }
+  // ---- camera per shot ----
+  cv.style.transform = ''; $('mframe').style.opacity = 0; BODY.visible = sideMode === 'me';
+  ck.visible = true; REAR.visible = true; cam.up.set(0, 1, 0);
+  HEAD.visible = sideMode === 'me';
+  if (sideMode === 'drive') { cam.position.set(0, 0, 0); cam.rotation.set(-0.08, 0, 0); cam.fov = 64; }
+  if (sideMode === 'me') { const k = eio(lt / 0.5); cam.position.set(0.3, 0.3, -0.56); cam.lookAt(RIG.localToWorld(V(0.0, -0.31, 0.03))); cam.fov = (idx === 0 ? 72 : lerp(80, 72, k)) + Math.sin(t * 1.1) * 0.4; cv.style.transform = 'scaleX(-1)'; $('mframe').style.opacity = 1; }
+  if (sideMode === 'room') { ck.visible = false; const k = eio(lt / 0.5); cam.position.set(0.3, 0.3, -0.5); cam.lookAt(RIG.localToWorld(V(0.55, -0.15, 1.5))); cam.fov = lerp(60, 46, k); cv.style.transform = 'scaleX(-1)'; $('mframe').style.opacity = 1; }
+  if (sideMode === 'sum') { const k = eio(lt / 0.7); const wp = new THREE.Vector3(); screen.getWorldPosition(wp); const lp = RIG.worldToLocal(wp.clone()); const n = V(-Math.sin(0.2), 0, Math.cos(0.2)); const tgt = lp.clone().addScaledVector(n, 0.56).add(V(0, 0.01, 0)); cam.position.copy(V(0, 0, 0).lerp(tgt, k)); const look = RIG.localToWorld(V(0, -0.06, -1)).lerp(wp, k); cam.lookAt(look); cam.fov = 64; }
+  cam.updateProjectionMatrix(); cam2.updateProjectionMatrix();
+  if (useS2) renderer.render(scene2, cam2); else renderer.render(scene, cam);
+  // ---- overlays ----
+  const hp = pick(S.hud, t); const he = $('hud');
+  if (hp && hp[1]) { if (he.dataset.h !== hp[1]) { he.innerHTML = hp[1]; he.dataset.h = hp[1]; } he.className = hp[2] ? 'warn' : ''; const a = t - hp[0]; he.style.opacity = clamp(a / 0.12) * (0.9 + 0.1 * Math.sin(t * 9)); he.style.top = (hp[3] || 260) + 'px'; he.style.transform = `translateY(${(1 - ease(a / 0.25)) * 30}px)`; } else he.style.opacity = 0;
+  const zl = pick(S.zoom, t); const ze = $('zoomlab'); if (zl && zl[1]) { ze.textContent = zl[1]; ze.style.opacity = clamp((t - zl[0]) / 0.1); ze.style.top = (zl[2] || 230) + 'px'; } else ze.style.opacity = 0;
+  let fa = 0; for (const q of SH) { const a = t - q[0]; if (q[0] > 0 && a >= 0 && a < 0.12) fa = Math.max(fa, 0.3 * (1 - a / 0.12)); } $('flash').style.opacity = fa;
+  $('brand').style.opacity = t >= M.brandT ? clamp((t - M.brandT) / 0.3) : 0;
+  let c = null; for (const q of S.caps) { const a = q[0] + NO; if (t >= a && t < q[2] + NO + 0.15) c = q[1]; }
+  const ce = $('cap'); if (c) { if (ce.dataset.h !== c) { ce.textContent = c; ce.dataset.h = c; } ce.style.opacity = 1; ce.style.transform = 'translateX(-50%) scale(1)'; const w = ce.getBoundingClientRect().width; if (w > 1020) ce.style.transform = `translateX(-50%) scale(${1020 / w})`; } else ce.style.opacity = 0;
+};
+window.ready = async () => { await document.fonts.ready; };
+window.__ok = true;
+</script></body></html>
