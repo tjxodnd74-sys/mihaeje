@@ -23,13 +23,14 @@
     [/현재 브라우저에/g, '이 기기에'],
     [/이 브라우저에/g, '이 기기에'],
     [/같은 브라우저로/g, '이 앱으로'],
-    [/로그인 없이 플레이를 시작하세요/g, '로그인 없이 바로 시작하세요']
+    [/로그인 없이 플레이를 시작하세요/g, '로그인 없이 바로 시작하세요'],
+    [/테마 로비/g, '홈']
   ];
   function reword(root) {
     if (!root) return;
     var w = d.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n, t, v;
     while ((n = w.nextNode())) {
-      t = n.nodeValue; if (!t || t.indexOf('브라우저') < 0 && t.indexOf('로그인 없이') < 0) continue;
+      t = n.nodeValue; if (!t || t.indexOf('브라우저') < 0 && t.indexOf('로그인 없이') < 0 && t.indexOf('테마 로비') < 0) continue;
       v = t; for (var i = 0; i < WORDS.length; i++) v = v.replace(WORDS[i][0], WORDS[i][1]);
       if (v !== t) n.nodeValue = v;
     }
@@ -59,8 +60,8 @@
     var app = el('div', 'ah'); app.id = 'appHome';
     app.innerHTML =
       '<section class="ah-view" data-view="home"><div class="ah-chips" role="group" aria-label="분류"></div><div class="ah-hero"></div><div class="ah-daily"></div><div class="ah-rows"></div></section>' +
-      '<section class="ah-view" data-view="book" hidden><h1 class="ah-h1">문제집</h1><p class="ah-sub">이야기 없이 머리만 쓰는 장치 문제예요 한 문제를 풀면 다음 장이 열려요</p><div class="ab-book"></div></section>' +
-      '<section class="ah-view" data-view="record" hidden><h1 class="ah-h1">사건 파일</h1><p class="ah-sub">끝까지 푼 이야기는 사건 파일로 모여요 기록은 이 기기에 저장돼요</p><div class="ah-record"></div></section>' +
+      '<section class="ah-view" data-view="book" hidden><h1 class="ah-h1">문제집</h1><p class="ah-sub">이야기 없이 머리만 쓰는 장치 문제예요. 한 문제를 풀면 다음 장이 열려요. 빨간 점은 푼 문제, 회색 점은 힌트를 보고 푼 문제예요.</p><div class="ab-book"></div></section>' +
+      '<section class="ah-view" data-view="record" hidden><h1 class="ah-h1">사건 파일</h1><p class="ah-sub">끝까지 푼 이야기는 사건 파일로 모여요. 기록은 이 기기에 저장돼요.</p><div class="ah-record"></div></section>' +
       '<section class="ah-view" data-view="settings" hidden><h1 class="ah-h1">설정</h1><div class="ah-set"></div></section>' +
       '<nav class="ah-tabs" aria-label="앱 메뉴">' +
         '<button type="button" data-tab="home" aria-current="page"><i style="--ico:var(--app-ico-home);--ico-on:var(--app-ico-home-on)"></i><span>홈</span></button>' +
@@ -100,7 +101,7 @@
     });
     function soundLabel() {
       var v = set.querySelector('[data-v="sound"]'); if (!v || !audio) return;
-      var st = audio.dataset.musicState; v.textContent = st === 'on' || st === 'playing' ? '켜짐' : '꺼짐';
+      var st = audio.dataset.musicState; v.textContent = st === 'on' || st === 'playing' || st === 'waiting' || st === 'loading' ? '켜짐' : '꺼짐';
     }
     if (audio) new MutationObserver(soundLabel).observe(audio, { attributes: true, attributeFilter: ['data-music-state'] });
     soundLabel();
@@ -136,7 +137,7 @@
         [].forEach.call(dots, function (x, k) { x.classList.toggle('on', k === cur); });
         var f = FEAT[cur], st = readState(f.c);
         playBtn.href = f.c.href;
-        playBtn.lastChild.nodeValue = st && st.started && !st.solved ? '이어하기' : '시작';
+        playBtn.lastChild.nodeValue = st && st.solved ? '다시 하기' : st && st.started ? '이어하기' : '시작';
         tagEl.textContent = st && st.solved ? '종결한 이야기' : f.tag;
       }
       function auto() { clearInterval(timer); timer = setInterval(function () { if (!d.hidden && wrap.hidden && !app.querySelector('[data-view="home"]').hidden) show(cur + 1); }, 6500); }

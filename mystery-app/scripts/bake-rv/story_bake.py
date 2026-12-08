@@ -3,6 +3,7 @@
 import os, shutil, random, numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 import baker, props_bake
+import tags_bake  # 2026-12-08: 둑길 종이컵·301호 가계부/쪽지 상태 그림
 A = '/home/claude/mihaeje-src/mystery-site/web/assets/v2/'
 F_SANS = '/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc'
 def load(rel):
@@ -62,6 +63,7 @@ def run():
     n = notice(rnd, title='철거 안내'); d = ImageDraw.Draw(n)
     baker.bake(img, n, ((8.55 + 1.9) / 100 * W, (41.5 + 4.1) / 100 * H), 3.6 / 100 * W, angle=-1.5, light=(0.18, 0.55), tint=0.35, blur=0.6, shadow=0.3)
     save(img, rel)
+    tags_bake.bank_states(img)  # → bank-cup.webp(김 남) · bank-cup-cold.webp (+ -960)
     # 아파트 현관: 우편함 위 벽 안내문
     rel = 'apartment/entrance.webp'; img = load(rel); W, H = img.size
     n = tape(notice(rnd, w=760, h=380, head=(64, 84, 120), title='관리 안내'), 2)
@@ -72,4 +74,5 @@ def run():
     p = tape(plan(rnd), 1)
     baker.bake(img, p, ((46 + 1.7) / 100 * W, (40 + 3.5) / 100 * H), 3.6 / 100 * W, angle=1, light=(0.25, 0.7), tint=0.3, blur=0.55, shadow=0.35)
     save(img, rel)
+    tags_bake.unit_states(img)  # → unit-book.webp(상자 위 가계부·바닥 쪽지) · unit-book2.webp(+ 랜턴 옆 2009 가계부) (+ -960)
 if __name__ == '__main__': run(); print('story baked')

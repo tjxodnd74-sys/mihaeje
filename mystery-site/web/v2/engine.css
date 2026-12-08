@@ -997,6 +997,9 @@ html[data-case="station"] .prop.kraft>img{position:absolute;width:135cqw;max-wid
 html[data-case="station"] .prop.kraft .kraft-map{left:4.05cqw;top:8.05cqw;width:93.15cqw}
 /* 거울에 비친 뒷면 글씨를 크게 */
 html[data-case="station"] .mirror-glass .mirror-paper{left:16%;top:33%;width:68%;font-size:7cqw;line-height:1.3}
+/* 12-08: 거울 속 종이는 거울 유리 너머로 보이게 — 가장자리 흐림, 유리 색, 볼록면 반사광 */
+html[data-case="station"] .mirror-glass .mirror-paper{background:radial-gradient(ellipse 70% 80% at 50% 45%,rgba(226,222,208,.9),rgba(200,204,200,.78) 70%,rgba(170,180,182,.5));color:#2a3346;border:0;box-shadow:none;border-radius:38%/30%;padding:5% 6%;-webkit-mask:radial-gradient(ellipse 58% 62% at 50% 50%,#000 62%,transparent 100%);mask:radial-gradient(ellipse 58% 62% at 50% 50%,#000 62%,transparent 100%);opacity:.92}
+html[data-case="station"] .mirror-glass .mirror-paper::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(125deg,rgba(255,255,255,.28),rgba(255,255,255,0) 38%);pointer-events:none}
 @media (max-width:640px),(orientation:landscape) and (max-height:500px){html[data-case="station"] .mirror-glass{max-width:290px}}
 /* 휴대폰: 사진 위 손글씨가 작으니 같은 편지를 아래에 크게 */
 html[data-case="station"] .letter-plain{margin:0 0 12px;padding:14px 16px;background:#fbf6e7;border:1px solid var(--paper-line);border-radius:3px;font-family:var(--hand);font-size:22px;line-height:1.5;color:#2f3a7a;word-break:keep-all}
@@ -1180,7 +1183,7 @@ html[data-case="cat-invite"] .gift-chip.placed b{color:#4a4036}
 html[data-case="cat-invite"] .seat-notes-wrap{margin:0 0 12px;background:#fbf6e7;padding:10px 14px;border-radius:3px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 html[data-case="cat-invite"] .seat-notes-head{margin:0 0 6px;font-size:13px;color:#6b5a3e;font-family:var(--sans)}
 html[data-case="cat-invite"] .seat-notes p{font-size:19px;margin:0 0 4px}
-html[data-case="cat-invite"] .seat-btns{display:none}
+html[data-case="cat-invite"] .seat-btns{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 10px}html[data-case="cat-invite"] .seat-btns .chip{display:grid;gap:1px;text-align:center;padding:8px 6px}html[data-case="cat-invite"] .seat-btns small{font-size:13px;opacity:.85}
 @media (max-width:640px),(orientation:landscape) and (max-height:500px){html[data-case="cat-invite"] .seat-btns{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 10px}html[data-case="cat-invite"] .seat-btns .chip{display:grid;gap:1px;text-align:center;padding:8px 6px}html[data-case="cat-invite"] .seat-btns small{font-size:12px;opacity:.85}}
 /* v126 디테일: 사진 다섯 장은 PC에서도 한 줄 · 자리표 종이는 PC에서 조금 작게(선물 줄·확인까지 가깝게) · 놓인 방석은 선물 색 */
 html[data-case="cat-invite"] .photo-tray{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
@@ -1823,6 +1826,7 @@ html[data-case="garage"] .sync-big{margin:10px 0 6px;text-align:center;font-size
 html[data-case="garage"] .sync-big b{font-size:22px}
 html[data-case="garage"] .tri-ico{display:inline-block;width:.75em;height:.75em;vertical-align:-.02em}
 html[data-case="garage"] .paper-table .pt-foot{font-size:13px;color:#615a4b}
+html[data-case="garage"] .paper-table .pt-foot.hand-note{font-size:21px;line-height:1.4;color:#2f3a7a}
 html[data-case="garage"] .chat-time,html[data-case="garage"] .chat-meta,html[data-case="garage"] .chat-meta i{font-size:13px}
 html[data-case="garage"] .disc-pad .ctl.del{display:grid;place-items:center}
 html[data-case="garage"] .disc-pad .ctl.del svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
@@ -2265,6 +2269,7 @@ html[data-case="apartment"] .apt-switches{flex-wrap:wrap;gap:10px}
 html[data-case="apartment"] .apt-switches .switch-plate{width:72px;height:96px}
 html[data-case="apartment"] .apt-switches .switch-plate .tape{font-size:15px;white-space:nowrap}
 @media (max-width:640px),(orientation:landscape) and (max-height:500px){html[data-case="apartment"] .apt-switches{gap:8px}html[data-case="apartment"] .apt-switches .switch-plate{width:88px;height:84px}html[data-case="apartment"] .apt-switches .switch-plate i{bottom:10px;height:36px}}
+html[data-case="apartment"] .apt-switches .switch-plate{width:96px;height:108px}html[data-case="apartment"] .apt-switches .switch-plate .tape{font-size:19px}
 /* 404호 v127 디테일: 사진 위 글자를 실제 이름표 받침에 · 열쇠판 크게 · 휴대폰 글자 크기 · 장면 소품(휴대폰 · 가계부 · 쪽지) */
 html[data-case="apartment"] .mailwall6 .mail-slot{padding:0;border-radius:.4cqw}
 html[data-case="apartment"] .mailwall6 .mail-tag{position:absolute;transform:translate(-50%,-50%);z-index:1;pointer-events:none;font-family:var(--sans);font-weight:800;font-size:2.15cqw;line-height:1.15;letter-spacing:-.02em;white-space:nowrap;color:#262a31;background:linear-gradient(#f6f4ee,#e4e0d4);padding:.3cqw .75cqw;min-width:5.4cqw;text-align:center;border-radius:.25cqw;box-shadow:0 0 0 .12cqw rgba(30,30,30,.55),0 .15cqw .4cqw rgba(0,0,0,.45)}
@@ -2709,7 +2714,7 @@ html[data-case="radio"] .lp-credit{margin:12px 0 0;font-size:13px;color:#b7b0a2}
   html[data-case="radio"] .keyphoto .kp-key,html[data-case="radio"] .patchphoto .jack{pointer-events:none}
   /* 사진을 눌러 본 사람이 고장으로 오해하지 않게: 사진 위에 어디로 누르는지 작게 적어 둔다 */
   html[data-case="radio"] .keyphoto,html[data-case="radio"] .patchphoto{position:relative}
-  html[data-case="radio"] .keyphoto::after{content:"옆 숫자판으로 →";position:absolute;left:4px;right:4px;bottom:6px;z-index:4;text-align:center;font:600 13px/1.3 var(--sans);color:#fff;background:rgba(0,0,0,.62);border-radius:3px;padding:3px 4px;pointer-events:none}
+  html[data-case="radio"] .keyphoto::after{display:none;content:"";position:absolute;left:4px;right:4px;bottom:6px;z-index:4;text-align:center;font:600 13px/1.3 var(--sans);color:#fff;background:rgba(0,0,0,.62);border-radius:3px;padding:3px 4px;pointer-events:none}
   html[data-case="radio"] .patchphoto::after{content:"아래 큰 버튼으로 꽂는다 ↓";position:absolute;right:6px;bottom:6px;z-index:4;font:600 13px/1.3 var(--sans);color:#fff;background:rgba(0,0,0,.62);border-radius:3px;padding:3px 8px;pointer-events:none}
   html[data-case="radio"] .kp-pad{display:grid;grid-template-columns:repeat(3,1fr)}
   html[data-case="radio"] .kp-pad .ctl{font-size:20px}
@@ -2895,3 +2900,11 @@ dialog input:not([type=range]), dialog textarea, #app input:not([type=range]), #
 /* v136 휴대폰 기록 반영: 위 줄 '테마 로비'·힌트 칩·작은 버튼도 엄지로 누를 크기 */
 .v2-back{display:inline-flex;align-items:center;min-height:40px;padding:0 4px}
 .v2-chip{min-height:40px}
+/* 12-08 검토: 사진관 — 눌린 글씨는 잉크가 아니라 종이에 눌린 홈처럼, 라벨은 바랜 손글씨, 흰 불 경고 대비 */
+.envtilt .pressed.lit{color:rgba(70,52,25,.5);font-weight:600;mix-blend-mode:multiply;text-shadow:0 .14cqw 0 rgba(255,248,226,.8),0 -.1cqw .02cqw rgba(0,0,0,.55)}
+html[data-case="studio"] .st-card{background:none!important;box-shadow:none!important;border:0!important;color:rgba(58,42,16,.74);font-family:var(--hand);font-weight:400}
+html[data-case="studio"] .st-print.white .dk-note,html[data-case="studio"] dialog:has(.st-print.white) .dk-note{color:#9b2c1e}
+html[data-case="studio"] .st-ledger p.hand-cell{font-family:var(--hand);color:#2b3570;font-size:20px;line-height:1.4}
+@media (max-width:640px),(orientation:landscape) and (max-height:500px){html[data-case="studio"] .frame-btn{min-width:40px;min-height:40px}}
+html[data-case="laundry"] .v2-doc-body blockquote.me{margin-left:16%;text-align:right;border-left:0;border-right:3px solid #6f8fb8;background:rgba(111,143,184,.12)}
+html[data-case="pet-home"] .rub-read .nw{white-space:nowrap}

@@ -68,7 +68,7 @@ async function station({ mobile = false } = {}) {
     await L.click(page, '구간권 90도 돌리기');
     L.check((await holesNow()) === '3번둘째기둥', 'grille: turned once, right 1, down 1 reads 3번둘째기둥 — ' + (await holesNow()));
     await commit(page);
-    L.check((await status(page)).includes('아무것도') && (await status(page)).includes('번호'), 'grille: old number taken literally points at the platform number — ' + (await status(page)));
+    L.check((await status(page)).includes('아무것도') && (await status(page)).includes('게시물'), 'grille: wrong pillar gives one neutral line — ' + (await status(page)));
     await L.click(page, '2번 승강장'); await commit(page);
     L.check(await dlgHas(page, '2번 승강장, 둘째 기둥'), 'grille solved reveal');
     await shot(page, 'reveal1');
@@ -96,6 +96,7 @@ async function station({ mobile = false } = {}) {
     L.check((await status(page)).includes('비뚤다'), 'mirror: slider middle is not the answer — ' + (await status(page)));
     L.check(await dlgHas(page, '받침대 눈금'), 'mirror: bracket scale shown');
     await L.setRange(page, '사진 기울이기', 65);
+    await L.sleep(300); await shot(page, 'mirror-aligned');
     L.check(await page.evaluate(() => !!document.querySelector('dialog[open] .mirror-glass.aligned') && document.querySelector('dialog[open] .mirror-tilt span').textContent.includes('기울기 7')), 'mirror: shown tick 7 (65) aligns');
     await L.setRange(page, '사진 기울이기', 70);
     L.check(await page.evaluate(() => !!document.querySelector('dialog[open] .mirror-glass.aligned')), 'mirror: red mark tilt aligns');
@@ -305,7 +306,7 @@ async function catInvite({ mobile = false } = {}) {
     await L.click(page, '파란 리본 상자는 소연', { exact: true }); await commit(page);
     L.check((await status(page)).includes('아직 비어'), 'gifts: missing explained');
     await name('노란 리본 상자', '은호'); await name('초록 리본 봉투', '지후'); await name('리본 없는 꽃다발', '미정'); await commit(page);
-    L.check((await status(page)).includes('바닥이 비어'), 'gifts: wrong neutral — ' + (await status(page)));
+    L.check((await status(page)).includes('붙어 있지 않다'), 'gifts: wrong neutral — ' + (await status(page)));
     await name('파란 리본 상자', '지후'); await name('노란 리본 상자', '소연'); await name('초록 리본 봉투', '은호'); await commit(page);
     L.check(await dlgHas(page, '네 사람, 네 색'), 'gifts solved');
     await shot(page, 'cat-gifts-solved');
@@ -313,7 +314,7 @@ async function catInvite({ mobile = false } = {}) {
     L.check((await L.mainText(page)).includes('해가 기울고'), 'closing reveal with X still moves to next scene');
     L.check(!(await page.evaluate(() => [...document.querySelectorAll('.v2-hotspot')].some((b) => b.getAttribute('aria-label') === '평상 차리기'))), 'seats hidden before mailbox');
     // mailbox: 트레이싱지 겹쳐 보기 + 네 자리
-    await hotspot(page, '자물쇠 달린 우체통');
+    await hotspot(page, '봄이의 우체통');
     L.check(await page.evaluate(() => document.querySelectorAll('dialog[open] .paw-book.live .paw-cell').length === 4), 'mailbox: 4 paw prints');
     await L.click(page, '3번째 발도장에 트레이싱지 얹기', { exact: true });
     L.check(await page.evaluate(() => !!document.querySelectorAll('dialog[open] .paw-book.live .paw-cell')[2].querySelector('.tracing')), 'mailbox: tracing laid on print 3');
@@ -339,7 +340,7 @@ async function catInvite({ mobile = false } = {}) {
     await L.click(page, '저녁 일곱 시, 평상으로'); await L.sleep(500);
     L.check((await L.mainText(page)).includes('고양이가 데려온 사람들') && (await L.mainText(page)).includes('딸기 케이크'), 'ending reached (text matches picture)');
     await L.click(page, '평상 밑 봉투의 초대장 읽기');
-    L.check(await dlgHas(page, '다은 씨 이웃이 됐어요'), 'final letter unlocked');
+    L.check(await dlgHas(page, '진짜 이웃이 된 것 같아요'), 'final letter unlocked');
     await L.closeDialog(page);
     await L.click(page, '자료 다시 보기');
     L.check(!(await L.dialogText(page)).includes('아직 읽지 않은'), 'all docs read');
@@ -580,7 +581,7 @@ async function petHome({ mobile = false } = {}) {
     await L.closeDialog(page); await L.sleep(400);
     // v136 새 장치: 연필 문지르기 → 내 휴대폰으로 걸기 (자국 셋 중 다섯 카드에 없는 번호 = 우리 집)
     L.check((await L.mainText(page)).includes('연필꽂이를 내 쪽으로'), 'rub: clinic line changes after the card');
-    await hotspot(page, '접수대 연필꽂이와 노란 표 카드');
+    await hotspot(page, '접수대 연필꽂이');
     L.check(!(await dlgHas(page, '031-047-2816')), 'rub: number not shown before rubbing');
     L.check(await page.evaluate(() => document.querySelector('dialog[open] .rub-phone .rub-call')?.classList.contains('off')), 'rub: call button inside the phone, dim before a full number');
     const call = async () => { await L.click(page, '통화 걸기', { exact: true }); await L.sleep(250); };
@@ -867,9 +868,9 @@ async function garage({ mobile = false } = {}) {
     await L.click(page, '계속'); await L.sleep(300);
     await hotspot(page, '걸려 있는 재킷 세 벌');
     if (mobile) L.check(await page.evaluate(() => { const c = [...document.querySelectorAll('dialog[open] .jackets-wrap .pick-row .chip')].map((b) => b.getBoundingClientRect()); return c.length === 3 && c[1].left - c[0].right >= 4; }), 'jackets: mobile chips have a gap');
-    await L.click(page, '진회색 재킷 칼라 보기', { exact: true }); L.check(await dlgHas(page, '강민호'), 'jackets: collar tag shown'); L.check(!(await dlgHas(page, 'SD카드')), 'jackets: no SD-case giveaway'); await commit(page);
+    await L.click(page, '짙은 회색 재킷 칼라 보기', { exact: true }); L.check(await dlgHas(page, '강민호'), 'jackets: collar tag shown'); L.check(!(await dlgHas(page, 'SD카드')), 'jackets: no SD-case giveaway'); await commit(page);
     L.check((await status(page)).includes('재킷과 다르다'), 'jackets: neutral wrong message');
-    await L.click(page, '회색 재킷 칼라 보기', { exact: true }); await shot(page, 'g-jackets'); await commit(page); L.check(await dlgHas(page, '소매의 반사띠'), 'jackets solved');
+    await L.click(page, '옅은 회색 재킷 칼라 보기', { exact: true }); await shot(page, 'g-jackets'); await commit(page); L.check(await dlgHas(page, '소매의 반사띠'), 'jackets solved');
     await L.closeDialog(page); await L.sleep(300);
     await goPlace(page, '1. 앞마당');
     L.check((await L.mainText(page)).includes('보고만 남았다'), 'yard arrive before report');
@@ -1147,7 +1148,7 @@ async function apartment({ mobile = false } = {}) {
     await L.closeDialog(page); await L.sleep(300);
     L.check(await page.evaluate(() => document.querySelector('.v2-stage')?.dataset.scene === 'bank'), 'wires reveal closes onto the bank');
     L.check(await page.evaluate(() => document.querySelectorAll('.apt-win.on').length === 2), 'bank: living room window on after wires');
-    L.check((await L.mainText(page)).includes('반지하 철문'), 'bank: scene line points to the cellar');
+    L.check((await L.mainText(page)).includes('철문들은'), 'bank: scene line points to the cellar');
     await goPlace(page, '4. 301호'); await L.sleep(300);
     L.check(await page.evaluate(() => !!document.querySelector('.apt-living.on')), '301: living room lamp on after wires');
     L.check(!(await page.evaluate(() => [...document.querySelectorAll('.v2-hotspot')].some((b) => b.getAttribute('aria-label') === '상자 속 타이머 셋'))), 'timers wait for the 2009 book from the cellar');
@@ -1157,7 +1158,7 @@ async function apartment({ mobile = false } = {}) {
     // 새 장치: 뒤편 반지하 철문 (손전등으로 비춰 흔적 찾기 → 맨 오른쪽 B01)
     await goPlace(page, '1. 미루천 둑길'); await L.sleep(300);
     L.check(!(await page.evaluate(() => !!document.querySelector('.apt-phone'))), 'bank: my phone is no longer on the bench');
-    await tapSpot(page, '건물 뒤편 반지하 철문');
+    await tapSpot(page, '건물 뒤편 반지하로 내려가기');
     L.check(!(await L.buttons(page)).includes('창고 열쇠 꽂아 돌리기'), 'cellar: no commit before picking a door');
     const doorBtn = (i) => page.evaluate((i) => { const b = document.querySelectorAll('dialog[open] .cellar-door')[i]; b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, i);
     const cap = () => page.evaluate(() => document.querySelector('dialog[open] .cellar-cap')?.textContent || '');
