@@ -24,7 +24,7 @@ const LEDGER = [
   ['2021/3/19', '미루동 17-4', '정○린', '수취인 불명', '반송 불능 (발신 주소 번짐) · 보관'],
   ['2021/8/11', '미루새길 9, 302호', '박○○', '수취 거절', '발신인에게 반송'],
   ['2022/3/18', '미루동 17-4', '정○린', '수취인 불명', '반송 불능 (발신 우편번호 없음) · 보관'],
-  ['2023/3/17', '미루동 17-4', '정○린', '수취인 불명', '반송 불능 (우편번호 판독 불가) · 보관'],
+  ['2023/3/17', '미루동 17-4', '정○린', '수취인 불명', '반송 불능 (발신 우편번호 판독 불가) · 보관'],
   ['2023/6/2', '미루기록길 12', '미루기록관', '폐문', '발신인에게 반송'],
   ['2024/3/19', '미루동 17-4', '정○린', '수취인 불명', '반송 불능 (발신 주소 일부 찢김) · 보관'],
   ['2025/3/18', '미루동 17-4', '정○린', '수취인 불명', '반송 불능 (발신 우편번호 오기) · 보관'],
@@ -78,7 +78,7 @@ function routeMap() {
   ${pen('M26 20 h14 v15 h-14 z', 0.7)}${t(33, 29, 3.4, '7 세탁소')}
   ${pen('M44 20 h20 v15 h-20 z', 0.7)}${t(54, 27, 3.4, '9 빌라')}${t(54, 32.5, 2.8, '현관')}${pen('M51 35 h6', 1.4)}
   ${pen('M71 20 h16 v15 h-16 z', 0.7)}${t(79, 29, 3.4, '11')}
-  ${road(65, 35, 65, 15)}${road(69, 35, 69, 11)}${road(44, 15, 65, 15)}${road(44, 11, 69, 11)}${t(67, 26, 2.8, '골목', 'middle')}
+  ${road(65, 37, 65, 15)}${road(69, 37, 69, 11)}${road(44, 15, 65, 15)}${road(44, 11, 69, 11)}${t(67, 26, 2.8, '골목', 'middle')}
   ${pen('M29 4 h14 v15 h-14 z', 0.7)}${t(36, 12.5, 3, '9-1 뒤채')}${pen('M43 11.4 v3.2', 2, '', '#2f7a4e')}${t(45, 9, 2.8, '초록 대문', 'start', '#2f7a4e')}
   ${pen('M18 61 V40 H54 V36', 0.7, 'stroke-dasharray="1.6 1.2"', '#b33a28')}${t(52.6, 49, 2.8, '↑ 2019 정 할머니 대문', 'start', '#b33a28')}${t(56, 53.8, 2.8, '(지금 빌라 현관)', 'start', '#b33a28')}
   ${pen('M93 4 v7 M93 4 l-1.6 2.4 M93 4 l1.6 2.4', 0.6)}${t(95.5, 8, 3.4, 'N', 'start')}
@@ -147,8 +147,8 @@ export default {
     paragraphs: [
       '미루우체국은 다음 달 중앙우체국으로 합쳐진다. 구분실 짐을 상자에 담다가 휴대폰이 울렸다. 지난달 퇴임한 봉수 아저씨였다. 이 구역을 38년 돈 사람이다.',
       '반송 보관함 열쇠는 아저씨가 퇴임하면서 가져가 버렸고, 대신 보관함 문에 쪽지를 붙여 놨다고 했다. 맨 아래 칸 묶음 하나만 부탁한다고.',
-      '반송 우편은 보관 기한이 지나면 폐기한다. 그 묶음은 기한을 몇 번이나 넘긴 채 거기 있었다는 뜻이다.',
-      '문자 끝에 한 줄이 더 붙어 있었다. 「올해는 안 왔다. 그게 걸린다.」 뭐가 안 왔다는 건지는 적혀 있지 않았다.',
+      '반송 우편은 보관 기한이 지나면 폐기한다. 그런데 그 묶음은 기한을 몇 번이나 넘기고도 아직 거기 있다고 했다.',
+      '문자 끝에 한 줄이 더 붙어 있었다. 「올해는 안왔다 그게 걸린다」 뭐가 안 왔다는 건지는 적혀 있지 않았다.',
     ],
     cta: '구분실 불 켜기',
   },
@@ -190,7 +190,7 @@ export default {
       unlockedBy: 'rack',
       focusX: 62,
       arrive: (S) => (S.solved.includes('staffbox')
-        ? '맨 끝 사물함 문이 반쯤 열려 있다 빠진 방향 자물쇠는 고리에 걸어 뒀다 아저씨 우비는 그대로 걸려 있다'
+        ? '빠진 방향 자물쇠는 고리에 걸어 뒀다 사물함 안은 비었다 아저씨 우비는 그대로 걸려 있다'
         : '휴게실엔 아직 아저씨 우비가 걸려 있다 줄지어 선 사물함 중 맨 끝 칸에만 자물쇠가 달려 있고, 이름표 자리는 비어 있다'),
       hotspots: [
         { id: 'route', x: 68, y: 30, label: '못에 걸린 순로표', kind: 'doc', doc: 'route' },
@@ -212,7 +212,7 @@ export default {
           ? '초록 대문이 한 뼘 열려 있다 문틈 안쪽 마루에서 할머니가 빈 봉투와 볼펜을 들고 기다린다'
           : S.solved.includes('oldbox')
             ? '녹슨 우편함 뚜껑이 열린 채 흔들린다 초록 대문 안쪽에서 라디오 소리가 작게 난다'
-            : '토요일 오후 미루새길 9는 3층짜리 빌라다 그 뒤 골목 끝에 녹슨 초록 대문이 있고, 대문 옆 기둥엔 페인트가 벗겨진 우편함이 하나 붙어 있다'),
+            : '토요일 오후 미루새길 9는 3층짜리 빌라다 그 뒤 골목으로 들어서면 감나무 아래 칠이 벗겨진 초록 대문이 있고, 대문 옆 기둥엔 페인트가 벗겨진 우편함이 하나 붙어 있다'),
       // 할머니를 만난 뒤엔 초록 대문 오른쪽 문짝이 안으로 한 뼘 열리고 문틈으로 안채 불빛·마루가 보인다 (PIL로 그린 조각, 그림 픽셀 455~535, 365~570)
       get overlays() { return (stateNow().read || []).includes('haerin') ? [{ x: 44.43, y: 53.05, w: 7.81, h: 29.8, cls: 'le-gate', html: `<img src="${P}props/alley-gate-open.webp" alt="" style="${OV_IMG}">` }] : []; },
       hotspots: [
@@ -232,7 +232,7 @@ export default {
       title: '봉수 아저씨 문자',
       kind: '오늘 저녁',
       html: `<div class="chat"><div class="chat-head"><span class="chat-back">‹</span><b>김봉수 주무관님</b><span class="chat-icons">☰</span></div><div class="chat-date">2026년 11월 20일 금요일</div>
-<div class="chat-row them"><span class="chat-avatar">봉</span><div class="chat-col"><span class="chat-name">김봉수 주무관님</span><div class="chat-bubble">재희야 정리 하냐</div><div class="chat-bubble">반송함 맨아래칸 묶음 그거 하나만 부탁하자</div><div class="chat-bubble">번호는 문에 쪽지 붙여놨다 열쇠는 내가 들고 나와버렸네 미안</div></div><span class="chat-time">오후 6:41</span></div>
+<div class="chat-row them"><span class="chat-avatar">봉</span><div class="chat-col"><span class="chat-name">김봉수 주무관님</span><div class="chat-bubble">재희야 정리 하냐</div><div class="chat-bubble">반송함 맨아래칸 묶음 그거 하나만 부탁하자</div><div class="chat-bubble">열쇠는 내가 들고 나와버렸네 미안 비상 번호는 문에 쪽지 붙여놨다</div><div class="chat-bubble">올해는 안왔다 그게 걸린다</div></div><span class="chat-time">오후 6:41</span></div>
 <div class="chat-row me"><span class="chat-meta">오후 6:43</span><div class="chat-bubble">무슨 묶음인데요?</div></div>
 <div class="chat-row them"><span class="chat-avatar">봉</span><div class="chat-col"><span class="chat-name">김봉수 주무관님</span><div class="chat-bubble">편지 다섯통</div><div class="chat-bubble">내가 못 한 거다 주인 찾아줘라</div><div class="chat-bubble">뜯지는 말고</div></div><span class="chat-time">오후 6:44</span></div>
 <div class="chat-row them"><span class="chat-avatar">봉</span><div class="chat-col"><span class="chat-name">김봉수 주무관님</span><div class="chat-bubble">올해는 안왔다</div><div class="chat-bubble">그게 걸린다</div></div><span class="chat-time">오후 6:52</span></div>
@@ -276,12 +276,12 @@ export default {
     photo: {
       title: '벽의 단체 사진',
       kind: '액자 아래 글씨',
-      html: `<figure class="prop photoframe"><img src="${P}props/photo.webp" alt="빨간 오토바이 앞에 나란히 선 집배원들, 액자" decoding="async"></figure><p>2009년 미루우체국 집배원들이 빨간 오토바이 앞에 나란히 섰다 오른쪽 끝 사람은 액자 틀에 반쯤 가렸다 사진이 작아 얼굴은 잘 안 보인다 액자 밑에 누가 매직으로 덧써 놨다 「38년 · 10/30 퇴임 · 사물함 비번 아무도 모름」</p>`,
+      html: `<figure class="prop photoframe"><img src="${P}props/photo.webp" alt="빨간 오토바이 앞에 나란히 선 집배원들, 액자" decoding="async"></figure><p>2009년 미루우체국 집배원들이 빨간 오토바이 앞에 나란히 섰다 사진이 작아 얼굴은 잘 안 보인다 액자 밑에 누가 매직으로 덧써 놨다 「38년 · 10/30 퇴임 · 사물함 비번 아무도 모름」</p>`,
     },
     notebook: {
       title: '봉수 아저씨의 수첩',
       kind: '맨 끝 사물함 · 업무 수첩 마지막 장들',
-      html: `<blockquote class="hand small">2018/4/2 정 할머니 대문 우편함 자물쇠 고장 둥근 다이얼짜리로 새로 달아 드림 번호는 할머니가 정하심 「내 생일로 해 오른쪽으로 달, 왼쪽으로 날 그래야 그 애도 안 잊지」<br><br>2020/6/20 정 할머니 앞집 헐고 빌라 들어섬 할머니는 뒤채로 전송 신청 받아 줌 대문 우편함은 뒤채 대문 기둥으로 옮겨 달아 드림 우편은 대문 틈으로 넣기로<br><br>2021/3/19 수림에서 정 할머니 앞 편지 보낸 사람 아드님 오정민 씨<br>할머니가 안 받으신다 함 「그 애 편지 받으면 내가 지는 거다」<br>거절 도장을 찍으면 언젠가 이게 돌아갔을 때 아드님이 볼 거다 17-4는 이제 빌라 번지라 불명이 틀린 말도 아니고<br>근데 보내는 사람 칸이 번져서 돌려보낼 데도 없다 그럼 그 도장은 누구 보라고 찍었나<br>솔직히는 내가 거절을 못 찍었다 찍으면 정말 끝나는 것 같아서 보관<br><br>2022/3/18 또 옴 할머니 겉봉만 한참 보시다 그래도 돌려보내라 하심<br><br>2023/3/17 또 옴 아드님은 해마다 3월 똑같은 날에 우체통에 넣는다 도착하는 날은 해마다 다르지만 부치는 날은 안 바뀐다 무슨 날인지는 안 여쭸다<br><br>2024/3/19 2층으로 옮겼다고 겉봉에 써 있다 네 통 겉봉 합치면 주소가 거의 다 나오는데<br>그건 내 일이 아니라고 생각했다<br><br>2025/3/18 다섯 통째 이번엔 우편번호를 잘못 썼다 아드님도 급했나 보다<br><br><b class="pressed">2026년 3월 올해는 안 옴</b><br><br>2026/10/30 퇴임 묶음은 못 버렸다<br><br>2026/11/14 국장님 전화 할머니가 쪽지 두고 가셨단다 나는 이제 우체국 사람이 아니다 재희한테</blockquote><p class="aside">「올해는 안 옴」 줄만 볼펜으로 몇 번이나 덧그어 종이가 패였다</p>`,
+      html: `<blockquote class="hand small">2018/4/2 정 할머니 대문 우편함 자물쇠 고장 둥근 다이얼짜리로 새로 달아 드림 번호는 할머니가 정하심 「내 생일로 해 오른쪽으로 달, 왼쪽으로 날 그래야 그 애도 안 잊지」<br><br>2020/6/20 정 할머니 앞집 헐고 빌라 들어섬 할머니는 뒤채로 전송 신청 받아 줌 대문 우편함은 뒤채 대문 기둥으로 옮겨 달아 드림 우편은 대문 틈으로 넣기로<br><br>2021/3/19 수림에서 정 할머니 앞 편지 보낸 사람 아드님 오정민 씨<br>할머니가 안 받으신다 함 「그 애 편지 받으면 내가 지는 거다」<br>거절 도장을 찍으면 언젠가 이게 돌아갔을 때 아드님이 볼 거다 17-4는 이제 빌라 번지라 불명이 틀린 말도 아니고<br>근데 보내는 사람 칸이 번져서 돌려보낼 데도 없다 그럼 그 도장은 누구 보라고 찍었나<br>솔직히는 내가 거절을 못 찍었다 찍으면 정말 끝나는 것 같아서 보관<br><br>2022/3/18 또 옴 할머니 겉봉만 한참 보시다 그래도 돌려보내라 하심 우편번호만 빠졌지 주소는 다 있다 돌려보낼 수 있었다 또 보관 찍었다<br><br>2023/3/17 또 옴 아드님은 해마다 3월 똑같은 날에 우체통에 넣는다 도착하는 날은 해마다 다르지만 부치는 날은 안 바뀐다 무슨 날인지는 안 여쭸다<br><br>2024/3/19 2층으로 옮겼다고 겉봉에 써 있다 네 통 겉봉 합치면 주소가 거의 다 나오는데<br>그건 내 일이 아니라고 생각했다<br><br>2025/3/18 다섯 통째 이번엔 우편번호를 잘못 썼다 아드님도 급했나 보다 나는 그걸 핑계로 또 보관 찍었다<br><br><b class="pressed">2026년 3월 올해는 안 옴</b><br><br>2026/10/30 퇴임 묶음은 못 버렸다<br><br>2026/11/14 국장님 전화 할머니가 쪽지 두고 가셨단다 나는 이제 우체국 사람이 아니다 재희한테</blockquote><p class="aside">「올해는 안 옴」 줄만 볼펜으로 몇 번이나 덧그어 종이가 패였다</p>`,
     },
     mailboxes: {
       title: '빌라 우편함',
@@ -423,7 +423,7 @@ export default {
       reveal: {
         title: '↑ → ↑ ←',
         text: '자물쇠가 빠졌다 사물함 안은 거의 비었고 업무 수첩 한 권만 세워져 있었다 마지막 장들에 정 할머니 얘기가 띄엄띄엄 적혀 있다',
-        scene: ['아저씨는 「수취 거절」 대신 「수취인 불명」을 찍었다 어차피 아무에게도 돌아가지 않을 편지였는데 그래도 거절은 못 찍었다고 적혀 있었다', '그중 한 줄만 볼펜 자국이 깊었다 「올해는 안 옴」'],
+        scene: ['아저씨는 「수취 거절」 대신 「수취인 불명」을 찍었다 어차피 아무에게도 돌아가지 않을 편지였는데 그래도 거절은 못 찍었다고 적혀 있었다', '그중 한 줄만 볼펜 자국이 깊었다 「올해는 안 옴」', '할머니 집엔 내일 낮에 가 보기로 했다'],
         unlock: 'alley',
         unlockDoc: 'notebook',
       },
@@ -485,7 +485,7 @@ export default {
       hintCode: 'L-S05',
       hints: [
         '한 통에 다 있는 게 아니다 보내는 사람 칸을 다섯 통에서 한 칸씩 모아라',
-        '작년 봉투 우편번호가 왜 안 갔는지는 대장 사유 칸에 있다 도장에 덮인 숫자는 종이 뒤에서 보면 남아 있다 뒤에서 본 글씨는 어떻게 보이는지 생각해라',
+        '작년 봉투 우편번호가 왜 안 갔는지는 대장 처리 칸에 있다 도장에 덮인 숫자는 종이 뒤에서 보면 남아 있다 뒤에서 본 글씨는 어떻게 보이는지 생각해라',
         '35217 · 산장길 31-2 · 2층 · 오정민',
       ],
       initial: () => ({ f: {} }),
@@ -536,8 +536,8 @@ export default {
         const paint = () => {
           const z = env.querySelector('[data-k="zip"]'), a = env.querySelector('[data-k="addr"]'), n = env.querySelector('[data-k="name"]');
           z.textContent = d.f.zip || '　'; z.classList.toggle('blank', !d.f.zip);
-          a.textContent = d.f.lot || d.f.floor ? `수림군 산장면 산장길 ${d.f.lot || '　'}${d.f.floor ? ', ' + d.f.floor : ''}` : '　'; a.classList.toggle('blank', !(d.f.lot || d.f.floor));
-          n.textContent = d.f.name ? `${d.f.name} 님` : '　'; n.classList.toggle('blank', !d.f.name);
+          a.textContent = d.f.lot || d.f.floor ? `수림군 산장면 산장길 ${String(d.f.lot || '').replace(/번지$/, '') || '　'}${d.f.floor ? ', ' + d.f.floor : ''}` : '　'; a.classList.toggle('blank', !(d.f.lot || d.f.floor));
+          n.textContent = d.f.name ? `${d.f.name.replace(/\s*님$/, '')} 님` : '　'; n.classList.toggle('blank', !d.f.name);
         };
         paint();
         wrap.append(env);
@@ -548,7 +548,7 @@ export default {
           const inp = el('input', 'v2-input rf-in'); inp.type = 'text'; inp.value = d.f[id] || ''; inp.setAttribute('aria-label', label); inp.autocomplete = 'off'; inp.spellcheck = false;
           Object.entries(attrs).forEach(([k, v]) => inp.setAttribute(k, v));
           inp.oninput = () => { d.f[id] = inp.value.trim(); paint(); ctx.status?.(''); }; // 다시 고치기 시작하면 지난 오답 문구는 지운다
-          inp.onchange = () => { d.f[id] = inp.value.trim(); };
+          inp.onchange = () => { d.f[id] = inp.value.trim(); save(); };
           // 휴대폰 키보드의 '다음'은 다음 칸으로, 마지막 칸(받는 사람)의 '완료'는 봉투 다 썼다 버튼과 같게
           inp.setAttribute('enterkeyhint', id === 'name' ? 'done' : 'next');
           inp.addEventListener('keydown', (e) => {
@@ -641,7 +641,7 @@ export default {
       check(d) {
         const got = [...d.on].sort().join(',');
         if (got === [...STAMP_ANSWER].sort().join(',')) return { ok: true };
-        return { ok: false, msg: '할머니가 우표를 한참 보더니 고개를 젓는다 「이래서 가겠나」' };
+        return { ok: false, msg: '할머니가 내 얼굴을 보더니 고개를 젓는다 「자네 표정이 영 아니네 다시 봐」' };
       },
       reveal: {
         title: '430원',
@@ -664,7 +664,7 @@ export default {
       '“월요일 아침에 제가 가지러 올게요”',
       '“봉수 씨한테 말해 줘 불명이라고 찍어 준 거 알고 있었다고 고마웠다고”',
       '대문을 나서는데 할머니가 뒤에서 한 번 더 불렀다 “그 우편함 번호 이제 안 바꿀 거야 그 애가 아니까”',
-      '월요일 아침, 대문 틈에 봉투가 꽂혀 있었다 내가 붙인 우표 두 장 옆에 380원짜리가 한 장 더 붙어 있었다 남으면 아깝다던 사람이었다 나는 그 봉투를 수림 가는 자루 맨 위에 넣었다',
+      '월요일 아침, 대문 틈에 봉투가 꽂혀 있었다 처음 봤을 때보다 두툼했다 내가 붙인 우표 두 장 옆에 380원짜리가 한 장 더 붙어 있었다 편지지는 한 장만 쓴다던 사람이었다 나는 그 봉투를 수림 가는 자루 맨 위에 넣었다',
     ],
     afterword: '봉수 아저씨한테 문자를 보냈다 「올해도 왔었대요 할머니가 알고 계셨대요 고마웠대요」 답장은 한 시간 뒤에 왔다 「그래」 그게 다였다',
     unlockDoc: 'final',

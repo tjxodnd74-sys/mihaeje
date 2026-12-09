@@ -236,7 +236,7 @@ export default {
       arrive: (S) => (S.solved.includes('coinroll')
         ? '도현은 박스를 안고 다시 창고로 들어갔다 계산대는 또 비었다 포스 화면엔 아직 도현 이름이 로그인돼 있다'
         : S.solved.includes('magnet')
-          ? '도현은 창고 문간에 기대서 이쪽을 본다 지폐는 포스 아래 돈통에서 오백 원짜리로 바꿔 줬다 딱 자기가 넣은 만큼이 아니면 안 받겠다고 한다'
+          ? '도현은 포스 뒤에서 팔짱을 끼고 이쪽을 본다 지폐는 포스 아래 돈통에서 오백 원짜리로 바꿔 줬다 딱 자기가 넣은 만큼이 아니면 안 받겠다고 한다'
           : '옆 늘봄편의점은 불이 환하다 계산대는 비어 있고 창고에서 박스 끄는 소리만 난다 냉장고 모터가 낮게 운다 계산대 너머 벽에 근무표 화이트보드, 보드 아래 테두리엔 노란 쪽지'),
       hotspots: [
         { id: 'shift', x: 58, y: 31, label: '근무표 화이트보드', kind: 'device', device: 'magnet' },
@@ -279,7 +279,7 @@ export default {
     drum6: {
       title: '6번 문 유리',
       kind: '손을 대 본 것',
-      html: '<p>빈 통인데 유리가 손바닥만큼 따뜻하다 젖은 빨래가 없으니 유리엔 김 한 점 안 서린다 통이 한 바퀴 돌 때마다 텅 빈 소리가 난다 무게 표시는 0.0kg</p><p class="aside">유리에 비친 내 얼굴 뒤로 가게가 텅 비어 있다</p>',
+      html: '<p>빈 통인데 유리가 손바닥만큼 따뜻하다 젖은 빨래가 없으니 유리엔 김 한 점 안 서린다 통이 한 바퀴 돌 때마다 텅 빈 소리가 난다 무게 표시는 0.0kg</p><p class="aside">유리에 비친 내 얼굴 뒤로 4번 이불만 혼자 돈다</p>',
     },
     sign: {
       title: '앞 유리 네온 간판',
@@ -325,7 +325,7 @@ export default {
       title: '엄마와의 통화',
       kind: '2026/11/5 목요일 0시 31분',
       locked: true,
-      html: `<blockquote>"봤냐"</blockquote><blockquote>"봤어 막차 바뀐 거 알았어?"</blockquote><blockquote>"몰랐지 병원 다니느라 정신없었는데 그럼 며칠을 애들이 떨었겠네"</blockquote><blockquote>"엄마 근데 6번 왜 시작한 거야"</blockquote><blockquote>"몇 년 전 겨울에 저 벤치에서 교복 입은 애 하나가 막차 기다리다 떨면서 잠들었어 버스 기사가 흔들어 깨워서 겨우 탔대 그 얘기 듣고 그다음 날부터 돌렸지"</blockquote><blockquote>"니 아빠도 공장 다닐 때 그 막차 탔거든 말하면 니가 전기세 얘기부터 할까 봐 안 했다"</blockquote><blockquote>"월요일 밤은 왜 비었어?"</blockquote><blockquote>"월요일은 하은이가 야간인데 걔는 학생이라 거기까진 부탁을 못 했어 화요일마다 마음에 걸렸다"</blockquote><blockquote>"이제 열두 시 십 분부터 이십 분 저온 관리자로 걸어 놨어 예약은 하루짜리니까 밤마다 내가 걸게 월요일 밤도 빼지 않고"</blockquote><blockquote>"그리고 열두 시 넘으면 뒤쪽에 사람 있다는 거, 정류장 얘기였어?"</blockquote><blockquote>"그럼 뭔 줄 알았냐"</blockquote><blockquote>"도현이한테 오백 원 돌려줘라 한 달 치"</blockquote><blockquote>"벌써 줬어 딱 넣은 만큼만 받겠대서 기록 보고 하나씩 셌어"</blockquote><blockquote>"걔도 참"</blockquote><p>엄마가 웃었다 손목이 아프다면서 한참 웃었다</p>`,
+      html: `<blockquote>"봤냐"</blockquote><blockquote class="me">"봤어 막차 바뀐 거 알았어?"</blockquote><blockquote>"몰랐지 병원 다니느라 정신없었는데 그럼 며칠을 애들이 떨었겠네"</blockquote><blockquote class="me">"엄마 근데 6번 왜 시작한 거야"</blockquote><blockquote>"몇 년 전 겨울에 저 벤치에서 교복 입은 애 하나가 막차 기다리다 떨면서 잠들었어 버스 기사가 흔들어 깨워서 겨우 탔대 그 얘기 듣고 그다음 날부터 돌렸지"</blockquote><blockquote>"니 아빠도 공장 다닐 때 그 막차 탔거든 말하면 니가 전기세 얘기부터 할까 봐 안 했다"</blockquote><blockquote class="me">"월요일 밤은 왜 비었어?"</blockquote><blockquote>"월요일은 하은이가 야간인데 걔는 학생이라 거기까진 부탁을 못 했어 화요일마다 마음에 걸렸다"</blockquote><blockquote class="me">"이제 열두 시 십 분부터 이십 분으로 걸어 놨어 월요일도"</blockquote><blockquote class="me">"그리고 열두 시 넘으면 뒤쪽에 사람 있다는 거, 정류장 얘기였어?"</blockquote><blockquote>"그럼 뭔 줄 알았냐"</blockquote><blockquote>"도현이한테 오백 원 돌려줘라 한 달 치"</blockquote><blockquote class="me">"벌써 줬어 딱 넣은 만큼만 받겠대서 기록 보고 하나씩 셌어"</blockquote><blockquote>"걔도 참"</blockquote><p>엄마가 웃었다 손목이 아프다면서 한참 웃었다</p>`,
     },
   },
 
@@ -333,7 +333,7 @@ export default {
     panel: {
       title: '6번 건조기 패널',
       scene: 'hall',
-      intro: '버튼 일곱 개와 시작 버튼 누른 버튼은 액정에 네 칸까지 찍힌다 시작을 짧게 누르면 일반 운전(동전이 없으면 액정만 지워진다), 꾹 누르고 있으면 관리자 확인이다',
+      intro: '버튼 일곱 개와 시작 버튼이 있다 누른 버튼은 액정에 네 칸까지 찍힌다 시작을 짧게 누르면 일반 운전(동전이 없으면 액정만 지워진다), 꾹 누르고 있으면 관리자 확인이다',
       docs: ['note6', 'sign', 'guide', 'log6'],
       hintCode: 'W-S01',
       hints: [
@@ -352,7 +352,7 @@ export default {
           d.seq.push(b.id); save();
         };
         const wrap = el('div', 'prop dpanel');
-        wrap.innerHTML = `<img src="${P}props/panel.webp" alt="6번 건조기 조작 패널 버튼 일곱 개와 시작 버튼" decoding="async"><div class="lcd${d.err ? ' err' : ''}">${d.err ? 'ERR' : d.seq.length ? d.seq.map((k) => BTN.find((b) => b.id === k).label).join(' ') : 'DRYER 06'}</div>`;
+        wrap.innerHTML = `<img src="${P}props/panel.webp" alt="6번 건조기 조작 패널 버튼 일곱 개와 시작 버튼" decoding="async"><div class="lcd${d.err ? ' err' : ''}">${ctx.S?.solved?.includes('panel') ? 'ADMIN' : d.err ? 'ERR' : d.seq.length ? d.seq.map((k) => BTN.find((b) => b.id === k).label).join(' ') : 'DRYER 06'}</div>`;
         BTN.forEach((b) => {
           // 휴대폰에선 사진 위 버튼이 너무 작아서 글자만 남기고, 아래 큰 버튼으로 누른다
           const x = el(mob ? 'span' : 'button', 'pbtn'); x.style.left = b.x + '%'; x.innerHTML = `<span>${b.label}</span>`;
@@ -488,7 +488,7 @@ export default {
       },
       reveal: {
         title: '딱 넣은 만큼',
-        text: '도현이 동전을 한 줄씩 세더니 웃었다 「맞네요 저도 이렇게까진 안 세 봤는데」 그러고는 계산대 밑에서 접힌 종이를 꺼냈다 「사모님이 이것도 맡기셨어요 무슨 그림인지는 모르겠고」 설비 업체 배관도였다',
+        text: '도현이 동전을 한 줄씩 세더니 웃었다 「맞네요 제 달력에 동그라미 친 거랑 똑같아요」 그러고는 계산대 밑에서 접힌 종이를 꺼냈다 「사모님이 이것도 맡기셨어요 무슨 그림인지는 모르겠고」 설비 업체 배관도였다',
         scene: ['「열두 시 넘었으니까 지금 뒷골목에 가 보시면 되겠네요 저는 가게를 못 비워서요」'],
         unlock: 'alley',
       },
@@ -557,7 +557,7 @@ export default {
     cctv: {
       title: '관리자 단말기 · 뒷골목 카메라',
       scene: 'hall',
-      intro: '월요일 밤 녹화가 10분에 한 장씩 남아 있다 막대를 밀거나 아래 시각을 누르면 화면이 넘어간다 벤치에 사람이 앉아 있는 화면이면 「이 화면 표시」를 눌러 둔다',
+      intro: '단말기엔 녹화가 이틀 치만 남는다 6번이 쉬었던 월요일 밤을 띄웠다 10분에 한 장씩이다 막대를 밀거나 아래 시각을 누르면 화면이 넘어간다 벤치에 사람이 앉아 있는 화면이면 「이 화면 표시」를 눌러 둔다',
       docs: ['bus', 'log6', 'talk'],
       hintCode: 'W-S04',
       hints: [
@@ -664,7 +664,7 @@ export default {
     paragraphs: [
       '하루 종일 오던 비가 밤이 되자 진눈깨비로 바뀌었다 열두 시 십 분, 편의점 문이 열리고 교복 입은 애가 가방을 메고 정류장으로 갔다 뒤로 작업복 차림의 아주머니 한 분, 점퍼 입은 아저씨 한 분',
       '정류장 지붕 위 배기구에서 더운 바람이 내려왔다 빨래 하나 없는 빈 통 바람인데, 진눈깨비 속이라 하얗게 피어올랐다 셋이 벤치에 붙어 앉았다 아저씨가 손을 위로 뻗어 보더니 웃었다 "여기 따뜻하네"',
-      '"원래 열두 시였대요" 편의점 문 앞에 나와 선 도현이 말했다 "막차 바뀌고 나선 애들 나오기 전에 끝나 버린 거죠 저도 그게 이거였는지는 오늘 알았어요"',
+      '"원래 열두 시였대요" 편의점 앞 인도로 나온 도현이 말했다 "막차 바뀌고 나선 애들 나오기 전에 끝나 버린 거죠 저도 그게 이거였는지는 오늘 알았어요"',
       '"엄마도 아직 모를 거야 막차 바뀐 거"',
       '열두 시 반, 막차가 왔다 배기구 바람이 딱 그때 멎었다 아저씨가 버스에 오르면서 빨래방 뒷벽을 한 번 올려다봤다',
     ],

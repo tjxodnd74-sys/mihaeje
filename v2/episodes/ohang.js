@@ -23,7 +23,7 @@ const seedOf = (S) => E[S.profile?.seed ?? 0];
 const dirTxt = (e) => (e.dir === '중앙' ? '가운데' : e.dir + '쪽');
 const TEA_FILL = { blue: '#c9a227', red: '#a3302a', yellow: '#8a4b22', white: '#d8b36a', black: '#3b2418' }; // 숟갈 색 (차 빛깔)
 const brewWant = (S) => { const c = S.profile?.counts || [1, 1, 1, 1, 1]; const m = Math.max(...c); return Object.fromEntries(E.map((e, i) => [e.id, m - c[i]])); };
-const tasteLine = (S) => { const w = brewWant(S); const m = Math.max(...Object.values(w)); const top = E.filter((e) => w[e.id] === m); return top.length === 1 ? `"${top[0].tea} 맛이 제일 세다 숟갈은 맞게 셌네"` : '"고르게 들어갔네 숟갈은 맞게 셌네"'; };
+const tasteLine = (S) => { const w = brewWant(S); const m = Math.max(...Object.values(w)); const top = E.filter((e) => w[e.id] === m); return top.length === 1 ? `"${top[0].tea} 맛이 유독 세다 숟갈은 맞게 셌네"` : '"고르게 들어갔네 숟갈은 맞게 셌네"'; };
 const controlOrder = (id) => { const out = [id]; while (out.length < 5) out.push(CONTROL[out[out.length - 1]]); return out; };
 
 // 할머니 달력: 철은 다섯 (봄 3·4 · 여름 5·6 · 늦여름 7·8 · 가을 9·10 · 겨울 11~2)
@@ -43,12 +43,18 @@ function ledger(S) {
   const photo = { a: Math.min(9, last - 1), m: bs === 'yellow' ? 6 : 8, t: bs === 'yellow' ? '제 빛 차 세 잔째 수박은 안 먹음' : '방학 내내 있음 제 빛 차 세 잔째 수박은 안 먹음', photo: true };
   const pool = [
     { a: 7, m: 12, t: '감기 기운 생강차 안 마시려고 울었음' },
-    { a: 8, m: 3, t: '입학 선물 받으러 옴 유자차 반 잔' },
+    { a: 7, m: 3, t: '입학 선물 받으러 옴 유자차 반 잔' },
     { a: 10, m: 6, t: '기말 끝났다고 옴 오미자차 찬 걸로 두 잔' },
     { a: 11, m: 7, t: '방학 숙제 안 함 대추차 먹고 낮잠' },
     { a: 12, m: 9, t: '추석에 옴 송편만 열 개' },
     { a: 13, m: 2, t: '졸업했다고 옴 쌍화차 노른자는 내가 먹음' },
     { a: 16, m: 4, t: '꽃 보러 왔다가 차 안 마시고 감' },
+    { a: 18, m: 11, t: '수능 끝났다고 옴 생강차 두 잔' },
+    { a: 21, m: 4, t: '휴학했다고 옴 유자차 한 잔 하고 낮잠' },
+    { a: 23, m: 12, t: '첫 월급 받았다고 옴 쌍화차 노른자는 지가 먹음' },
+    { a: 29, m: 9, t: '추석에 잠깐 옴 차는 반 잔' },
+    { a: 36, m: 5, t: '이사했다고 옴 오미자차 한 병 싸 감' },
+    { a: 44, m: 1, t: '오랜만에 옴 대추차 두 잔 말없이 마심' },
   ].filter((x) => SEASON_OF[x.m] !== bs && x.a < last && x.a !== photo.a);
   const rows = [photo, ...pool];
   // 어려서 빠진 철은 나이 상관없는 줄로 채운다 (마지막 방문 전 해부터 거꾸로, 네 살 아래로는 안 내려감)
@@ -107,14 +113,14 @@ function starSvg() {
 
 // 할머니식 풀이 — 이야기용 해석 좋고 나쁜 판정은 없다
 const READ = {
-  blue: { gen: '木 손님은 새 일 얘기를 하러 온다 가게 문 열 때부터 계획부터 꺼내 놓는다 말 끝나면 하나만 골라서 그거부터 하라고 해 준다', me: '뭘 새로 시작할 때 제일 신나는 사람이다 방학 첫날마다 공책부터 새로 샀지 끝까지 쓴 공책은 별로 없었다 그래도 된다 대신 하나는 끝까지 써 봐라', many: '木이 많으면 벌여 놓은 일이 많다 이번 달에 끝낼 거 하나만 정해라', none: '木이 없으면 시작을 미룬다 내일 할 거를 오늘 밤에 적어 두고 자라', tea: '유자차는 신맛이 있어서 오후에 졸릴 때 준다' },
+  blue: { gen: '木 손님은 새 일 얘기를 하러 온다 가게 문 열 때부터 계획부터 꺼내 놓는다 말 끝나면 하나만 골라서 그거부터 하라고 해 준다', me: '뭘 새로 시작할 때 누구보다 신나는 사람이다 방학 첫날마다 공책부터 새로 샀지 끝까지 쓴 공책은 별로 없었다 그래도 된다 대신 하나는 끝까지 써 봐라', many: '木이 많으면 벌여 놓은 일이 많다 이번 달에 끝낼 거 하나만 정해라', none: '木이 없으면 시작을 미룬다 내일 할 거를 오늘 밤에 적어 두고 자라', tea: '유자차는 신맛이 있어서 오후에 졸릴 때 준다' },
   red: { gen: '火 손님은 오면 가게가 시끄러워진다 옆자리 손님한테 말도 먼저 건다 일은 혼자 다 떠안고 와서 지쳐 있을 때가 많다', me: '들어오면 가게가 환해지는 사람이다 손님들이 니 웃는 소리에 한 잔씩 더 시켰다 대신 혼자 다 하려다 지친다 일은 나눠 들어라', many: '火가 많으면 약속을 많이 잡는다 달력에 빈 저녁 하나는 남겨 둬라', none: '火가 없으면 처음엔 말이 없다 세 번째 오는 날부터 말이 많아진다', tea: '오미자차는 찬 걸로 낸다 말 많이 한 날 목에 좋다' },
   yellow: { gen: '土 손님은 남 얘기를 들어 주고 온 사람이다 자기 얘기는 차 다 식을 때쯤에야 꺼낸다 그때까지 기다려 준다', me: '남 얘기를 끝까지 들어 주는 사람이다 손님 하소연을 옆에 앉아 다 듣고 있던 게 너다 네 얘기는 아껴 두는데, 가끔은 꺼내라', many: '土가 많으면 버리는 걸 못 한다 서랍 하나는 비워 둬라', none: '土가 없으면 집에 와도 쉬는 자리가 없다 앉을 의자부터 하나 정해 둬라', tea: '대추차는 뜨겁게 낸다 끼니 거르고 온 손님한테 먼저 준다' },
   white: { gen: '金 손님은 앉자마자 따질 거부터 따진다 틀린 말은 아닌데 듣는 사람이 아프다 다 듣고 나서 한 마디만 줄여 보라고 한다', me: '싫은 건 싫다고 먼저 말하는 사람이다 어릴 때도 싫은 차는 이유를 또박또박 대고 안 마셨다 그 말이 맞을 때가 많다 다만 한 번 숨 고르고 해라', many: '金이 많으면 남한테 바라는 게 많다 그 반만 말해라', none: '金이 없으면 거절을 못 한다 싫은 거 하나는 싫다고 해 봐라', tea: '생강차는 꿀을 많이 탄다 매운 걸 싫어하는 손님도 마신다' },
   black: { gen: '水 손님은 이사 얘기, 회사 옮기는 얘기를 들고 온다 한 군데 오래 못 있는다 지도 펴 놓고 같이 봐 준다', me: '어디 가든 금방 맞춰 들어가는 사람이다 처음 온 동네 애들하고도 하루면 친해졌지 그래도 한자리에 오래 있으면 답답해한다 그럴 땐 좀 걸어라', many: '水가 많으면 밤에 생각이 길어진다 열두 시 넘으면 불 끄고 누워라', none: '水가 없으면 쉬는 날에도 일을 한다 일주일에 한나절은 아무것도 하지 마라', tea: '쌍화차는 달걀 노른자를 띄워 낸다 감기 기운 있는 손님한테 준다' },
 };
 function relationLine(a, b) { // a=내 빛, b=상대 빛
-  if (a === b) return `${byId[a].han} 하나가 제일 많다 좋을 땐 끝까지 가고 아니면 한 번에 무너진다 다른 빛 친구 하나는 곁에 둬라`;
+  if (a === b) return `${byId[a].han} 하나로 쏠려 있다 좋을 땐 끝까지 가고 아니면 한 번에 무너진다 다른 빛 친구 하나는 곁에 둬라`;
   if (NEXT[b] === a) return `${hj(b, '은', '는')} ${hj(a, '을', '를')} 낳는 빛이다 옆에서 챙겨 주는 사람이 있다는 뜻이다 그 사람한테 고맙다는 말은 해라`;
   if (NEXT[a] === b) return `${hj(b, '은', '는')} ${hj(a, '이', '가')} 낳는 빛이다 네가 챙겨 주는 쪽이다 퍼 주다 지치면 가게 와서 한 잔 하고 가라`;
   if (CONTROL[b] === a) return `${hj(b, '은', '는')} ${hj(a, '을', '를')} 누르는 빛이다 남 말에 끌려가는 날이 있다 그런 날엔 네 차를 끓여라`;
@@ -133,7 +139,7 @@ function reading(profile) {
   const max = Math.max(...profile.counts);
   const tops = E.filter((e, i) => profile.counts[i] === max);
   const strong = max >= 3;
-  const topLine = tops.length > 1 ? `제일 많은 빛은 ${tops.map((t) => t.han).join('·')} 같이 많다` : comp.id === seed.id ? `네 빛 ${hj(seed.id, '이', '가')} 제일 많기도 하다` : `제일 많은 빛은 ${hj(comp.id, '이다', '다')}`;
+  const topLine = tops.length > 1 ? `많기로 첫째인 빛은 ${tops.map((t) => t.han).join('·')} ${tops.length > 2 ? '셋이' : '둘이'} 같다` : comp.id === seed.id ? `네 빛 ${hj(seed.id, '이', '가')} 많기로도 첫째다` : `많기로 첫째인 빛은 ${hj(comp.id, '이다', '다')}`;
   return {
     seed, comp, missing, other, tops,
     me: READ[seed.id].me,
@@ -153,8 +159,8 @@ function slipHtml(profile) {
 <div class="pillars">${(profile.pillars || []).map((p) => `<div class="pillar"><small>${p.label}</small><b>${p.text}</b><span>${p.elements.map((i) => E[i].han).join('') || '—'}</span></div>`).join('')}</div>
 <div class="counts">${E.map((e, i) => `<div class="count"><i style="background:${fills[e.id]}"></i><b>${e.han}</b><span>${'●'.repeat(profile.counts[i])}${'○'.repeat(Math.max(0, cols - profile.counts[i]))}</span><small>${profile.counts[i]}</small></div>`).join('')}</div>
 <p class="slip-light">네 빛은 <b style="color:${fills[seed.id] === '#eee8dc' ? '#6b6248' : fills[seed.id]}">${seed.han} ${seed.el} · ${seed.color}색</b> <small>(태어난 날의 천간)</small></p>
-<p class="slip-light">가장 많은 빛은 <b>${r.tops.map((t) => `${t.han} ${t.el}`).join(' · ')}</b>${profile.unknown ? ' <small>(시각을 몰라 시주는 뺐다)</small>' : ' <small>(난 시각은 30분 빼고 셌다 서울 시계가 해보다 30분 빠르다)</small>'}${profile.ambiguous ? ' <small>(절기 바뀌는 날이라 연·월은 미확정)</small>' : ''}</p>
-<div class="slip-reading"><p class="slip-sub">할머니라면 이렇게 읽는다</p><p>${r.me}</p><p>${r.many}</p><p>${r.none}</p><p class="slip-note">좋고 나쁜 건 없다 할머니는 이 빛으로 차를 골랐고, 오늘은 이 빛이 열쇠가 된다 나머지 풀이는 가게 안에 있다</p></div>`;
+<p class="slip-light">많기로 첫째인 빛 <b>${r.tops.map((t) => `${t.han} ${t.el}`).join(' · ')}</b>${profile.unknown ? ' <small>(시각을 몰라 시주는 뺐다)</small>' : ' <small>(난 시각은 30분 빼고 셌다 서울 시계가 해보다 30분 빠르다)</small>'}${profile.ambiguous ? ' <small>(절기 바뀌는 날이라 연·월은 미확정)</small>' : ''}</p>
+<div class="slip-reading"><p class="slip-sub">할머니라면 이렇게 읽는다</p><p>${READ[r.seed.id].gen}</p><p>${r.many}</p><p>${r.none}</p><p class="slip-note">좋고 나쁜 건 없다 할머니는 이 빛으로 차를 골랐고, 오늘은 이 빛이 열쇠가 된다 나머지 풀이는 가게 안에 있다</p></div>`;
 }
 
 // 장치 보상 창은 S를 못 받으므로, 판정할 때 그 사람 몫 글자를 여기 적어 둔다
@@ -183,7 +189,7 @@ export default {
       '할머니가 넘어졌다는 연락은 이모한테서 왔고, 할머니한테서는 문자가 왔다. 가게 좀 봐 달라는 거였다. 찬장 맨 아래 서랍에 둔 걸 꼭 가져오라고.',
       '오행당. 외할머니가 평생 약차를 끓인 가게다. 손님이 오면 생일하고 난 시부터 묻고, 다섯 빛을 세어서 차를 골라 줬다. 예전엔 틈만 나면 거기서 살다시피 했는데, 요 몇 해는 발길이 뜸했다.',
       '열쇠는 늘 두던 데 있다고 했다. 어디였더라, 되물으려는데 할머니 휴대폰이 꺼졌다.',
-      '이모는 전화 끝에 한마디를 덧붙였다. 가게, 이번 달 안에 정리할 거라고. 할머니도 이제 못 한다고.',
+      '이모는 전화 끝에 한마디를 덧붙였다. 가게, 이번 달 안에 정리할 거라고. 할머니도 이제 못 한다고. 할머니가 요 며칠 가게에서 뭘 숨기고 적느라 늦게까지 있었다는 말도 했다.',
       '골목에 비가 조금 왔다. 문 앞 섬돌에 화분 다섯 개가 그대로 있고, 문 옆 살창에 접수표 묶음이 끼워져 있었다. 손님은 먼저 접수표부터 쓴다. 할머니 가게의 규칙이다.',
     ],
     cta: '접수표 쓰기',
@@ -257,7 +263,7 @@ export default {
       image: P + 'front.webp',
       arrive: (S) => S.solved.includes('pots')
         ? '문은 열려 있다 들었다 놓은 화분이 조금 비뚤게 앉아 있다 문에는 할머니가 붙여 둔 종이가 그대로'
-        : '문은 잠겨 있고, 문에는 할머니가 오래전에 붙여 둔 종이가 그대로다 섬돌 위 화분 다섯 처마 끝에서 빗물이 한 방울씩 떨어진다',
+        : '문은 잠겨 있고, 문에는 할머니가 오래전에 붙여 둔 종이가 그대로다 섬돌 위엔 화분이 다섯 처마 끝에서 빗물이 한 방울씩 떨어진다',
       // 할머니 문자는 처음부터 소지품에 있다 (주머니 속 휴대폰은 그림에 없으니 누름 자리를 두지 않는다)
       // 화분 다섯은 그림에서 x 28.3·39.7·50·60.5·71.4 · 잎 y 70~81, 몸통 y 81~92 → 누름 자리는 잎과 몸통을 같이 덮게 y 81 · r 11 (대사창이 떠 있을 땐 대사창이 위, 접히면 화분 몸통도 눌린다) 어느 화분을 눌러도 화분 장치가 열린다
       // 접수표 묶음은 문 오른쪽 살창에 끼워 둔 종이 (그림에 그려 넣음, 가운데 77.3 · 46.5)
@@ -280,7 +286,7 @@ export default {
         ? `${birthSeason(S).tea} 통 뚜껑이 열려 있다 뒷방 열쇠는 내 손에 있다 찬장 칸엔 그릇을 넣고, 그 앞에 주전자와 항아리를 도로 앉혀 뒀다`
         : S.solved.includes('bowls')
           ? '맨 아래 서랍이 열려 있다 뒷방 문은 잠긴 그대로다 오른쪽 선반에는 할머니 차 통이 줄지어 있다'
-          : '불을 켜자 약재 냄새가 먼저 왔다 탁자 위 찻잔 하나에 아직 물기가 있다 할머니가 넘어지던 날 끓이던 차 안쪽 벽 찬장엔 열십자로 칸 다섯이 나 있고, 칸마다 주전자며 항아리가 들어앉았다 그 아래 반닫이 안엔 그릇 다섯이 보자기에 싸여 있다',
+          : '불을 켜자 약재 냄새가 먼저 왔다 탁자 위 찻잔 하나에 아직 물기가 있다 할머니가 넘어지던 날 끓이던 차다 안쪽 벽 찬장엔 열십자로 칸 다섯이 나 있고, 칸마다 주전자며 항아리가 들어앉았다 그 아래 반닫이 안엔 그릇 다섯이 보자기에 싸여 있다',
       hotspots: [
         { id: 'photo', x: 34.4, y: 34.4, label: '벽에 걸린 사진', kind: 'doc', doc: 'oldphoto', r: 9 },
         { id: 'board', x: 91, y: 17, label: '메뉴판', kind: 'doc', doc: 'board' },
@@ -351,7 +357,7 @@ export default {
     notebook: {
       title: '할머니의 풀이 공책',
       kind: '손님 빛 읽는 법',
-      html: (S) => { const r = reading(S.profile || { seed: 0, companion: 0, counts: [1, 1, 1, 1, 1] }); return `<p>접수대 서랍에 있던 공책 할머니가 손님 빛을 읽을 때 보던 것이다 다섯 빛마다 한 장씩, 내 빛 장에는 귀퉁이가 접혀 있다</p><div class="notes-list reading-list">${E.map((e) => `<div class="reading-item${e.id === r.seed.id ? ' mine' : ''}"><b>${e.han} ${e.el} · ${e.color} · ${e.dir} · ${e.season}</b><p>${e.id === r.seed.id ? READ[e.id].me : READ[e.id].gen}</p><p>많으면 — ${READ[e.id].many}</p><p>없으면 — ${READ[e.id].none}</p><p>차 — ${READ[e.id].tea}</p></div>`).join('')}</div><p class="aside">내 빛 장 귀퉁이에 할머니 글씨로 「지원」이라고 적혀 있다 언제 적은 건지 모르겠다</p>`; },
+      html: (S) => { const r = reading(S.profile || { seed: 0, companion: 0, counts: [1, 1, 1, 1, 1] }); return `<p>접수대 서랍에 있던 공책 할머니가 손님 빛을 읽을 때 보던 것이다 다섯 빛마다 한 장씩, 내 빛 장에는 귀퉁이가 접혀 있다</p><div class="notes-list reading-list">${E.map((e) => `<div class="reading-item${e.id === r.seed.id ? ' mine' : ''}"><b>${e.han} ${e.el} · ${e.color} · ${e.dir} · ${e.season}</b><p>${READ[e.id].gen}</p><p>많으면 — ${READ[e.id].many}</p><p>없으면 — ${READ[e.id].none}</p><p>차 — ${READ[e.id].tea}</p></div>`).join('')}</div><p class="aside">내 빛 장 귀퉁이가 접혀 있고 할머니 글씨로 「지원」이라고만 적혀 있다 언제 적은 건지 모르겠다</p>`; },
     },
     memo: {
       title: '찬장에 붙은 메모',
@@ -361,7 +367,7 @@ export default {
     slips: {
       title: '서랍 속 접수표 묶음',
       kind: '할머니 장부 · 달력 한 장',
-      html: (S) => `<figure class="prop slips"><img src="${P}props/slips.webp" alt="집게로 묶은 접수표 묶음" decoding="async"></figure><p>장부라기보다 쪽지 묶음이다 손님 이름 대신 내 이름이 제일 많다 맨 앞에 쪽지 한 장과 할머니 달력 한 장이 같이 물려 있다</p>
+      html: (S) => `<figure class="prop slips"><img src="${P}props/slips.webp" alt="집게로 묶은 접수표 묶음" decoding="async"></figure><p>장부라기보다 쪽지 묶음이다 손님 이름 대신 내 이름이 훨씬 많다 맨 앞에 쪽지 한 장과 할머니 달력 한 장이 같이 물려 있다</p>
 <blockquote class="hand">뒷방 열쇠는 차 통에 넣어 뒀다<br>네가 한 번도 안 온 철의 차다</blockquote>
 <div class="season-cal"><p class="season-head">오행당 철 나누기</p>${[['봄', '3 · 4월'], ['여름', '5 · 6월'], ['늦여름', '7 · 8월'], ['가을', '9 · 10월'], ['겨울', '11 · 12 · 1 · 2월']].map(([n, m]) => `<p><b>${n}</b><span>${m}</span></p>`).join('')}</div>
 <div class="slip-list">${ledger(S).map((x) => `<p><b>${x.a}살 ${x.m}월</b> 지원 ${x.t}</p>`).join('')}</div><p class="aside">묶음 맨 끝엔 아무것도 안 적힌 빈 접수표가 한 장 끼워져 있다 오늘 내가 쓴 접수표가 들어갈 자리다</p>`,
@@ -374,7 +380,7 @@ export default {
     final: {
       title: '접수함 속 접수표',
       kind: '받는 사람: 지원',
-      html: (S) => { const r = reading(S.profile), e = r.seed, bt = birthSeason(S); return `<figure class="prop slips"><img src="${P}props/slips.webp" alt="접수표" decoding="async"></figure><blockquote class="hand">접수 · 2026년 3월<br>받는 사람 지원 · 빛 ${e.han} ${e.el}<br><br>너는 ${r.me}<br>${r.many}<br>${r.none}<br>${r.relation}<br><br>그래서 네 차는 ${e.tea}다 ${r.tea}<br>${e.gift} 챙겨 뒀다 접수함 밑에 있다<br>${e.giftLine}<br><br>네 생일 철엔 너는 한 번도 안 왔다 생일상은 너희 집에서 받았으니까<br>그 철엔 ${bt.tea} 끓여 놓고 기다렸다<br><br>서랍 것은 가게 열쇠 뭉치하고 등기부다<br>이모가 가게 팔자고 한 지 삼 년 됐다<br>그래도 네가 올 거라 생각해서 안 팔았다<br>예전엔 틈만 나면 왔고, 요새는 뜸해도 결국 왔으니까<br><br>${youngOf(S) ? '가게는 네 거다 크면 하고 싶을 때 해라<br>그때까진 열쇠만 갖고 있어라' : '가게는 네 거다 하고 싶으면 해라<br>하기 싫으면 열쇠만 갖고 있어라'}<br>그래도 계절 돌면 한 번씩은 와라<br><br>내일 올 때 차 한 병 달여 와라 할미 식 고름차다<br>네 접수표 다섯 빛 수를 봐라 제일 많은 빛에 나머지 빛을 모자란 만큼 채워 맞춘다<br>한 숟갈이 빛 하나다 차 통은 가게 선반 맨 앞줄에 있다<br><br>등은 끄고 가라 전기세 나온다</blockquote>`; },
+      html: (S) => { const r = reading(S.profile), e = r.seed, bt = birthSeason(S); return `<figure class="prop slips"><img src="${P}props/slips.webp" alt="접수표" decoding="async"></figure><blockquote class="hand">접수 · 2026년 3월<br>받는 사람 지원 · 빛 ${e.han} ${e.el}<br><br>너는 ${r.me}<br>${r.many}<br>${r.none}<br>${r.relation}<br><br>그래서 네 차는 ${e.tea}다 ${r.tea}<br>${e.gift} 챙겨 뒀다 접수함 밑에 있다<br>${e.giftLine}<br><br>네 생일 철엔 너는 한 번도 안 왔다 생일상은 너희 집에서 받았으니까<br>그 철엔 ${bt.tea} 끓여 놓고 기다렸다<br><br>서랍 것은 가게 열쇠 뭉치하고 등기부다<br>이모가 가게 팔자고 한 지 삼 년 됐다<br>그래도 네가 올 거라 생각해서 안 팔았다<br>예전엔 틈만 나면 왔고, 요새는 뜸해도 결국 왔으니까<br><br>${youngOf(S) ? '가게는 네 거다 크면 하고 싶을 때 해라<br>그때까진 열쇠만 갖고 있어라' : '가게는 네 거다 하고 싶으면 해라<br>하기 싫으면 열쇠만 갖고 있어라'}<br>그래도 계절 돌면 한 번씩은 와라<br><br>다음에 나 보러 올 땐 차 한 병 달여 와라 할미 식 고름차다<br>네 접수표 다섯 빛 수를 봐라 점이 많기로 첫째인 빛 수에 나머지 빛을 모자란 만큼 채워 맞춘다<br>한 숟갈이 빛 하나다 차 통은 가게 선반 맨 앞줄에 있다<br><br>등은 끄고 가라 전기세 나온다</blockquote>`; },
     },
   },
 
@@ -595,7 +601,7 @@ export default {
       reveal: {
         title: '내 빛에서 시작해서',
         text: '다섯 번째 등이 켜지자 접수함 뚜껑이 딸깍 열렸다 안에는 접수표가 딱 한 장 받는 사람 칸에 「지원」',
-        scene: ['등 다섯이 별 모양으로 한 바퀴 돌아 다시 내 빛으로 이어졌다 할머니가 손님마다 이걸 해 줬다는 걸, 내 차례가 되어서야 알았다', '접수표 맨 끝에 할머니가 몇 줄 더 적어 놨다 내일 병원 올 때 차를 달여 오라는 얘기다'],
+        scene: ['등 다섯이 별 모양으로 한 바퀴 돌아 다시 내 빛으로 이어졌다 할머니가 손님마다 이걸 해 줬다는 걸, 내 차례가 되어서야 알았다', '접수표 맨 끝에 할머니가 몇 줄 더 적어 놨다 할머니한테 갈 때 차를 달여 오라는 얘기다'],
         unlockDoc: 'final',
         unlock: 'inside',
       },
@@ -609,7 +615,7 @@ export default {
       hintCode: 'O-S05',
       hints: (S) => { const w = brewWant(S); return [
         '숟갈 세는 법은 접수함 속 접수표 맨 끝에 있다 빛마다 몇 개인지는 내 접수표에 있다',
-        '제일 많은 빛 수를 기준으로 다른 빛이 몇씩 모자란지 세어 봐라 차 이름과 빛은 메뉴판에 짝지어 있다',
+        '점이 많기로 첫째인 빛 수를 기준으로 다른 빛이 몇씩 모자란지 세어 봐라 차 이름과 빛은 메뉴판에 짝지어 있다',
         E.filter((e) => w[e.id] > 0).map((e) => `${e.tea} ${w[e.id]}숟갈`).join(' · ') + ' (나머지 통은 안 넣는다)',
       ]; },
       initial: () => ({ spoons: {}, order: [] }),
@@ -664,7 +670,7 @@ export default {
       },
       reveal: {
         title: '할미 식 고름차',
-        text: '주전자에서 김이 오르자 차 냄새가 한데 섞였다 어느 하나가 튀지 않는다',
+        text: '주전자에서 김이 오르자 차 냄새가 한데 섞였다 처음 맡는 냄새인데 낯설지 않다',
         scene: ['보온병에 차를 담고 가게 불을 하나씩 껐다 뒷방 등도 껐다 전기세 나온다고 했으니까'],
         ending: true,
         endingLabel: '다음 날 아침, 병원으로',
@@ -680,7 +686,7 @@ export default {
     paragraphs: (S) => {
       const e = seedOf(S), r = reading(S.profile), bt = birthSeason(S);
       const base = [
-        `병원 앞 매화가 일찍 피어 있었다 보온병엔 어젯밤 할머니 쪽지대로 달인 고름차가 들었다 병실에 들어가 찻잔에 한 잔 따라 드렸다 열쇠 뭉치와 ${js(e.gift, '은', '는')} 가방에 넣어 왔다`,
+        `병원 앞 매화가 일찍 피어 있었다 보온병엔 어젯밤 할머니 쪽지대로 달인 고름차가 들었다 병실에 들어가 찻잔에 한 잔 따라 드렸다 열쇠 뭉치와 등기부, 접수표 묶음, ${js(e.gift, '은', '는')} 가방에 넣어 왔다`,
         '"서랍 것 가져왔냐"',
         '"뒷방까지 가게 해 놓고"',
         '할머니가 웃었다 "니가 길을 잊었나 보려고"',
@@ -713,6 +719,6 @@ export default {
     },
     afterword: (S) => { const e = seedOf(S); return `${js(e.gift, '은', '는')} ${S.choice === 'share' ? e.shopAt : e.homeAt}에 있다 접수표에 적힌 할머니 말대로다 「${e.giftLine}」`; },
     unlockDoc: 'final',
-    next: { href: 'play.html?case=pet-home', title: '첫 번째 보호자', line: '다음은 동물병원 접수대 이야기입니다' },
+    next: { href: 'play.html?case=pet-home', title: '첫 번째 보호자' },
   },
 };

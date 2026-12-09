@@ -65,7 +65,7 @@ const PAWS = {
 };
 function pawShapes(kind) {
   const p = PAWS[kind];
-  const toes = TOES.map((t, i) => (p.bend === i ? [29, 36, 7, 9, 14] : t)).map(([cx, cy, rx, ry, rot]) => (p.dog ? [cx, cy - 2, rx * 1.05, ry * 1.3, rot] : [cx, cy, rx, ry, rot]));
+  const toes = TOES.map((t, i) => (p.bend === i ? [27, 40, 6.5, 8.5, 30] : t)).map(([cx, cy, rx, ry, rot]) => (p.dog ? [cx, cy - 2, rx * 1.05, ry * 1.3, rot] : [cx, cy, rx, ry, rot]));
   return { toes, nick: p.nick, dog: p.dog };
 }
 // 찍힌 도장 한 개 (먹 또는 빨간 잉크)
@@ -108,7 +108,7 @@ function seatChart(d = {}) {
     const who = d[id];
     // 선물을 놓아도 자리 이름은 작게 남는다
     // 빈 방석도 종이색으로 채워 평상 테두리 선이 이름 밑으로 지나가지 않게, 긴 이름(골목 입구 쪽)은 칸 안에 들어가게 조금 작게
-    return `<g class="seat-box${who ? ' named' : ''}" data-seat="${id}" role="button" tabindex="0" aria-label="${label} 방석${who ? ': ' + names[who] : ' (비어 있음)'}"><rect x="${x - 15}" y="${y - 8}" width="30" height="16" rx="5" fill="rgba(255,255,255,.01)"/><rect x="${x - 13}" y="${y - 6}" width="26" height="12" fill="${who ? 'rgba(255,255,255,.7)' : 'rgba(253,252,248,.94)'}"/>${pen(`M${x - 13} ${y - 6} h26 v12 h-26 z`, 1.1)}${who ? txt(x, y - 1.4, 4.7, label, '#6b6157', label.length > 5 ? 24 : 0) + txt(x, y + 4.6, 5, names[who], GIFT_OF[who][1]) : txt(x, y + 1.8, 5, label, ink, label.length > 5 ? 24 : 0)}</g>`;
+    return `<g class="seat-box${who ? ' named' : ''}" data-seat="${id}" role="button" tabindex="0" aria-label="${label} 방석${who ? ': ' + names[who] : ' (비어 있음)'}"><rect x="${x - 15}" y="${y - 8}" width="30" height="16" rx="5" fill="rgba(255,255,255,.01)"/><rect x="${x - 13}" y="${y - 6}" width="26" height="12" fill="${who ? 'rgba(255,255,255,.7)' : 'rgba(253,252,248,.94)'}"/>${pen(`M${x - 13} ${y - 6} h26 v12 h-26 z`, 1.1)}${who ? txt(x, y - 1.4, 4.7, label, '#6b6157', label.length > 5 ? 22 : 0) + txt(x, y + 4.6, 5, names[who], GIFT_OF[who][1]) : txt(x, y + 1.8, 5, label, ink, label.length > 5 ? 22 : 0)}</g>`;
   };
   return `<svg viewBox="0 0 120 100" class="seat-chart" role="img" aria-label="평상 자리표">
    ${pen('M32 34 h56 v32 h-56 z', 1.7)}${pen('M35 40 h50 M35 46 h50 M35 52 h50 M35 58 h50', 0.45)}
@@ -165,7 +165,7 @@ const EP = {
       name: '다은의 포장 가게',
       image: P + 'shop.webp',
       focusX: 36, // 휴대폰 첫 화면에 작업대 띠(x23)와 봄이 목걸이 참(x52)이 같이 보이게 (Pixel 7 폭 기준)
-      arrive: '아침 해가 창턱까지 들어와 있다 봄이는 그 안에 앉아 문 밑 봉투만 보고 있다 목덜미에서 못 듣던 달각 소리가 났다',
+      arrive: (S) => (S.solved.includes('fold') ? '봄이가 창턱에서 내려와 문 앞에 앉았다 어서 골목으로 나가자는 얼굴이다' : '아침 해가 창턱까지 들어와 있다 봄이는 그 안에 앉아 문 밑 봉투만 보고 있다 목덜미에서 못 듣던 달각 소리가 났다'),
       hotspots: [
         { id: 'envelope', x: 82, y: 80, r: 8, label: '문 밑으로 들어온 봉투', kind: 'doc', doc: 'invite' },
         { id: 'charm', x: 52, y: 25, r: 9, label: '봄이 목걸이의 참', kind: 'doc', doc: 'charm' },
@@ -207,7 +207,7 @@ const EP = {
         ? '우체통 문이 열려 있다 봄이가 내 품에서 평상 쪽으로 자꾸 몸을 내민다'
         : '가게 일을 보다 골목 끝에 닿으니 해가 기울고 있었다 평상 위로 전구가 줄줄이 걸려 있고, 빨간 우체통엔 작은 자물쇠가 달려 있다 봄이가 품에서 평상 쪽으로 코를 킁킁댔다'),
       hotspots: [
-        { id: 'mailbox', x: 90, y: 50, r: 9, label: '자물쇠 달린 우체통', kind: 'device', device: 'mailbox' },
+        { id: 'mailbox', x: 90, y: 50, r: 9, label: '봄이의 우체통', kind: 'device', device: 'mailbox' },
         { id: 'chart', x: 60, y: 63, r: 12, label: '평상 차리기', kind: 'device', device: 'seats', visible: (S) => S.solved.includes('mailbox') },
       ],
     },
@@ -222,7 +222,7 @@ const EP = {
     charm: {
       title: '봄이 목걸이의 참',
       kind: '어제 아침엔 없던 것',
-      html: `<figure class="prop collar"><img src="${P}props/collar.webp" alt="청진기, 빵, 꽃 모양 나무 참이 달린 가죽 목걸이" decoding="async"></figure><p>작은 나무 조각 세 개가 가죽 목걸이 고리에 나란히 달려 있다 왼쪽부터 청진기, 빵, 꽃</p><p class="aside">봄이가 작년까지 아침마다 돌던 길도 이런 순서였다</p>`,
+      html: `<figure class="prop collar"><img src="${P}props/collar.webp" alt="청진기, 빵, 꽃 모양 나무 참이 달린 가죽 목걸이" decoding="async"></figure><p>봄이 목의 붉은 산책 줄을 젖히니 안쪽에 가죽 목걸이가 하나 더 있다 풀어서 탁자에 놓았다 작은 나무 조각 세 개가 가죽 목걸이 고리에 나란히 달려 있다 왼쪽부터 청진기, 빵, 꽃</p><p class="aside">봄이가 작년까지 아침마다 돌던 길도 이런 순서였다</p>`,
     },
     vetnote: {
       title: '병원 유리문의 쪽지',
@@ -248,7 +248,7 @@ const EP = {
       title: '평상 밑 봉투의 초대장',
       kind: '받는 사람: 다은',
       locked: true,
-      html: `<figure class="prop envelope"><img src="${P}props/envelope.webp" alt="발도장이 찍힌 봉투" decoding="async"><span class="env-to">다은 앞</span></figure><blockquote class="hand">봄이의 첫 번째 가족 기념일에 초대합니다<br>작년 6월 12일, 봄이는 다은 씨 집으로 갔고<br>우리는 그날부터 다은 씨 이웃이 됐어요<br>봄이 핑계로 매일 가게 앞을 지나가던 건 사실 다은 씨 보려고요<br>이번엔 식탁에 같이 앉아요<br>— 은호, 소연, 지후, 미정</blockquote>`,
+      html: `<figure class="prop envelope"><img src="${P}props/envelope.webp" alt="발도장이 찍힌 봉투" decoding="async"><span class="env-to">다은 앞</span></figure><blockquote class="hand">봄이의 첫 번째 가족 기념일에 초대합니다<br>작년 6월 12일, 봄이는 다은 씨 집으로 갔고<br>우리는 그날부터 다은 씨랑 진짜 이웃이 된 것 같아요<br>봄이 핑계로 매일 가게 앞을 지나가던 건 사실 다은 씨 보려고요<br>이번엔 식탁에 같이 앉아요<br>— 은호, 소연, 지후, 미정</blockquote>`,
     },
   },
 
@@ -256,7 +256,7 @@ const EP = {
     fold: {
       title: '작업대 위 포장지 띠',
       scene: 'shop',
-      intro: '봉투에서 나온 꽃무늬 포장지 띠 칸 경계마다 글자가 반쪽씩 걸려 있다 칸을 누르면 그 칸이 뒤로 접혀 들어가고, 아래 펴기 버튼으로 다시 편다',
+      intro: '봉투에서 나온 물방울무늬 포장지 띠 칸 경계마다 글자가 반쪽씩 걸려 있다 칸을 누르면 그 칸이 뒤로 접혀 들어가고, 아래 펴기 버튼으로 다시 편다',
       docs: ['invite'],
       hintCode: 'C-S05',
       hints: [
@@ -310,7 +310,7 @@ const EP = {
     seasons: {
       title: '창턱의 상자',
       scene: 'alley',
-      intro: '택배 상자를 여니 나무 사진함이 들어 있다 뚜껑 안쪽에 사진 주머니가 다섯 아래 사진을 누르면 왼쪽 빈 주머니부터 꽂히고, 꽂힌 사진을 누르면 빠진다 다 꽂으면 뒷면을 비춰 읽는다',
+      intro: '택배 상자를 여니 나무 사진함이 들어 있다 뚜껑 안쪽에 사진 주머니가 다섯 아래 사진을 누르면 왼쪽 빈 주머니부터 꽂히고, 꽂힌 사진을 누르면 빠진다 주머니 바닥은 얇은 기름종이라 다 꽂으면 뒷면을 빛에 비춰 읽는다',
       docs: ['vetnote'],
       hintCode: 'C-S01',
       hints: [
@@ -412,7 +412,7 @@ const EP = {
         const missing = GIFTS.filter((g) => !d.who[g.id]);
         if (missing.length) return { ok: false, msg: `${missing[0].label} 이름표가 아직 비어 있다` };
         if (GIFTS.every((g) => d.who[g.id] === GIFT_ANSWER[g.id])) return { ok: true };
-        return { ok: false, msg: '바구니를 들어 봤는데 바닥이 비어 있다 쪽지를 다시 읽고 골목을 한 번 더 둘러본다' };
+        return { ok: false, msg: '바구니를 들어 봤는데 밑에 아무것도 붙어 있지 않다 쪽지를 다시 읽고 골목을 한 번 더 둘러본다' };
       },
       reveal: {
         title: '네 사람, 네 색',
@@ -539,7 +539,7 @@ const EP = {
       reveal: {
         title: '봄이가 고른 자리',
         text: '봄이가 평상 위로 올라가 네 선물 냄새를 차례로 맡더니 한가운데 앉았다 꼬리로 바닥을 톡톡 쳤다',
-        scene: ['평상 밑에서 발도장이 찍힌 봉투가 한 장 더 나왔다 이번엔 받는 사람이 「다은」이었다 그때 꽃집 쪽에서 낯익은 목소리들이 들려왔다'],
+        scene: ['봄이를 다시 안아 들자 평상 밑에서 발도장이 찍힌 봉투가 한 장 더 나왔다 이번엔 받는 사람이 「다은」이었다 그때 꽃집 쪽에서 낯익은 목소리들이 들려왔다'],
         unlock: null,
         ending: true,
         endingLabel: '저녁 일곱 시, 평상으로',
@@ -572,7 +572,7 @@ Object.defineProperty(EP.docs, 'basketwait', {
   value: {
     title: '벤치 위 바구니',
     kind: '빵집 앞',
-    html: '<p>리본 단 선물이 바구니 가득 담겨 있고 위에 쪽지가 한 장 얹혀 있다</p><p class="aside">빵집은 아직 준비 중이라 남의 가게 앞 물건에 먼저 손대긴 그렇다 봄이가 고개를 뺀 병원 창턱 상자부터 열어 보자</p>',
+    html: '<p>리본 단 선물이 바구니 가득 담겨 있고 옆 벤치에 쪽지가 한 장 놓여 있다</p><p class="aside">빵집은 아직 준비 중이라 남의 가게 앞 물건에 먼저 손대긴 그렇다 봄이가 고개를 뺀 병원 창턱 상자부터 열어 보자</p>',
   },
 });
 export default EP;

@@ -93,6 +93,7 @@ if (typeof document !== 'undefined' && !window.__aptZoom) {
     cover.append(big, cap);
     cover.onclick = (ev) => { ev.stopPropagation(); cover.remove(); b.focus?.(); };
     (b.closest('dialog') || document.body).append(cover); cover.focus();
+    const toRight = () => { cover.scrollLeft = cover.scrollWidth; }; if (big.complete) requestAnimationFrame(toRight); else big.addEventListener('load', toRight, { once: true });
   });
 }
 
@@ -101,9 +102,6 @@ if (typeof document !== 'undefined' && !window.__aptZoom) {
 const MAIL_X = [10.0, 28.2, 45.9, 63.05, 78.15, 92.1];
 const MAIL_W = [16.0, 16.4, 16.2, 15.5, 11.7, 14.2];
 const MAIL_Y = [9.2, 28.9, 49.5, 69.7, 89.9];
-// 문짝마다 붙은 이름표 받침(금속 판)의 가운데 — 원근 때문에 줄마다 오른쪽이 조금 낮다
-const PLATE_X = [10.45, 28.43, 46.2, 63.3, 78.25, 92.0];
-const PLATE_Y = [[7.95, 8.6, 9.4, 10.0, 10.0, 10.9], [27.4, 27.7, 28.25, 28.65, 28.7, 29.0], [47.7, 48.0, 48.45, 48.6, 48.7, 48.5], [68.25, 68.25, 68.35, 68.55, 68.6, 68.65], [88.45, 88.65, 88.55, 88.55, 88.4, 88.6]];
 const MAILROWS = [5, 4, 3, 2, 1].map((f, r) => [1, 2, 3, 4].map((u) => `${f}0${u}`).concat([['관리실', '신문'], ['반송', '우유'], ['공용', '공사 안내'], ['전단지', '택배 메모'], ['경비', '—']][r]));
 const MAIL_ANSWER = '301';
 // 열쇠함 6줄 × 4칸
@@ -203,7 +201,7 @@ export default {
     paragraphs: [
       '철거 전 마지막 전기 점검이 내 일이다. 미루연립 A동은 이달 1일에 전기가 끊겼고, 월요일 아침이면 포클레인이 들어온다.',
       '그런데 지난주부터 민원이 세 건이다. 밤 아홉 시가 넘으면 빈 건물 창이 하나씩 켜졌다 꺼진다고. 동네 커뮤니티에는 벌써 「404호 귀신」이라는 글이 올라와 있었다.',
-      '팀장은 짧게 말했다. 「귀신이든 도둑이든 전선이든, 월요일 전에 원인 찾아서 끊어.」 나는 둑길 가로등 아래 서서 개울 건너 건물 뒤편을 봤다. 창은 전부 까맸다.',
+      '팀장 카톡은 짧았다. 무단 전기면 위험하니 월요일 철거 전에 원인 찾아서 끊으라고. 나는 둑길 가로등 아래 서서 개울 건너 건물 뒤편을 봤다. 창은 전부 까맸다.',
       '아홉 시 정각, 오른쪽 끝 창 하나가 딸깍, 하고 노랗게 켜졌다. 건너편에는 아무도 없어야 했다.',
     ],
     cta: '둑길에서 건물 보기',
@@ -223,10 +221,10 @@ export default {
       id: 'bank',
       focusX: 76,
       name: '미루천 둑길',
-      image: P + 'bank.webp',
+      get image() { const S = cur(); return P + (ev(S, 'anbang') ? ((S.solved || []).includes('wires') ? 'bank-cup-cold.webp' : 'bank-cup.webp') : 'bank.webp'); },
       arrive: (S) => {
         // 상자를 열고 창고 얘기를 읽은 뒤: 개울 건너 반지하 철문 쪽으로 내려갈 수 있다
-        const cellar = S.solved.includes('box') && !S.solved.includes('cellar') ? ' 개울 건너 건물 맨 아래, 반지하 철문들은 가로등 빛이 안 닿아 새까맣다' : '';
+        const cellar = S.solved.includes('box') && !S.solved.includes('cellar') ? ' 개울 건너 건물 맨 아래 반지하 환기창 줄이 보인다 철문들은 그 밑 둑 아래로 내려가야 보인다' : '';
         if (S.solved.includes('wires')) return '3층 그 집 창 셋이 다 켜져 있다 열 시다 벤치 위 종이컵은 이제 식었다' + cellar;
         if (ev(S, 'anbang')) return '3층 그 집 창이 하나 더 켜져 있다 벤치는 비어 있는데 그 위에 종이컵 하나 김이 아직 오른다 아까는 없었다' + cellar;
         return (phoneOnBench(S) ? '가로등 아래 벤치엔 아까 올려 둔 내 휴대폰뿐' : '가로등 아래 벤치는 비어 있다') + ' 개울 건너 A동 뒤편 벽에 빨간 락카로 커다란 X 표 창은 다 까만데 오른쪽 끝 창 하나만 노랗다 가로등 기둥엔 철거 안내판이 묶여 있다';
@@ -242,7 +240,6 @@ export default {
           // 벤치 등받이 윗단(x 15.5% y 75.7% → x 37.5% y 81.3%로 기울어짐) 위에 올려 둔 내 휴대폰 (작업 지시·커뮤니티 글을 보던 것)
           ...(phoneOnBench(S) ? [{ x: 19.6, y: 75.8, w: 3.0, h: 1.3, cls: 'apt-phone', html: '<i></i>' }] : []),
         ];
-        if (ev(S, 'anbang')) o.push({ x: 29.0, y: 73.0, w: 2.2, h: 6, cls: 'apt-cup' + ((S.solved || []).includes('wires') ? ' cold' : ''), html: '<i></i><b></b>' });
         return o;
       },
       hotspots: [
@@ -252,7 +249,7 @@ export default {
         { id: 'section', x: 10.45, y: 45.6, label: '둑길의 철거 안내판', kind: 'doc', doc: 'section' },
         { id: 'go', x: 40, y: 52, r: 13, label: '건물 정문으로', kind: 'travel', to: 'entrance' },
         // 건물 맨 아래 반지하 줄(그림 y 57~60%) — 철문 넷은 장치 안에서 손전등으로 본다
-        { id: 'cellar', x: 70, y: 58.5, r: 9, label: '건물 뒤편 반지하 철문', kind: 'device', device: 'cellar', visible: (S) => S.solved.includes('box') },
+        { id: 'cellar', x: 70, y: 58.5, r: 9, label: '건물 뒤편 반지하로 내려가기', kind: 'device', device: 'cellar', visible: (S) => S.solved.includes('box') },
       ],
     },
     {
@@ -282,7 +279,7 @@ export default {
       arrive: (S) => {
         if (!ev(S, 'cctv')) {
           soon('cctv', 'office', 7000, (stage) => { stage.querySelector('.apt-crt')?.classList.add('on'); click(); say(CCTV_LINE); });
-          return '관리실 문은 잠겨 있지 않았다 스탠드는 건전지용 주인은 없고 보온병이 아직 따뜻하다 열쇠함 문이 열려 있고 구석 모니터엔 현관이 비친다';
+          return '관리실 문은 잠겨 있지 않았다 스탠드는 건전지용 구석 모니터는 비상 배터리에 물려 있다 주인은 없고 보온병이 아직 따뜻하다 열쇠함 문이 열려 있고 구석 모니터엔 현관이 비친다';
         }
         return '모니터는 CH2에 멈춰 있다 둑길 가로등 밑 벤치 보온병은 아직 따뜻하다 열쇠함 문은 열린 그대로';
       },
@@ -304,7 +301,7 @@ export default {
       id: 'unit',
       focusX: 73,
       name: '301호',
-      image: P + 'unit.webp',
+      get image() { const s = cur().solved || []; return P + (s.includes('cellar') ? 'unit-book2.webp' : s.includes('box') ? 'unit-book.webp' : 'unit.webp'); },
       unlockedBy: 'hooks',
       arrive: (S) => {
         if (!ev(S, 'anbang')) {
@@ -327,11 +324,6 @@ export default {
           { x: 51.6, y: 4.4, w: 16.8, h: 70.6, cls: 'apt-anbang' + (ev(S, 'anbang') ? ' on' : ''), html: '<i></i>', style: 'clip-path:polygon(1.5% 6.4%,99.4% .3%,100% 99.7%,1.5% 95.2%)' },
           { x: 47, y: 71.6, w: 32, h: 22, cls: 'apt-spill' + (ev(S, 'anbang') ? ' on' : ''), html: '<i></i>' },
           { x: 0, y: 8, w: 24, h: 70, cls: 'apt-living' + ((S.solved || []).includes('wires') ? ' on' : ''), html: '<i></i>' },
-          // 상자를 연 뒤: 이삿짐 상자 위에 가계부 (창고를 다녀오면 두 권), 싱크대 앞 바닥에 꺼내 둔 쪽지 (그림에 없던 물건을 장면에 그려 둔다)
-          ...((S.solved || []).includes('box') ? [
-            { x: 16.9, y: 45.9, w: 5.2, h: 3.5, cls: 'apt-book' + ((S.solved || []).includes('cellar') ? '' : ' one'), html: '<i></i><b></b>' },
-            { x: 78.4, y: 74.6, w: 3.2, h: 2.2, cls: 'apt-note', html: '<i></i>' },
-          ] : []),
         ];
       },
       hotspots: [
@@ -340,8 +332,8 @@ export default {
         { id: 'box', x: 89, y: 62, r: 15, label: '싱크대 밑', kind: 'device', device: 'box', visible: (S) => !S.solved.includes('box') },
         { id: 'wires', x: 89, y: 62, r: 15, label: '상자 속 엉킨 선', kind: 'device', device: 'wires', visible: (S) => S.solved.includes('box') && !S.solved.includes('wires') },
         { id: 'timers', x: 89, y: 62, r: 15, label: '상자 속 타이머 셋', kind: 'device', device: 'timers', visible: (S) => S.solved.includes('wires') && S.solved.includes('cellar') },
-        { id: 'mnote', x: 80, y: 75.7, r: 8, label: '상자 안 쪽지', kind: 'doc', doc: 'mnote', visible: (S) => S.solved.includes('box') },
-        { id: 'book', x: 19.6, y: 47.8, r: 10, label: '상자 위 가계부', kind: 'doc', doc: 'book', visible: (S) => S.solved.includes('box') },
+        { id: 'mnote', x: 82.6, y: 82, r: 8, label: '상자 안 쪽지', kind: 'doc', doc: 'mnote', visible: (S) => S.solved.includes('box') },
+        { id: 'book', x: 20.7, y: 38.7, r: 10, label: '상자 위 가계부', kind: 'doc', doc: 'book', visible: (S) => S.solved.includes('box') },
         // 현관 앞 바닥의 랜턴 = 현관 문 앞 (계단으로 내려간다)
         { id: 'downBank', x: 23, y: 69, r: 9, label: '현관 랜턴 · 계단 내려가 둑길로', kind: 'travel', to: 'bank', visible: (S) => S.solved.includes('box') && !S.solved.includes('cellar') },
         { id: 'down', x: 23, y: 69, r: 9, label: '현관 랜턴 · 계단 내려가기', kind: 'travel', to: 'entrance', visible: (S) => !S.solved.includes('box') || S.solved.includes('cellar') },
@@ -392,7 +384,7 @@ export default {
     storage: {
       title: '벽에 붙은 창고 배정표',
       kind: '반지하 창고 · 2019년에 인쇄',
-      html: `<div class="paper-table"><p class="pt-head">반지하 창고 배정 (2019)</p><table><tr><th>B01</th><td>김순례</td></tr><tr><th>B02</th><td>박정호</td></tr><tr><th>B03</th><td>김순자</td></tr><tr><th>B04</th><td>(관리실 공구)</td></tr></table><p class="hand-cell big">23년 여름 장마 B03 바닥에 물 샘 → 3층 두 분 창고 맞바꿔 드림</p></div>`,
+      html: `<div class="paper-table"><p class="pt-head">반지하 창고 배정 (2019)</p><table><tr><th>B01</th><td>김순례</td></tr><tr><th>B02</th><td>최영길</td></tr><tr><th>B03</th><td>김순자</td></tr><tr><th>B04</th><td>(관리실 공구)</td></tr></table><p class="hand-cell big">23년 여름 장마 B03 바닥에 물 샘 → 3층 두 분 창고 맞바꿔 드림</p></div>`,
     },
     calendar: {
       title: '벽 달력',
@@ -424,12 +416,12 @@ export default {
     switches: {
       title: '테이프 붙은 스위치',
       kind: '301호 스위치 여섯',
-      html: `<div class="switch-row apt-switches">${SWITCHES.map(([n, r]) => `<div class="switch-plate"><span class="tape">${n} ${r}</span><i></i></div>`).join('')}</div><p>안방 문 옆에 둘, 나머지는 방마다 문 옆에 하나씩 집 안 스위치마다 번호 테이프가 붙어 있다 단전이라 눌러도 아무 일 없다 테이프 글씨는 관리실 근무일지와 같은 손이다</p>`,
+      html: `<div class="switch-row apt-switches">${SWITCHES.map(([n, r]) => `<div class="switch-plate"><span class="tape">${n} ${r}</span><i></i></div>`).join('')}</div><p>안방 문 옆엔 안방·현관 스위치가 붙어 있고 나머지는 방마다 문 옆에 하나씩 집 안 스위치마다 번호 테이프가 붙어 있다 단전이라 눌러도 아무 일 없다 테이프 글씨는 관리실 근무일지와 같은 손이다</p>`,
     },
     mnote: {
       title: '상자 안 쪽지',
       kind: '관리인 문철호의 글씨',
-      html: `<blockquote class="hand">이걸 연 분께<br>전기 훔쳐 쓴 거 아닙니다 배터리입니다 불나지 않게 매일 낮에 와서 봅니다<br><br>301 김순자 할머니가 지금 햇살요양병원 3층에 계십니다 창가에서 둑 너머 이 집이 보입니다 자제분들은 다 외국이라 보호자 칸엔 제 이름을 적었습니다<br>사십 년 사신 집이 월요일에 헐립니다 그때까지만 밤마다 불 켜진 걸 보시게 하고 싶었습니다<br><br>근데 할머니가 전화로 순서가 틀렸다고 하십니다 영감님 계실 때는 그렇게 안 켰다고<br>나는 그 집 저녁을 모릅니다 짐에서 할머니 가계부를 한 권 찾아 상자 위에 올려 뒀는데 영감님 가신 뒤 것입니다 그 전 것은 할머니 말씀이 B01 창고 과자 상자에 있답니다 저는 무릎이 성치 않아 반지하 계단을 못 내려갑니다<br><br>월요일 아침에 제가 다 떼겠습니다<br>— 관리인 문철호</blockquote>`,
+      html: `<blockquote class="hand">이걸 연 분께<br>전기 훔쳐 쓴 거 아닙니다 배터리입니다 불나지 않게 매일 낮에 와서 봅니다<br><br>301 김순자 할머니가 지금 햇살요양병원 3층에 계십니다 창가에서 둑 너머 이 집이 보입니다 자제분들은 다 외국이라 보호자 칸엔 제 이름을 적었습니다<br>사십 년 사신 집이 월요일에 헐립니다 그때까지만 밤마다 불 켜진 걸 보시게 하고 싶었습니다<br><br>근데 할머니가 전화로 순서가 틀렸다고 하십니다 영감님 계실 때는 그렇게 안 켰다고<br>나는 그 집 저녁을 모릅니다 짐에서 할머니 가계부를 한 권 찾아 상자 위에 올려 뒀는데 영감님 가신 뒤 것입니다 그 전 것은 할머니 말씀이 B01 창고 과자 상자에 있답니다 반지하 철문은 둑 아래 비탈로 내려가야 하는데 제 무릎으로는 비탈을 못 내려갑니다<br><br>월요일 아침에 제가 다 떼겠습니다<br>— 관리인 문철호</blockquote>`,
     },
     book: {
       title: '상자 위 가계부',
@@ -470,10 +462,8 @@ export default {
           b.style.left = MAIL_X[c] + '%'; b.style.top = MAIL_Y[r] + '%'; b.style.width = MAIL_W[c] + '%';
           b.setAttribute('aria-label', `${lab === '—' ? '이름표 없는 칸 ' + (c + 1) : lab} 우편함`);
           b.onclick = () => { d.pick = lab; save(); };
-          // 호수 글자는 문짝의 이름표 받침 위에 (누르는 자리는 문짝 전체)
-          const t = el('span', 'mail-tag' + (d.pick === lab ? ' on' : ''), lab); t.setAttribute('aria-hidden', 'true');
-          t.style.left = PLATE_X[c] + '%'; t.style.top = PLATE_Y[r][c] + '%';
-          wrap.append(b, t);
+          // 호수 이름표는 사진(mailwall.webp)에 붙어 있다 — 누르는 자리는 문짝 전체
+          wrap.append(b);
         }));
         const box = el('div', 'mail-wrap'); box.append(wrap, el('p', 'pick-label', d.pick ? `손을 댄 칸 · ${d.pick}` : '우편함을 하나 고른다'));
         const w = waitLine(ctx, '철문 소리가 계단을 타고 울렸다 위층이 조용해질 때까지 숨죽이고 기다린다'); if (w) box.append(w);
@@ -516,7 +506,7 @@ export default {
           if (d.hand === lab) { const g = el('img', 'hook-gone'); g.src = P + 'props/hook-empty.webp'; g.alt = ''; g.style.left = (HOOK_X[c] - 1.95) + '%'; g.style.top = (HOOK_Y[r] + 2.91) + '%'; wrap.append(g); }
           const b = el('button', 'hook-slot' + (d.hand === lab ? ' taken' : '')); b.type = 'button';
           b.style.left = HOOK_X[c] + '%'; b.style.top = HOOK_Y[r] + '%';
-          b.setAttribute('aria-label', d.hand === lab ? `${lab} 고리에 도로 걸기` : `${lab} 고리에서 꺼내기`); b.innerHTML = `<span class="hook-tag">${lab}</span>`;
+          b.setAttribute('aria-label', d.hand === lab ? `${lab} 고리에 도로 걸기` : `${lab} 고리에서 꺼내기`);
           b.onclick = () => {
             if (lab === '301') { ctx.status('빈 고리다 열쇠가 없다'); return; }
             d.hand = d.hand === lab ? null : lab; save();
@@ -705,7 +695,7 @@ export default {
       reveal: {
         title: 'B01',
         text: '맨 오른쪽 철문이 끼익 열렸다 선반 맨 위 과자 상자에 할머니 글씨로 「가계부」 해마다 한 권씩 꽂혀 있다',
-        scene: ['2009년 것을 꺼냈다 23년 장마 때 젖었다 마른 자국 그대로다 3월 둘째 장 여백, 줄 가운데 글씨가 번져 있다', '철문을 잠그고 돌아서는데 개울 건너 둑길 갈대숲에서 누가 기침을 했다 손전등을 돌렸을 땐 갈대만 흔들렸다'],
+        scene: ['영감님 계시고 애들 숙제 봐 주던 해, 2009년 것을 꺼냈다 23년 장마 때 젖었다 마른 자국 그대로다 3월 둘째 장 여백, 줄 가운데 글씨가 번져 있다', '철문을 잠그고 돌아서는데 개울 건너 둑길 갈대숲에서 누가 기침을 했다 손전등을 돌렸을 땐 갈대만 흔들렸다'],
         unlockDoc: 'book09',
         unlock: 'unit',
       },

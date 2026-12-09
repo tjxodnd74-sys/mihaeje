@@ -199,7 +199,7 @@ export default {
         { id: 'vet', x: 38, y: 53, label: '접수대에서 들은 말', kind: 'doc', doc: 'vet' },
         { id: 'rule', x: 86, y: 25, r: 10, label: '게시판의 카드 보관 안내', kind: 'doc', doc: 'rule' },
         { id: 'cabinet', x: 42, y: 24, r: 9, label: '카드 서랍장 오른쪽 위 열두 칸', kind: 'device', device: 'cards' },
-        { id: 'pencil', x: 44, y: 38.5, r: 6, label: '접수대 연필꽂이와 노란 표 카드', kind: 'device', device: 'rub', visible: (S) => S.solved.includes('cards') },
+        { id: 'pencil', x: 44, y: 38.5, r: 6, label: '접수대 연필꽂이', kind: 'device', device: 'rub', visible: (S) => S.solved.includes('cards') },
       ],
     },
     {
@@ -236,7 +236,7 @@ ${STAGES.map((s) => `<tr><td class="nw ${s.shown.includes('▒') ? 'torn' : ''}"
     contract: {
       title: '입양 계약서 봉투',
       kind: '2026년 재입양 · 유나 보관',
-      html: `<div class="paper-table"><p class="pt-head">반려동물 재입양 계약서 (사본)</p><table><tr><th>동물 이름</th><td>루미 (10세 · 중성화)</td></tr><tr><th>동물등록번호</th><td class="mono">${REG}</td></tr><tr><th>이전 보호자</th><td>박정우</td></tr><tr><th>새 보호자</th><td>김유나</td></tr><tr><th>등록 최초 일자</th><td>2016/7/17 (담담동물병원)</td></tr></table></div><p>등록번호는 열다섯 자리 처음 등록한 곳은 2016년 7월 담담동물병원이다</p>`,
+      html: `<div class="paper-table"><p class="pt-head">반려동물 재입양 계약서 (사본)</p><table><tr><th>동물 이름</th><td>루미 (10세 · 중성화)</td></tr><tr><th>동물등록번호</th><td class="mono">${REG}</td></tr><tr><th>이전 보호자</th><td>박정우</td></tr><tr><th>새 보호자</th><td>김유나</td></tr><tr><th>첫 등록 일자</th><td>2016/7/17 (담담동물병원)</td></tr></table></div><p>등록번호는 열다섯 자리 처음 등록한 곳은 2016년 7월 담담동물병원이다</p>`,
     },
     rumi: {
       title: '방석의 루미',
@@ -251,7 +251,7 @@ ${STAGES.map((s) => `<tr><td class="nw ${s.shown.includes('▒') ? 'torn' : ''}"
     rule: {
       title: '게시판의 카드 보관 안내',
       kind: '오래된 안내문',
-      html: `<div class="paper-table"><p class="pt-head">진료 카드 보관 안내 (2014~2018 전산 전 기록 · 벽 서랍장 오른쪽 위 열두 칸)</p><table><tr><th>서랍</th><th>번호</th></tr>${DRAWERS.map(([id, r]) => `<tr><td>${id}</td><td class="mono">${r}</td></tr>`).join('')}</table><p class="pt-foot hand-note">※ 2017년 정리 — 7-2가 꽉 차서 V-6350 이후는 7-3 앞쪽으로 옮겨 꽂음 (손글씨 추가)</p></div><p>카드 앞면에는 V 번호, 이름, 첫 진료일, 동물등록번호, 뒷면에는 메모</p>`,
+      html: `<div class="paper-table"><p class="pt-head">진료 카드 보관 안내 (2014~2018 전산 전 기록 · 벽 서랍장 오른쪽 위 열두 칸)</p><table><tr><th>서랍</th><th>번호</th></tr>${DRAWERS.map(([id, r]) => `<tr><td>${id}</td><td class="mono">${r}</td></tr>`).join('')}</table><p class="pt-foot hand-note">※ 2017년 정리 — 7-2가 꽉 차서 V-6350 이후는 7-3 앞쪽으로 옮겨 꽂음 (손글씨 추가)</p></div><p>카드 앞면에는 V 번호, 이름, 첫 진료일, 동물등록번호, 연락처, 뒷면에는 메모</p>`,
     },
     cardshot: {
       title: '휴대폰으로 찍어 둔 카드 다섯 장',
@@ -281,7 +281,7 @@ ${STAGES.map((s) => `<tr><td class="nw ${s.shown.includes('▒') ? 'torn' : ''}"
     diary: {
       title: '사진 상자 밑의 일기 한 장',
       kind: '2016년 7월 16일 · 내 글씨',
-      html: `<figure class="prop oldphoto"><img src="${P}props/photo2016.webp" alt="2016년 정류장에서 강아지를 안은 중학생 유나, 강아지 목에 파란 끈" decoding="async"></figure><p>일기 사이에 사진 한 장이 끼워져 있었다 정류장 벤치 앞에 쪼그려 앉은 중학생이 손바닥만 한 강아지를 안고 있다 강아지 목에 파란 끈 뒷면에 엄마 글씨로 「2016/7/16 햇살동 정류장 유나 콩이」</p><blockquote class="hand">7월 16일 토 맑음 너무 더움<br>토요 방과후 끝나고 오는 길에 정류장 벤치 밑에 강아지가 있었다 손바닥만 하다 엄마한테 전화했더니 엄마가 정류장으로 나왔다 데려가자고 해서 명찰 끈 풀어서 목에 묶었다 명찰은 빼서 주머니에 넣음 엄마가 사진 찍어 줌<br>이름은 콩이로 정했다 콩같이 생겨서<br>저녁에 서진 오빠가 와서 자기가 키우겠다고 우겼다 둘 다 안 된대 (아빠)<br>내일 병원 데려간대<br>— 햇살중 2학년 3반 김유나</blockquote><p>콩이라는 이름을 지은 것도 나였다 그 이름을 십 년 동안 까맣게 잊고 있었다</p>`,
+      html: `<figure class="prop oldphoto"><img src="${P}props/photo2016.webp" alt="2016년 정류장에서 강아지를 안은 중학생 유나, 강아지 목에 파란 끈" decoding="async"></figure><p>일기 사이에 사진 한 장이 끼워져 있었다 정류장 벤치 앞에 쪼그려 앉은 중학생이 손바닥만 한 강아지를 안고 있다 강아지 목엔 파란 끈 사진 뒷면엔 엄마 글씨로 「2016/7/16 햇살동 정류장 유나 콩이」</p><blockquote class="hand">7월 16일 토 맑음 너무 더움<br>토요 방과후 끝나고 오는 길에 정류장 벤치 밑에 강아지가 있었다 손바닥만 하다 엄마한테 전화했더니 엄마가 정류장으로 나왔다 데려가자고 해서 명찰 끈 풀어서 목에 묶었다 명찰은 빼서 주머니에 넣음 엄마가 사진 찍어 줌<br>이름은 콩이로 정했다 콩같이 생겨서<br>저녁에 서진 오빠가 와서 자기가 키우겠다고 우겼다 둘 다 안 된대 (아빠)<br>내일 병원 데려간대<br>— 햇살중 2학년 3반 김유나</blockquote><p>콩이라는 이름을 지은 것도 나였다 그 이름을 십 년 동안 까맣게 잊고 있었다</p>`,
     },
     final: {
       title: '정우가 남긴 편지',
@@ -345,7 +345,7 @@ ${STAGES.map((s) => `<tr><td class="nw ${s.shown.includes('▒') ? 'torn' : ''}"
         tinRow.append(tin, tinCtl);
         wrap.append(left, right, tinRow);
         // 휴대폰: 물건을 집으면 놓을 기록 칸이 화면에 들어오게
-        if (small()) bringIntoView(d, d.held || '', d.held ? sheet : box);
+        if (small()) bringIntoView(d, d.held || '', d.held ? (left.querySelector('.keep-backcard') || sheet) : box);
         return wrap;
       },
       commitLabel: '자물쇠 당기기',
@@ -481,7 +481,7 @@ ${STAGES.map((s) => `<tr><td class="nw ${s.shown.includes('▒') ? 'torn' : ''}"
         once.onclick = () => { for (let col = 0; col < RUB.COLS; col++) live.add(nextRow * RUB.COLS + col); d.cells = [...live]; save(); };
         tools.append(once);
         wrap.append(card, tools);
-        if (live.size >= total * 0.6) wrap.append(el('p', 'pick-label rub-read', `하얗게 떠오른 번호 셋 (위에서부터) ${RUB_LINES.map((l) => l.t).join(' · ')}`));
+        if (live.size >= total * 0.85) { const rr = el('p', 'pick-label rub-read'); rr.innerHTML = `하얗게 떠오른 번호 셋 (위에서부터) ${RUB_LINES.map((l) => '<span class="nw">' + l.t + '</span>').join(' · ')}`; wrap.append(rr); }
         else wrap.append(el('p', 'pick-label', live.size ? '자국이 조금씩 올라온다 칸 끝까지 문질러 본다' : '메모지 밑으로 지우개 자국만 비친다'));
         // 내 휴대폰 전화 키패드
         const phone = el('div', 'rub-phone');
@@ -566,7 +566,7 @@ ${STAGES.map((s) => `<tr><td class="nw ${s.shown.includes('▒') ? 'torn' : ''}"
       canCommit: (d) => !!d.pick,
       check(d) {
         if (d.pick === BADGE_ANSWER) return { ok: true };
-        return { ok: false, msg: '집게를 물리려다 손이 멈췄다 이 명찰이라고 할 까닭이 아직 없다' };
+        return { ok: false, msg: '집게를 물리려다 손이 멈췄다 이 명찰은 아닌 것 같다' };
       },
       reveal: {
         title: '첫 번째 보호자',
@@ -591,7 +591,7 @@ ${STAGES.map((s) => `<tr><td class="nw ${s.shown.includes('▒') ? 'torn' : ''}"
       '집에 와서 상자를 다시 뒤집었다 맨 밑 종이 아래 정우 씨 편지가 한 장 더 있었다 「옛 끈은 루미 목줄 손잡이에 묶어 주세요 처음 그 끈 끝을 쥐었던 손으로요」',
       '정우 씨한테 전화했다 "찾았어요 저였어요" 수화기 너머가 한참 조용하다가 "그럴 줄 알았다고 하면 거짓말이고요, 그러길 바랐어요" 했다',
       '정우 씨가 올라온 토요일, 셋이 햇살동 공원을 걸었다 루미는 정우 씨를 보고 꼬리를 쳤고 나한테 돌아와서 걸었다 둘 다 제 사람이라는 얼굴로',
-      '옛 파란 끈은 정우 씨 말대로 목줄 손잡이에 리본으로 묶었다 십 년 전 정류장에서 쥐었던 그 끈을 다시 쥐고 걷는다 같은 개 같은 끈이다',
+      '옛 파란 끈은 정우 씨 말대로 목줄 손잡이에 리본으로 묶었다 십 년 전 정류장에서 쥐었던 그 끈을 다시 쥐고 걷는다 개도 그대로고 끈도 그대로다',
       '"이름은 루미로 둘 거예요"',
       '"루미로 바꾼 거 저였는데, 오늘은 콩이가 더 어울리네요" 정우 씨가 아쉬운 얼굴을 했다',
       '"열 살한테 콩이는 좀" 내가 말하자 정우 씨가 웃었다 장난삼아 "콩이야" 불러 봤다 루미가 고개를 돌려 나를 한참 올려다봤다',

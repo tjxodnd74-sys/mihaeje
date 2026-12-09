@@ -19,10 +19,10 @@ const fmt = (sec) => [Math.floor(sec / 3600), Math.floor(sec / 60) % 60, sec % 6
 // 그림 cam-f0~f5: 같은 차 앞유리에서 렌즈만 돌린 것 (길 쪽 f0·f1·f3 / 측문 쪽 f2·f4 / 정면 f5) 시각 표시는 그림에 구워 넣음
 const FRAMES = [
   { id: 'f0', t: '21:42:30', img: 'cam-f0', what: '남색 재킷에 배낭 측문 쪽에서 나와 길로 걸어간다' },
-  { id: 'f1', t: '21:47:05', img: 'cam-f1', what: '회색 재킷 측문 앞을 지나 길 쪽으로 걸어간다' },
-  { id: 'f2', t: '21:53:20', img: 'cam-f2', what: '회색 재킷 측문 옆 단말에 카드를 댄다' },
-  { id: 'f3', t: '21:55:20', img: 'cam-f3', what: '회색 재킷 측문 앞을 지나 길 쪽으로 걸어간다' },
-  { id: 'f4', t: '22:07:00', img: 'cam-f4', what: '회색 재킷 측문을 당겨 열고 들어간다' },
+  { id: 'f1', t: '21:47:05', img: 'cam-f1', what: '작업 재킷 차림 측문 앞을 지나 길 쪽으로 걸어간다' },
+  { id: 'f2', t: '21:53:20', img: 'cam-f2', what: '작업 재킷 차림 측문 옆 단말에 카드를 댄다' },
+  { id: 'f3', t: '21:55:20', img: 'cam-f3', what: '작업 재킷 차림 측문에서 나와 길 쪽으로 걸어간다' },
+  { id: 'f4', t: '22:07:00', img: 'cam-f4', what: '작업 재킷 차림 측문을 당겨 열고 들어간다' },
   { id: 'f5', t: '22:21:40', img: 'cam-f5', what: '아무도 없다 앞유리에 빗방울 셔터는 반쯤 열린 채 안에 불이 켜져 있다' },
 ];
 const CAM_ANSWER = ['f2', 'f3'];
@@ -47,7 +47,7 @@ function syncSvg(off) {
   const X = (sec) => 4 + ((sec - t0) / span) * 92;
   let s = '<svg viewBox="0 0 100 44" class="sync-svg pc-only" role="img" aria-label="위는 블랙박스 출입, 아래는 출입 서버 기록 같은 시간 축">';
   s += '<line x1="4" y1="22" x2="96" y2="22" stroke="#4a5560" stroke-width=".3"/>';
-  for (let m = 30; m <= 80; m += 5) { const sec = toSec('21:00:00') + m * 60; const x = X(sec); const hh = 21 + Math.floor(m / 60), mm = m % 60; s += `<line x1="${x}" y1="21" x2="${x}" y2="23" stroke="#6b7782" stroke-width=".25"/><text x="${x}" y="26.4" font-size="2" text-anchor="middle" fill="#8d979f" font-family="ui-monospace,monospace">${hh}:${String(mm).padStart(2, '0')}</text>`; }
+  for (let m = 30; m <= 80; m += 5) { const sec = toSec('21:00:00') + m * 60; const x = X(sec); const hh = 21 + Math.floor(m / 60), mm = m % 60; s += `<line x1="${x}" y1="21" x2="${x}" y2="23" stroke="#6b7782" stroke-width=".25"/><text x="${x}" y="27" font-size="2.3" text-anchor="middle" fill="#a3adb5" font-family="ui-monospace,monospace">${hh}:${String(mm).padStart(2, '0')}</text>`; }
   s += `<text x="4" y="4" font-size="2.4" fill="#f2b134" font-family="SUIT,sans-serif">블랙박스 (${off ? '시계를 맞춘 뒤' : '표시 시각 그대로'})</text>` + '<text x="4" y="42.5" font-size="2.4" fill="#9be8a5" font-family="SUIT,sans-serif">출입 서버</text>';
   camMarks(off, X, 4.5).forEach(({ i, dir, p: x, shift }) => { if (x < 2 || x > 98) return; const tx = x + shift * 0.5, w = markW(String(i + 1), 2.3); s += `<line x1="${x}" y1="9" x2="${x}" y2="20" stroke="#f2b134" stroke-width=".5"/>` + mark(shift < 0 ? tx - w : shift > 0 ? tx : tx - w / 2, 8.2, String(i + 1), 2.3, dir === '입', '#f2b134'); });
   SRV.forEach(([t, dir, card]) => { const x = X(toSec(t)); s += `<line x1="${x}" y1="28" x2="${x}" y2="35" stroke="#9be8a5" stroke-width=".5"/>` + mark(x - markW(card, 2.1) / 2, 38.2, card, 2.1, dir === '입', '#9be8a5'); });
@@ -147,8 +147,8 @@ function videoFrame(sec) {
 
 const JACKETS = [
   { id: 'navy', name: '남색 재킷', tag: '한지수', note: '소매에 띠 없음 안주머니에 재발급 카드 07-B' },
-  { id: 'charcoal', name: '진회색 재킷', tag: '강민호', note: '소매에 띠 없음 안주머니에 본사 출입증' },
-  { id: 'stripe', name: '회색 재킷', tag: '박정호', note: '소매에 반사띠 안주머니는 비어 있다' },
+  { id: 'charcoal', name: '짙은 회색 재킷', tag: '강민호', note: '소매에 띠 없음 안주머니에 본사 출입증' },
+  { id: 'stripe', name: '옅은 회색 재킷', tag: '박정호', note: '소매에 반사띠 안주머니는 비어 있다' },
 ];
 const REPORT = [
   { id: 'card', label: '① 21:46 측문을 연 카드', opts: [['07b', '07-B'], ['07a', '07-A'], ['09', '09'], ['04', '04']], ans: '07a' },
@@ -233,7 +233,7 @@ export default {
       image: P + 'office.webp',
       arrive: (S) => {
         pocket(S);
-        if (S.solved.includes('terminal') && !S.solved.includes('jackets')) return '그사이 누가 사무실에 다녀갔다 재킷이 걸린 고리 하나가 아직 달랑거린다 책상 위엔 민호가 맡기고 간 휴대폰이 놓여 있다';
+        if (S.solved.includes('terminal') && !S.solved.includes('jackets')) return '모니터엔 출입 서버 화면, 벽엔 재킷 세 벌과 기념패 책상 밑엔 작은 금고 재킷이 걸린 고리 하나가 아직 달랑거린다 누가 방금 다녀간 것 같다 책상 위엔 민호가 맡기고 간 휴대폰이 놓여 있다';
         return '모니터엔 출입 서버 화면, 벽엔 재킷 세 벌과 기념패 책상 밑엔 작은 금고, 휴지통 맨 위엔 찢은 종이';
       },
       // 단말을 맞춘 뒤 민호가 책상 위에 휴대폰을 두고 간다 (그때부터 그림에도 보이게)
@@ -295,7 +295,7 @@ export default {
     receipt: {
       title: '차 안의 점검 영수증',
       kind: '미루정비소 장비 점검 · 2026/9/18',
-      html: `<div class="paper-table"><p class="pt-head">장비 점검 영수증 · 2026/9/18 20:00</p><table><tr><th>항목</th><td>주차 차량 블랙박스 시각 점검 (고객 차량 37마 4182 · 앞유리 회전형)</td></tr><tr><th>점검 결과</th><td>블랙박스 시계가 서버 시각과 맞지 않음 (빠름)</td></tr><tr><th>조치</th><td>시계 수정 미실시 폐업 일정으로 보류</td></tr><tr><th>비고</th><td>오차는 자정까지 일정함 (수정 전 기록은 표시 시각 그대로 남음)</td></tr></table></div>`,
+      html: `<div class="paper-table"><p class="pt-head">장비 점검 영수증 · 2026/9/18 20:00</p><table><tr><th>항목</th><td>주차 차량 블랙박스 시각 점검 (고객 차량 37마 4182 · 앞유리 회전형)</td></tr><tr><th>점검 결과</th><td>블랙박스 시계가 서버 시각과 맞지 않음 (빠름)</td></tr><tr><th>조치</th><td>시계 수정 미실시 폐업 일정으로 보류</td></tr><tr><th>비고</th><td>오차는 하루 종일 일정함 (수정 전 기록은 표시 시각 그대로 남음)</td></tr></table></div>`,
     },
     server: {
       title: '출입 서버 화면',
@@ -326,7 +326,7 @@ export default {
     plaque: {
       title: '벽의 기념패',
       kind: '미루동 상인회',
-      html: `<figure class="prop plaque"><img src="${P}props/plaque.webp" alt="기념패" decoding="async"><div class="on-plaque"><b>미루정비소</b><span>2009년 4월 7일</span><span>처음 문을 열고</span><span>2018년 10월 3일</span><span>불탄 자리에 다시 열다</span><small>미루동 상인회</small></div></figure><p class="mobile-only plaque-text">미루정비소<br>2009년 4월 7일 처음 문을 열고<br>2018년 10월 3일 불탄 자리에 다시 열다<br>미루동 상인회</p>`,
+      html: `<figure class="prop plaque"><img src="${P}props/plaque.webp" alt="기념패" decoding="async"></figure><p class="plaque-text">미루정비소<br>2009년 4월 7일 처음 문을 열고<br>2018년 10월 3일 불탄 자리에 다시 열다<br>미루동 상인회</p>`,
     },
     locker: {
       title: '직원 보관함과 SD 슬롯',
@@ -357,7 +357,7 @@ export default {
       title: '서연에게 보낸 보고',
       kind: '조사 결과',
       locked: true,
-      html: `<blockquote>서연 씨께<br><br>카드를 꺼낸 사람은 사장 박정호입니다<br>블랙박스는 7분 빠릅니다 표시 21:53:20 입장은 서버 21:46:20이고, 그 시각에 쓰인 카드는 지수 씨가 잃어버려 금고 봉투에 들어 있던 07-A입니다 금고 번호는 인계 문서에 적혀 있어서 사장만 열 수 있었다고는 못 합니다 그래서 재킷을 봤습니다<br>들어간 사람은 소매에 반사띠가 있는 회색 재킷을 입었고, 같은 재킷이 서버 21:40 퇴장과 22:00 입장 때도 찍혔습니다 두 줄 다 09 카드, 사장 본인입니다<br>민호 씨는 영상이 끊겼다 돌아온 21:47:34 뒤로 차 안 화면에 있었고, 그때 07-A는 아직 정비소 안에 있었습니다<br>휴지통에서 나온 작업 지시서에 교체 지시 박정호라고 적혀 있습니다 지수 씨가 버리지 않고 둔 앞 디스크는 26.4mm로, 한계 25mm까지 남아 있었습니다 갈 필요가 없던 부품입니다 사진이 인수 쪽에 넘어가면 그 지시가 드러납니다<br>— 조사원</blockquote>`,
+      html: `<blockquote>서연 씨께<br><br>카드를 꺼낸 사람은 사장 박정호입니다<br>블랙박스는 7분 빠릅니다 표시 21:53:20 입장은 서버 21:46:20이고, 그 시각에 쓰인 카드는 지수 씨가 잃어버려 금고 봉투에 들어 있던 07-A입니다 금고 번호 정하는 법은 인계 문서에 적혀 있어서 사장만 열 수 있었다고는 못 합니다 그래서 재킷을 봤습니다<br>들어간 사람은 소매에 반사띠가 있는 회색 재킷을 입었고, 같은 재킷이 서버 21:40 퇴장과 22:00 입장 때도 찍혔습니다 두 줄 다 09 카드, 사장 본인입니다<br>민호 씨는 영상이 끊겼다 돌아온 21:47:34 뒤로 차 안 화면에 있었고, 그때 07-A는 아직 정비소 안에 있었습니다<br>휴지통에서 나온 작업 지시서에 교체 지시 박정호라고 적혀 있습니다 지수 씨가 버리지 않고 둔 앞 디스크는 26.4mm로, 한계 25mm까지 남아 있었습니다 갈 필요가 없던 부품입니다 사진이 인수 쪽에 넘어가면 그 지시가 드러납니다<br>— 조사원</blockquote>`,
     },
   },
 
@@ -425,7 +425,7 @@ export default {
       docs: ['receipt', 'server'],
       hintCode: 'G-S02',
       hints: [
-        '블박 시각이 서버랑 다르다고 했죠 둘 다 찍힌 출입이 있을 거예요 화살표 방향도 같아야 같은 출입이에요',
+        '블박 시각이 서버랑 다르다고 했죠 둘 다 찍힌 출입이 있을 거예요 ▼▲ 방향도 같아야 같은 출입이에요',
         '시각이 남은 서버 줄 가운데 들어간 줄은 하나뿐이에요 그 줄에 맞는 블박 장면부터 겹쳐 봐요',
       ],
       initial: () => ({ off: 0, fails: 0, until: 0 }),
@@ -776,10 +776,10 @@ export default {
     title: '마지막 정비소',
     paragraphs: [
       '경찰은 사장 차 글로브박스에서 SD카드와 07-A 출입 카드를 같이 꺼냈다 사장은 21:40에 나가기 전 금고에서 07-A를 꺼내 주머니에 넣었다 이관 작업으로 기록이 잠기는 21:45를 넘겨 측문으로 들어가 슬롯에서 카드를 빼고 나왔다 혹시 잠긴 줄이 풀려도 거기 찍히는 건 지수가 잃어버린 카드였다 22:00에 09로 다시 들어가 "없어졌다"고 했다',
-      '"교체는 내가 시켰어요 아직 쓸 만한 디스크였는데" 사장이 말했다 "인수 쪽에 그 사진이 지시서랑 같이 넘어가면 계약이 깨져요 지수한테 뒤집어씌울 생각까진 없었는데 말이 그렇게 나가더라고" 내가 작업장 단말을 보는 사이 사무실에 들어가 재킷을 만진 것도 사장이었다 띠가 안 보이게 돌려 걸려다 단말 우는 소리에 그만뒀다고 했다',
+      '"교체는 내가 시켰어요 아직 쓸 만한 디스크였는데" 사장이 말했다 "인수 쪽에 그 사진이 지시서랑 같이 넘어가면 계약이 깨져요 지수한테 뒤집어씌울 생각까진 없었는데 말이 그렇게 나가더라고" 내가 작업장 단말을 보는 사이 사무실에 들어가 재킷을 만진 것도 사장이었다 띠가 안 보이게 돌려 걸려다 단말 우는 소리에 그만뒀다고 했다 새벽에 지시서를 찢어 휴지통에 넣은 것도 사장이었다',
       '지수가 사장 앞에 섰다 "그 사진 저도 찍기 싫었어요 근데 안 찍어 두면 나중에 제가 한 걸로 될 것 같았어요"',
       '민호는 인계 문서 메모 줄에 두 줄을 긋고 다시 썼다 「교체 지시 박정호 사진은 고객에게 반환」',
-      '서연은 SD카드를 받아 들고 한참 보더니 주머니에 넣었다 "이 정비소, 내일부터는 없는 거죠"',
+      '서연은 경찰이 증거 봉투에 넣는 SD카드를 한참 봤다 "이 정비소, 내일부터는 없는 거죠"',
       '열 시에 셔터가 끝까지 내려갔다 블랙박스는 그때도 7분 빠른 시각을 찍고 있었다',
     ],
     afterword: '정비소에서는 끝내 아무도 블랙박스 시계를 고치지 않았다 서연이 그날 저녁 집 앞에서 직접 맞췄다',

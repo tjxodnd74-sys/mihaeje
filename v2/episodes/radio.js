@@ -27,10 +27,10 @@ function blinkSvg() {
   rows.push(row);
   const U = 0.3; // 초
   return rows.map((r, ri) => {
-    let s = `<svg viewBox="0 0 ${W} 11" class="blink-svg" role="img" aria-label="${ri + 1}번째 줄 깜빡임 ${r.m.length}번">`;
+    let s = `<svg viewBox="0 0 ${W} 12" class="blink-svg" role="img" aria-label="${ri + 1}번째 줄 깜빡임 ${r.m.length}번">`;
     s += `<rect x="0" y="0" width="${W}" height="6" rx=".4" fill="#160d0d"/>`;
     r.m.forEach(([x, w]) => { s += `<rect x="${x - r.s}" y="1.6" width="${w}" height="2.8" rx=".3" fill="#ff5545"/>`; });
-    const tick = (k, anchor) => `<line x1="${k - r.s}" y1="6" x2="${k - r.s}" y2="6.8" stroke="#8a7f7a" stroke-width=".15"/><text x="${k - r.s}" y="9.6" font-size="1.5" text-anchor="${anchor}" fill="#a3958e" font-family="SUIT, sans-serif">${Math.round(k * U)}초</text>`;
+    const tick = (k, anchor) => `<line x1="${k - r.s}" y1="6" x2="${k - r.s}" y2="6.8" stroke="#8a7f7a" stroke-width=".15"/><text x="${k - r.s}" y="10.2" font-size="2.1" text-anchor="${anchor}" fill="#a3958e" font-family="SUIT, sans-serif">${Math.round(k * U)}초</text>`;
     if (ri === 0) s += tick(0, 'start');
     for (let k = Math.floor(r.s / 10) * 10 + 10; k <= r.s + W - 3; k += 10) s += tick(k, 'middle');
     return s + '</svg>';
@@ -318,7 +318,7 @@ export default {
     cue: {
       title: '책상 위 헤드폰',
       kind: 'B실 · 자동 송출 PC 큐 채널',
-      html: `<p>헤드폰을 썼다 선배 목소리가 한 마디씩 끊겨 나온다 마디마다 목소리 결이 다르다 어떤 건 스무 살 목소리, 어떤 건 쉰 목소리 들리는 대로 받아 적었다</p><div class="cue-strip" role="img" aria-label="받아 적은 마디 ${CUE.length}개">${CUE.map((c) => `<span>${c}</span>`).join('')}</div><p>마지막 마디 뒤에 숨 들이쉬는 소리가 한 번 나고, 처음부터 다시 나온다 몇 번을 들어도 같다</p>`,
+      html: `<p>헤드폰을 썼다 선배 목소리가 한 마디씩 끊겨 나온다 마디마다 목소리 결이 다르다 어떤 건 맑고 어떤 건 갈라진 목소리 들리는 대로 받아 적었다</p><div class="cue-strip" role="img" aria-label="받아 적은 마디 ${CUE.length}개">${CUE.map((c) => `<span>${c}</span>`).join('')}</div><p>마지막 마디 뒤에 숨 들이쉬는 소리가 한 번 나고, 처음부터 다시 나온다 몇 번을 들어도 같다</p>`,
     },
     sleeve: {
       title: 'LP 재킷 뒷면',
@@ -365,7 +365,7 @@ export default {
       kind: '2026년 10월 31일 새벽 3시',
       locked: true,
       html: `<div class="chat"><div class="chat-head"><span class="chat-back">‹</span><b>은수 선배</b><span class="chat-icons">☰</span></div><div class="chat-date">2026년 10월 31일 토요일</div>
-<div class="chat-row them"><span class="chat-avatar">은</span><div class="chat-col"><span class="chat-name">은수 선배</span><div class="chat-bubble">하람아</div><div class="chat-bubble">2년 전에 니가 송신기 내린 거 니 맘대로 한 거 아닌 거 나 알아</div><div class="chat-bubble">근데 니가 이 년 내내 미안해할까 봐 그게 더 걸렸어</div><div class="chat-bubble">밤새 무서웠지 미안 니가 직접 찾아야 했어</div><div class="chat-bubble">이제 됐다 테이프는 내가 가져간다</div></div><span class="chat-time">오전 3:04</span></div>
+<div class="chat-row them"><span class="chat-avatar">은</span><div class="chat-col"><span class="chat-name">은수 선배</span><div class="chat-bubble">하람아</div><div class="chat-bubble">2년 전에 니가 송신기 내린 거 니 맘대로 한 거 아닌 거 나 알아</div><div class="chat-bubble">근데 니가 2년 내내 미안해할까 봐 그게 더 걸렸어</div><div class="chat-bubble">밤새 무서웠지 미안 니가 직접 찾아야 했어</div><div class="chat-bubble">이제 됐다 테이프는 내가 가져간다</div></div><span class="chat-time">오전 3:04</span></div>
 <div class="chat-row me"><span class="chat-meta">오전 3:06</span><div class="chat-bubble">네 선배<br>잘 자요</div></div>
 <div class="chat-input"><span class="chat-field">메시지 입력</span><span>➤</span></div></div>`,
     },
@@ -421,7 +421,7 @@ export default {
       reveal: {
         title: '4719',
         text: '딸깍 4719 선배 사번이다',
-        scene: ['문 안쪽 ON AIR 스위치 줄에 전기 타이머를 뜯어 고친 상자가 물려 있다 선배 글씨로 「깜빡이」 플러그를 뽑자 불이 켜진 채로 멎었다'],
+        scene: ['문 안쪽 ON AIR 스위치 줄에 전기 타이머를 뜯어 고친 상자가 물려 있다 선배 글씨로 「깜빡이」 상자를 떼어 내고 원래 선을 다시 물리자 불이 켜진 채로 멎었다'],
         unlock: 'studioB',
       },
     },
@@ -534,7 +534,7 @@ export default {
     reel: {
       title: '폐국 전 마지막 주 테이프',
       scene: 'archive',
-      intro: '폐국 전 마지막 주 테이프가 한 칸에 모여 있다 열두 통 상자를 누르면 반쯤 빼 든다 다른 상자를 누르면 바꿔 든다',
+      intro: '폐국 전 마지막 주 테이프 열두 통이 한 칸에 모여 있다 상자를 누르면 반쯤 빼 든다 다른 상자를 누르면 바꿔 든다',
       docs: ['enote', 'sched', 'rules'],
       hintCode: 'R-S03',
       hints: [
@@ -625,7 +625,7 @@ export default {
       },
       reveal: {
         title: '58:22',
-        text: '5초 안에 그 자리가 지나갔다 거기서부터 끝까지 다시 틀었다 「오늘이 마지막」 그리고 송신이 끊긴 자리에서 2초 동안 아무 소리도 나지 않았다 테이프 잡음조차 그 다음 숨소리 선배는 꺼진 마이크에 대고 계속 말했다 40초',
+        text: '5초 안에 그 자리가 지나갔다 멈춤 장치를 풀고 거기서부터 끝까지 틀었다 「오늘이 마지막」 그리고 송신이 끊긴 자리에서 2초 동안 아무 소리도 나지 않았다 테이프 잡음조차 없었다 그다음 숨소리 선배는 꺼진 마이크에 대고 계속 말했다 40초',
         scene: ['선배 말이 끝나고도 테이프는 한참 조용히 돌았다 그때 의자 위에 올려 둔 휴대폰이 떨기 시작했다 건물 녹화기가 밤새 밀린 알림을 이제야 한꺼번에 보낸다'],
         unlockDoc: 'tape',
       },
@@ -675,7 +675,7 @@ export default {
       },
       reveal: {
         title: '대기실 01:59 뒤로 움직임 없음',
-        text: '알림을 이어 붙이자 한 사람이 밤새 이 건물을 돈 길이 됐다 내가 순찰 도는 사이 정문으로 들어와 B실, 지하 보관실, 그리고 A실 앞 대기실 벤치 대기실 카메라엔 그 뒤로 아무것도 찍히지 않았다',
+        text: '알림을 이어 붙이자 한 사람이 밤새 이 건물을 돈 길이 됐다 내가 순찰 도는 사이 정문으로 들어와 B실, 지하 보관실, 그리고 A실 앞 대기실 벤치까지 거기 카메라엔 그 뒤로 아무것도 찍히지 않았다',
         scene: ['A실 앞문은 대기실 쪽으로 나 있다 문 하나 사이다 숨을 죽이고 들어 봐도 너머에서는 아무 소리도 나지 않는다'],
         unlockDoc: 'cctvlog',
       },
@@ -757,7 +757,7 @@ export default {
       },
       reveal: {
         title: '송출',
-        text: '테이프가 돈다 예비 송신기 계기판 바늘이 올라온다 녹음기 빨간 불이 들어온다 2년 전 1시 58분 12초, 그 뒤가 처음으로 나간다',
+        text: '테이프를 58:22로 되감고 재생을 눌렀다 예비 송신기 계기판 바늘이 올라온다 녹음기 빨간 불이 들어온다 2년 전 1시 58분 12초, 그 뒤가 처음으로 나간다',
         scene: ['문 너머 대기실 스피커에서 같은 소리가 반 박자 늦게 울린다 그 사이로 누가 아주 작게 따라 말하는 소리'],
         ending: true,
         endingLabel: 'A실 앞문 열기',
