@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:P;src:url(Pretendard-Black.woff2) format("woff2");font-weight:900}
+@font-face{font-family:P;src:url(Pretendard-ExtraBold.woff2) format("woff2");font-weight:800}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#6f7a86;font-family:P,sans-serif;color:#fff;word-break:keep-all}
+canvas{position:absolute;inset:0}
+em{font-style:normal;color:#ffe14a}
+#mis{position:absolute;left:56px;top:168px;background:#ffe14a;color:#000;font-weight:900;font-size:34px;letter-spacing:.06em;padding:8px 22px 8px 18px;border:5px solid #000;border-radius:12px;transform:skewX(-8deg)}
+#top{position:absolute;left:56px;top:238px;width:720px;font-size:86px;line-height:1.13;font-weight:900;letter-spacing:-.04em;-webkit-text-stroke:14px #000;paint-order:stroke fill;text-shadow:0 8px 24px rgba(0,0,0,.45);transform-origin:left center}
+#side{position:absolute;right:36px;top:160px;width:170px;display:flex;flex-direction:column;gap:12px;opacity:0}
+.pn{background:rgba(12,15,20,.9);border:5px solid #000;border-radius:22px;box-shadow:0 10px 26px rgba(0,0,0,.45);display:flex;flex-direction:column;align-items:center;padding:8px 0}
+.pn small{font-size:22px;font-weight:900;color:#aab;letter-spacing:.02em}
+#light{display:flex;gap:8px;margin-top:6px}
+#light i{width:46px;height:46px;border-radius:50%;background:#2a2e35;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:34px;font-weight:900;color:#2a2e35}
+#light i.r.on{background:#ff3b3b}#light i.g.on{background:#22e06b;color:#000}
+#wheelS{width:84px;height:84px;margin-top:2px}
+#wlab{font-size:26px;font-weight:900;color:#ffe14a;white-space:nowrap}
+#blink{font-size:52px;line-height:1;font-weight:900;color:#2a2e35;margin-top:2px}
+#blink.on{color:#22e06b;text-shadow:0 0 18px #22e06b}
+#steps{position:absolute;left:430px;top:160px;display:flex;gap:12px;opacity:0}
+#steps div{width:58px;height:58px;border-radius:50%;border:5px solid #000;background:rgba(20,24,30,.85);color:#8a909a;font-size:36px;font-weight:900;display:flex;align-items:center;justify-content:center}
+#steps div.on{background:#ffe14a;color:#000;transform:scale(1.15)}
+#steps div.done{background:#22e06b;color:#000}
+#box{position:absolute;left:60px;right:60px;top:1450px;min-height:132px;background:rgba(10,12,16,.88);border:6px solid #000;border-radius:28px;box-shadow:0 12px 30px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;opacity:0}
+#box::before{content:"";position:absolute;left:28px;top:-6px;width:110px;height:12px;background:#ffe14a;border-radius:0 0 8px 8px}
+#cap{font-size:58px;font-weight:800;letter-spacing:-.03em;white-space:nowrap;padding:18px 30px;color:#fff}
+.tag{position:absolute;font-weight:900;font-size:46px;padding:8px 22px;border-radius:16px;border:5px solid #000;color:#000;white-space:nowrap;transform:translate(-50%,-50%);display:none;box-shadow:0 8px 20px rgba(0,0,0,.4)}
+#bang{position:absolute;font-size:150px;font-weight:900;color:#ffe14a;-webkit-text-stroke:16px #000;paint-order:stroke fill;transform:translate(-50%,-50%) rotate(-10deg);display:none}
+#xx{position:absolute;font-size:230px;font-weight:900;color:#ff3b3b;-webkit-text-stroke:16px #000;paint-order:stroke fill;transform:translate(-50%,-50%);display:none}
+#rew{position:absolute;inset:0;display:none;align-items:flex-end;padding-bottom:620px;justify-content:center;background:rgba(0,0,0,.35)}
+#rew b{font-size:120px;font-weight:900;color:#fff;-webkit-text-stroke:14px #000;paint-order:stroke fill;letter-spacing:-.04em}
+#rew::after{content:"";position:absolute;left:0;right:0;height:6px;background:rgba(255,255,255,.5);top:var(--sy,40%)}
+#dim{position:absolute;inset:0;background:#0b0e13;opacity:0}
+#clear{position:absolute;left:0;right:0;top:420px;display:flex;flex-direction:column;align-items:center;opacity:0}
+#clear h1{font-size:120px;font-weight:900;letter-spacing:.02em;color:#ffe14a;-webkit-text-stroke:14px #000;paint-order:stroke fill}
+#clear h2{font-size:44px;font-weight:900;color:#fff;margin-top:-6px;letter-spacing:.1em}
+#list{margin-top:56px;display:flex;flex-direction:column;gap:30px}
+#list div{display:flex;align-items:center;gap:30px;font-size:74px;font-weight:900;letter-spacing:-.04em;opacity:0}
+#list s{text-decoration:none;width:96px;height:96px;border-radius:22px;border:7px solid #fff;display:flex;align-items:center;justify-content:center;font-size:72px;color:#22e06b;flex:none}
+#stamp{position:absolute;left:50%;top:1230px;transform:translate(-50%,-50%) rotate(-8deg);font-size:96px;font-weight:900;color:#22e06b;border:12px solid #22e06b;border-radius:26px;padding:4px 40px;letter-spacing:.06em;opacity:0}
+#brand{position:absolute;left:0;right:0;top:1400px;text-align:center;font-size:42px;font-weight:900;color:#fff;opacity:0}
+</style>
+<script type="importmap">{"imports":{"three":"./three/build/three.module.js","three/addons/":"./three/examples/jsm/"}}</script>
+</head><body>
+<div id="tPush" class="tag" style="background:#ff3b3b;color:#fff">맞은편 차로</div>
+<div id="tScreech" class="tag" style="background:#fff">끼익!</div>
+<div id="tWheel" class="tag" style="background:#ffe14a;font-size:40px">바퀴 ↖</div>
+<div id="t30" class="tag" style="background:#ffe14a;font-size:56px">30m</div>
+<div id="tStr" class="tag" style="background:#22e06b">바퀴 똑바로 ✓</div>
+<div id="tCen" class="tag" style="background:#fff;font-size:38px">교차로 중심</div>
+<div id="tBad" class="tag" style="background:#ff3b3b;color:#fff">크게 ✕</div>
+<div id="tGood" class="tag" style="background:#22e06b">안쪽으로 ✓</div>
+<div id="tGuide" class="tag" style="background:#fff;font-size:38px">유도선</div>
+<div id="tL1" class="tag" style="background:#ffe14a">1 → 1</div>
+<div id="tL2" class="tag" style="background:#7fd3ff">2 → 2</div>
+<div id="bang">쿵!</div>
+<div id="xx">✕</div>
+<div id="mis">MISSION · 좌회전</div>
+<div id="top"></div>
+<div id="steps"><div>1</div><div>2</div><div>3</div></div>
+<div id="side">
+  <div class="pn"><small>신호</small><div id="light"><i class="r"></i><i class="g">←</i></div></div>
+  <div class="pn"><small>핸들</small><svg id="wheelS" viewBox="-60 -60 120 120"><g id="wheel"><circle r="50" fill="none" stroke="#fff" stroke-width="12"/><circle r="12" fill="#fff"/><rect x="-46" y="-5" width="92" height="10" fill="#fff"/><rect x="-5" y="0" width="10" height="46" fill="#fff"/><rect x="-7" y="-58" width="14" height="16" rx="4" fill="#ff4d4d"/></g></svg><div id="wlab">똑바로</div></div>
+  <div class="pn"><small>깜빡이</small><div id="blink">◀</div></div>
+</div>
+<div id="box"><div id="cap"></div></div>
+<div id="rew"><b>⏪ 다시</b></div>
+<div id="dim"></div>
+<div id="clear"><h1>CLEAR!</h1><h2>좌회전 3단계</h2>
+  <div id="list"><div><s>✓</s><span>깜빡이 <em>30m</em> 전</span></div><div><s>✓</s><span>바퀴는 <em>똑바로</em></span></div><div><s>✓</s><span><em>안쪽</em>으로 작게</span></div></div></div>
+<div id="stamp">PERFECT</div>
+<div id="brand">로드로그 · 매일 운전 상식 1개</div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const S = window.SPEC, NO = S.narrOffset, X = S.text, M = S.m;
+const W = 1080, H = 1920;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.insertBefore(renderer.domElement, document.body.firstChild);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x9cc3e6);
+const cam = new THREE.PerspectiveCamera(40, W / H, 0.1, 500);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x777766, 1.7));
+const sun = new THREE.DirectionalLight(0xffffff, 2.0); sun.position.set(-18, 45, 12); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -45, right: 45, top: 45, bottom: -45 }); scene.add(sun);
+const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.9, ...o });
+const box = (w, h, d, c, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(c)); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; scene.add(m); return m; };
+const plane = (w, h, c, x, z, y = 0, basic = false) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), basic ? new THREE.MeshBasicMaterial({ color: c, transparent: true }) : mat(c)); m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); m.receiveShadow = !basic; scene.add(m); return m; };
+// ---- road: N-S and E-W, 3 lanes each way (3.5m), half width 10.5. north = -z, east = +x
+const HW = 10.5, LN = 3.5, SL = 14; // stop line distance from center
+plane(400, 400, 0x8a9a7a, 0, 0);                     // ground
+plane(2 * HW, 400, 0x3b3f45, 0, 0, 0.01); plane(400, 2 * HW, 0x3b3f45, 0, 0, 0.012);
+for (const sx of [-1, 1]) for (const sz of [-1, 1]) { // corner sidewalks + buildings
+  const cx = sx * (HW + 30), cz = sz * (HW + 30);
+  box(60, 0.18, 60, 0xc9c6bf, cx, 0.09, cz);
+  for (let k = 0; k < 3; k++) { const h = 7 + ((k + (sx > 0) + 2 * (sz > 0)) % 3) * 4; box(9, h, 9, [0xe7dccb, 0xd4dbe4, 0xe9d7d1, 0xdfe6d2][(k + sz + 2) % 4], sx * (HW + 9 + k * 12), h / 2, sz * (HW + 9 + (k % 2) * 11)); }
+  for (let k = 0; k < 6; k++) { const t = new THREE.Mesh(new THREE.ConeGeometry(1.1, 3.2, 7), mat(0x3f7a3a)); t.position.set(sx * (HW + 2.2), 1.8, sz * (HW + 4 + k * 6)); t.castShadow = true; scene.add(t); }
+}
+const white = 0xffffff, yel = 0xf2c200;
+// center lines + lane dashes on approaches
+for (const s of [-1, 1]) {
+  for (const o of [-0.15, 0.15]) { plane(0.14, 200, yel, o, s * (SL + 100), 0.02); plane(200, 0.14, yel, s * (SL + 100), o, 0.022); }
+  for (let d = SL; d < 200; d += 6) for (const lx of [LN, 2 * LN, -LN, -2 * LN]) { plane(0.15, 3, white, lx, s * (d + 1.5), 0.021); plane(3, 0.15, white, s * (d + 1.5), lx, 0.023); }
+  // crosswalks
+  for (let k = -9.5; k <= 9.5; k += 1.4) { plane(0.75, 2.6, white, k, s * (HW + 1.9), 0.024); plane(2.6, 0.75, white, s * (HW + 1.9), k, 0.024); }
+}
+// stop lines (each approach, right half)
+plane(HW, 0.45, white, HW / 2, SL, 0.025); plane(HW, 0.45, white, -HW / 2, -SL, 0.025); plane(0.45, HW, white, SL, -HW / 2, 0.025); plane(0.45, HW, white, -SL, HW / 2, 0.025);
+// lane arrows on northbound approach (canvas texture)
+function arrowTex(kind) { const c = document.createElement('canvas'); c.width = 128; c.height = 256; const g = c.getContext('2d'); g.strokeStyle = '#fff'; g.fillStyle = '#fff'; g.lineWidth = 18; g.lineCap = 'butt';
+  if (kind === 'L' || kind === 'LS') { g.beginPath(); g.moveTo(84, 250); g.lineTo(84, 120); g.quadraticCurveTo(84, 80, 44, 80); g.stroke(); g.beginPath(); g.moveTo(10, 80); g.lineTo(50, 50); g.lineTo(50, 110); g.fill(); }
+  if (kind === 'S' || kind === 'LS') { g.beginPath(); g.moveTo(84, 250); g.lineTo(84, 50); g.stroke(); g.beginPath(); g.moveTo(84, 4); g.lineTo(114, 54); g.lineTo(54, 54); g.fill(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+for (const [x, k] of [[LN / 2, 'L'], [LN * 1.5, 'LS'], [LN * 2.5, 'S']]) for (const z of [SL + 4.5, SL + 22]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 2.8), new THREE.MeshBasicMaterial({ map: arrowTex(k), transparent: true })); m.rotation.x = -Math.PI / 2; m.position.set(x, 0.03, z); scene.add(m); }
+// guide lines (유도선): dotted arcs, center C=(-HW, HW)
+const CX = -HW, CZ = HW;
+const guide = [];
+for (const r of [HW, HW + LN, HW + 2 * LN]) { const g = new THREE.Group(); const n = Math.round(r * Math.PI / 2 / 1.1); for (let k = 0; k <= n; k++) { const ph = k / n * Math.PI / 2; const d = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.6), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 })); d.rotation.x = -Math.PI / 2; d.rotation.z = ph; d.position.set(CX + r * Math.cos(ph), 0.035, CZ - r * Math.sin(ph)); g.add(d); } scene.add(g); guide.push(g); }
+// center marker
+const cenM = new THREE.Mesh(new THREE.CircleGeometry(0.55, 24), new THREE.MeshBasicMaterial({ color: 0xff3b3b, transparent: true, opacity: 0 })); cenM.rotation.x = -Math.PI / 2; cenM.position.set(0, 0.06, 0); scene.add(cenM);
+const cenR = new THREE.Mesh(new THREE.RingGeometry(0.8, 1.05, 32), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 })); cenR.rotation.x = -Math.PI / 2; cenR.position.set(0, 0.06, 0); scene.add(cenR);
+// paths
+const tube = (pts, col, r = 0.16) => { const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 160, r, 6), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0, depthWrite: false })); scene.add(m); return m; };
+const arcPts = (r, z0 = SL, x1 = -30) => { const p = [new THREE.Vector3(CX + r, 0.08, z0 + 2)]; for (let k = 0; k <= 40; k++) { const ph = k / 40 * Math.PI / 2; p.push(new THREE.Vector3(CX + r * Math.cos(ph), 0.08, CZ - r * Math.sin(ph))); } p.push(new THREE.Vector3(x1, 0.08, CZ - r)); return p; };
+const goodPath = tube(arcPts(HW + LN / 2), 0x22e06b, 0.2);
+const badPts = [new THREE.Vector3(LN / 2, 0.09, SL + 2), new THREE.Vector3(LN / 2, 0.09, 2)]; { const c = [-3.5, 2], r = 3.5 + LN / 2; for (let k = 0; k <= 30; k++) { const ph = k / 30 * Math.PI / 2; badPts.push(new THREE.Vector3(c[0] + r * Math.cos(ph), 0.09, c[1] - r * Math.sin(ph))); } badPts.push(new THREE.Vector3(-30, 0.09, c[1] - r)); }
+const badPath = tube(badPts, 0xff3b3b, 0.2);
+const l1Path = tube(arcPts(HW + LN / 2), 0xffe14a, 0.22), l2Path = tube(arcPts(HW + 1.5 * LN), 0x7fd3ff, 0.22);
+// danger zone (oncoming lanes) + 30m bar
+const danger = plane(HW, 9, 0xff3b3b, -HW / 2, 4, 0.04, true); danger.material.opacity = 0;
+const bar30 = plane(0.5, 30, 0xffe14a, LN * 1.5 + 2.2, SL + 15, 0.05, true); bar30.material.opacity = 0;
+const bar30a = plane(1.6, 0.3, 0xffe14a, LN * 1.5 + 2.2, SL, 0.05, true), bar30b = plane(1.6, 0.3, 0xffe14a, LN * 1.5 + 2.2, SL + 30, 0.05, true);
+// wheel direction arrow (ground)
+const wArr = new THREE.Group(); { const m = new THREE.MeshBasicMaterial({ color: 0xffe14a, transparent: true, opacity: 0 }); const a = new THREE.Mesh(new THREE.PlaneGeometry(0.35, 3.2), m); a.rotation.x = -Math.PI / 2; a.position.z = -1.6; const hd = new THREE.Mesh(new THREE.CircleGeometry(0.8, 3), m); hd.rotation.x = -Math.PI / 2; hd.rotation.z = Math.PI / 2; hd.position.z = -3.3; wArr.add(a, hd); wArr.userData.m = m; } scene.add(wArr);
+// models
+const loader = new GLTFLoader();
+const load = f => new Promise(r => loader.load('glb/' + f, g => r(g.scene)));
+const [CAR, CAR2, REAR, ONC, T1, T2, T3] = await Promise.all(['sedan.glb', 'hatchback-sports.glb', 'suv.glb', 'van.glb', 'suv-luxury.glb', 'taxi.glb', 'sedan.glb'].map(f => load(f).catch(() => load('sedan.glb'))));
+const L = 4.6;
+for (const c of [CAR, CAR2, REAR, ONC, T1, T2, T3]) { const bb = new THREE.Box3().setFromObject(c); const s = L / (bb.max.z - bb.min.z); c.scale.setScalar(s); c.traverse(o => { if (o.isMesh) o.castShadow = true; }); scene.add(c); }
+// tint my car red, car2 blue
+const tint = (o, col) => o.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); const n = (m.material.name || '').toLowerCase(); if (n.includes('body') || n.includes('paint') || n.includes('car')) m.material.color.set(col); } });
+tint(CAR, 0xd8342c); tint(CAR2, 0x2b7bd8);
+// heading a: 0 = north(-z), -pi/2 = west(-x), +pi/2 = east
+const place = (o, x, z, a) => { o.position.set(x, 0, z); o.rotation.y = Math.PI - a; o.visible = true; };
+const ease = p => p < 0 ? 0 : p > 1 ? 1 : 1 - Math.pow(1 - p, 3);
+const smooth = p => p < 0 ? 0 : p > 1 ? 1 : p * p * (3 - 2 * p);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, u) => a + (b - a) * u;
+const $ = id => document.getElementById(id);
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const proj = (x, y, z) => { const v = V(x, y, z).project(cam); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; };
+const setText = (el, html, t0, t) => { if (html == null) { el.style.opacity = 0; el.dataset.h = ''; return; } if (el.dataset.h !== html) { el.innerHTML = html; el.dataset.h = html; } const u = t - t0; el.style.opacity = clamp(u / 0.08); el.style.transform = `scale(${1 + 0.15 * (1 - ease(u / 0.18))})`; };
+const tag = (id, on, x, y, z) => { const el = $(id); el.style.display = on ? 'block' : 'none'; if (!on) return; const [px, py] = proj(x, y, z); el.style.left = px + 'px'; el.style.top = py + 'px'; };
+const pick = (arr, t) => { let r = null; for (const q of arr) if (t >= q[0]) r = q; return r; };
+const fade = (m, on, t0, t) => { m.material.opacity = on ? clamp((t - t0) / 0.3) : 0; };
+// left turn along lane r (center x of start = CX + r). u in [0,1] over: straight 2m + arc + straight 10m
+function turnPos(r, s) { // s = distance travelled from stop-line front position (car center at SL + L/2)
+  const pre = SL + L / 2 - CZ; // straight before arc
+  const arc = r * Math.PI / 2;
+  if (s < pre) return [CX + r, SL + L / 2 - s, 0];
+  if (s < pre + arc) { const ph = (s - pre) / r; return [CX + r * Math.cos(ph), CZ - r * Math.sin(ph), -ph]; }
+  return [CX - (s - pre - arc), CZ - r, -Math.PI / 2];
+}
+const R1 = HW + LN / 2, R2 = HW + 1.5 * LN;
+window.seek = async t => {
+  const T = M; // timings
+  for (const o of [CAR2, T1, T2, T3]) o.visible = false;
+  // ---------------- my car state
+  let mx = LN / 2, mz = SL + L / 2, ma = 0, steer = 0, wl = '똑바로', blinkOn = false, lightG = false;
+  let rearOn = false, rz = 60, oncOn = false, oz = -60;
+  if (t < T.rewT) { // hook: waiting with wheels turned
+    steer = -1; wl = '미리 꺾음'; blinkOn = true;
+    rearOn = true; rz = lerp(31, SL + L / 2 + L + 0.15, smooth(t / T.bumpT)); if (t > T.bumpT) rz = SL + L / 2 + L + 0.15 + 0.6 * ease((t - T.bumpT) / 0.4) - 0.3 * ease((t - T.bumpT - 0.4) / 0.5) + lerp(0, -1.4, ease((t - T.bumpT) / 1.0));
+    if (t > T.bumpT) { const u = ease((t - T.bumpT) / 1.1); const s = 5.6 * u, rr = 7; const ph = s / rr; mx = LN / 2 - rr + rr * Math.cos(ph); mz = SL + L / 2 - rr * Math.sin(ph); ma = -ph; }
+    oncOn = true; oz = lerp(-46, 1.8, ease((t - 2.0) / (T.bumpT + 1.6 - 2.0)));
+  } else if (t < T.s1T) { // rewind back to start of approach
+    const u = smooth((t - T.rewT) / (T.s1T - T.rewT));
+    mx = LN / 2; mz = SL + L / 2; ma = 0;
+    if (u > 0.5) { mx = LN * 1.5; mz = lerp(SL + L / 2, SL + 46, (u - 0.5) * 2); }
+  } else if (t < T.waitT) { // step1 approach: lane2 -> lane1 with blinker
+    const u = (t - T.s1T) / (T.waitT - T.s1T); const d = 44 * (1 - (0.6 * u + 0.4 * ease(u))); mz = SL + L / 2 + d;
+    const lc = smooth((t - 11.5) / 1.6); mx = lerp(LN * 1.5, LN / 2, lc); ma = -Math.sin(lc * Math.PI) * 0.12;
+    blinkOn = d < 30.3; steer = 0;
+  } else if (t < T.twoT) { // step2 wait then step3 turn
+    if (t < T.goT) { mx = LN / 2; mz = SL + L / 2; ma = 0; steer = 0; wl = '똑바로 ✓'; blinkOn = true; }
+    else { const u = (t - T.goT) / (T.turnEnd - T.goT); const s = (5.8 + R1 * Math.PI / 2 + 6) * smooth(clamp(u)); [mx, mz, ma] = turnPos(R1, s); steer = -1 * Math.sin(Math.PI * clamp(s / (R1 * Math.PI / 2 + 6))); wl = '이때 돌림'; blinkOn = s < 20; }
+    lightG = t >= T.greenT;
+  } else { // two lanes
+    const u = (t - T.twoGo) / (T.twoEnd - T.twoGo); const s1 = (R1 * Math.PI / 2 + 3.4 + 14) * smooth(clamp(u)), s2 = (R2 * Math.PI / 2 + 3.4 + 14) * smooth(clamp(u));
+    [mx, mz, ma] = turnPos(R1, s1); const [x2, z2, a2] = turnPos(R2, s2); place(CAR2, x2, z2, a2); lightG = true; blinkOn = true; steer = u > 0 && u < 1 ? -0.8 : 0;
+    // cars waiting straight lane3 & oncoming stopped
+    place(T2, LN * 2.5, SL + L / 2 + 0.5, 0); place(T3, -LN / 2, -SL - L / 2, Math.PI);
+  }
+  place(CAR, mx, mz, ma);
+  REAR.visible = rearOn; if (rearOn) place(REAR, LN / 2, rz, 0);
+  ONC.visible = oncOn; if (oncOn) place(ONC, -LN / 2, oz, Math.PI);
+  if (t >= T.s1T && t < T.twoT) { place(T1, LN * 2.5, (t < T.waitT ? lerp(SL + 70, SL + 18, (t - T.s1T) / (T.waitT - T.s1T)) : SL + L / 2 + 0.6), 0); }
+  // ---------------- camera
+  let cx = 0, cz = 10.5, ch = 62, back = 15;
+  if (t < T.rewT) { }
+  else if (t < T.s1T) { cx = 1.5; cz = 13; ch = 56; back = 14; }
+  else if (t < T.waitT) { cx = 2.5; cz = Math.max(mz - 5, 12); ch = 56; back = 14; }
+  else if (t < T.twoT) { const u = ease((t - T.waitT) / 2.4); cx = lerp(2.5, -5, u); cz = lerp(12, 5, u); ch = lerp(56, 78, u); back = lerp(14, 18, u); }
+  else { cx = -6; cz = 4.5; ch = 84; back = 19; }
+  const shake = (t > T.bumpT && t < T.bumpT + 0.35) ? Math.sin(t * 90) * 0.35 * (1 - (t - T.bumpT) / 0.35) : 0;
+  cam.position.set(cx + shake, ch, cz + back); cam.lookAt(cx + shake, 0, cz);
+  // ---------------- ground helpers
+  fade(danger, t > T.bumpT + 0.5 && t < T.rewT, T.bumpT + 0.5, t); danger.material.opacity *= 0.45;
+  { const on = t > T.bar30T && t < T.waitT + 0.3; for (const b of [bar30, bar30a, bar30b]) fade(b, on, T.bar30T, t); }
+  { const on = t < T.bumpT + 0.2; wArr.userData.m.opacity = on ? 0.95 : 0; wArr.position.set(mx, 0.07, mz - L / 2 + 0.6); wArr.rotation.y = 0.6; }
+  fade(goodPath, t > T.pathT && t < T.twoT, T.pathT, t); goodPath.material.opacity *= 0.75;
+  fade(badPath, t > T.badT && t < T.twoT, T.badT, t); badPath.material.opacity *= 0.75;
+  for (const m of [cenM, cenR]) fade(m, t > T.badT && t < T.twoT, T.badT, t);
+  fade(l1Path, t > T.twoT + 0.3 && t < T.endT, T.twoT + 0.3, t); fade(l2Path, t > T.l2T && t < T.endT, T.l2T, t); l1Path.material.opacity *= 0.7; l2Path.material.opacity *= 0.7;
+  const gHi = t > T.guideT && t < T.endT; guide.forEach((g, i) => g.children.forEach(d => { d.material.color.set(gHi ? 0xffe14a : 0xffffff); d.material.opacity = gHi ? 1 : 0.85; d.scale.set(gHi ? 1.5 : 1, gHi ? 1.3 : 1, 1); }));
+  renderer.render(scene, cam);
+  // ---------------- overlays
+  const sumOn = t >= T.endT;
+  $('dim').style.opacity = sumOn ? 0.82 * ease((t - T.endT) / 0.3) : 0;
+  $('side').style.opacity = !sumOn ? 1 : 0; $('mis').style.opacity = !sumOn ? 1 : 0;
+  [...$('light').children].forEach(i => i.classList.remove('on')); $('light').children[lightG ? 1 : 0].classList.add('on');
+  $('wheel').setAttribute('transform', `rotate(${steer * 110})`); $('wlab').textContent = wl; $('wlab').style.color = wl.includes('미리') ? '#ff5a5a' : '#ffe14a';
+  $('blink').className = blinkOn && (Math.floor(t * 2.6) % 2 === 0) ? 'on' : '';
+  const stp = pick(T.steps, t); const cur = stp ? stp[1] : -1; $('steps').style.opacity = t >= T.s1T && !sumOn ? 1 : 0;
+  [...$('steps').children].forEach((d, i) => d.className = i === cur ? 'on' : i < cur ? 'done' : '');
+  const tp = pick(X.top, t); setText($('top'), tp ? tp[1] : null, tp ? tp[0] : 0, t);
+  // bang / x
+  { const b = $('bang'); const on = t > T.bumpT && t < T.bumpT + 1.3; b.style.display = on ? 'block' : 'none'; if (on) { const [px, py] = proj(LN / 2, 1.5, SL + L + 0.3); b.style.left = px + 'px'; b.style.top = py + 'px'; b.style.transform = `translate(-50%,-50%) rotate(-10deg) scale(${1 + 0.6 * (1 - ease((t - T.bumpT) / 0.2))})`; } }
+  { const x = $('xx'); const on = t > T.xT && t < T.rewT; x.style.display = on ? 'block' : 'none'; if (on) { const [px, py] = proj(-1.2, 1, 7.5); x.style.left = px + 'px'; x.style.top = py + 'px'; x.style.transform = `translate(-50%,-50%) scale(${1 + 0.5 * (1 - ease((t - T.xT) / 0.2))})`; } }
+  tag('tWheel', t < T.bumpT, mx - 2.6, 0.3, mz - L / 2 - 1.6);
+  tag('tPush', t > T.bumpT + 0.6 && t < T.rewT, -6.5, 0.3, 6.5);
+  tag('tScreech', t > T.bumpT + 0.9 && t < T.rewT, -LN / 2 - 4.2, 0.3, oz - 2.5);
+  tag('t30', t > T.bar30T + 0.2 && t < T.waitT + 0.3, LN * 1.5 + 4.6, 0.3, SL + 22);
+  tag('tStr', t > T.strT && t < T.goT, mx + 3.6, 0.3, mz - 1.5);
+  tag('tCen', t > T.badT + 0.2 && t < T.twoT, 2.6, 0.3, -1.8);
+  tag('tBad', t > T.badT + 0.3 && t < T.twoT, -5.5, 0.3, -8.5);
+  tag('tGood', t > T.pathT + 0.3 && t < T.twoT && t > T.s3T, -6.8, 0.3, 4.6);
+  tag('tGuide', gHi && t < T.twoT, -10.5, 0.3, 11.5);
+  tag('tL1', t > T.twoT + 0.5 && t < T.endT, -14, 0.3, CZ - R1 + 2.6);
+  tag('tL2', t > T.l2T + 0.2 && t < T.endT, -14, 0.3, CZ - R2 - 2.4);
+  // rewind
+  { const r = $('rew'); const on = t >= T.rewT && t < T.s1T - 0.1; r.style.display = on ? 'flex' : 'none'; if (on) r.style.setProperty('--sy', (((t - T.rewT) * 1.7) % 1 * 100) + '%'); }
+  // clear screen
+  $('clear').style.opacity = sumOn ? clamp((t - T.endT) / 0.2) : 0;
+  [...$('list').children].forEach((d, i) => { const a = t - T.summ[i]; d.style.opacity = a > 0 ? clamp(a / 0.1) : 0; d.style.transform = a > 0 ? `translateX(${-40 * (1 - ease(a / 0.25))}px)` : ''; });
+  { const a = t - T.stampT; const st = $('stamp'); st.style.opacity = a > 0 ? 1 : 0; st.style.transform = `translate(-50%,-50%) rotate(-8deg) scale(${a > 0 ? 1 + 1.2 * (1 - ease(a / 0.18)) : 1})`; }
+  $('brand').style.opacity = t >= T.brandT ? clamp((t - T.brandT) / 0.3) : 0;
+  // caption
+  let c = null; for (const q of S.caps) { const a = q[0] + NO; if (t >= a && t < q[2] + NO + 0.25) c = q[1]; }
+  const bx = $('box'), ce = $('cap');
+  if (c && !sumOn) { if (ce.dataset.h !== c) { ce.innerHTML = c; ce.dataset.h = c; } bx.style.opacity = 1; ce.style.transform = 'scale(1)'; const w = ce.getBoundingClientRect().width; ce.style.transform = `scale(${Math.min(1, 940 / Math.max(w, 1))})`; }
+  else bx.style.opacity = 0;
+};
+window.ready = async () => { await document.fonts.ready; };
+window.__ok = true;
+</script></body></html>
