@@ -1,0 +1,7 @@
+{"page":"scene_exit.html","total":15.0,"narrOffset":0,"m":{"stopX":2.6,"stopZ":-14,"rollA":28,"stopA":2.0,"hazard":1.8,"rev":[4.2,8.4],"revX":5.0,"revZ":-1.5,"tGo":9.0,"inB":[3.4,5.0],"zB":6.0,"tGoB":9.8,
+"shots":[[0,"air"],[2.2,"faceA"],[3.4,"top"],[5.0,"faceB"],[6.0,"low"],[7.4,"faceA2"],[8.6,"both"],[10.2,"faceB2"],[11.2,"ramp"],[12.6,"faceA3"]],
+"faceA":[[0,"calm"],[1.4,"tense"],[5.0,"scared"],[7.4,"panic"],[12.6,"relief"]],
+"honks":[[5.1,5.9],[6.3,7.6],[7.7,8.4],[9.3,9.8]],
+"dood":{"cEx":0.15,"aMe":0.55,"pass":1.2,"rev":3.7,"aB":4.2,"aRamp":9.0,"cMe":11.5},
+"traffic":[[0.0,30],[3.0,28],[7.6,30],[10.4,24]],"brandT":13.6,"exitZ":-10},
+"text":{"top":"POV: 출구 놓쳐서 후진하는데<br>뒤차가 <b>빵빵</b>거릴 때"},"caps":[]}
