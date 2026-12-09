@@ -51,7 +51,7 @@ const TRAINS_1 = [
 // 출발 안내는 남북을 한 줄로 섞어 시각 순으로
 const TRAINS_ALL = [...TRAINS_2, ...TRAINS_1].sort((a, b) => a.time.localeCompare(b.time) || b.pf - a.pf);
 // 시각은 이 뒷면에만 있다 (「민서와 나」에는 시각이 없고, 수림 종점 열차는 둘)
-const STRIP_BACK = '우리 처음 만난 그 열차 9시 40분 종점에서 내려 할머니 동네야';
+const STRIP_BACK = '우리 처음 만난 그 열차 9시 40분. 종점에서 내려. 할머니 동네야.';
 // 볼록거울 받침대 눈금(0~10) 중 빨간 페인트가 칠해진 칸 사진을 거울과 같은 기울기로 들어야 비친 글씨가 바로 선다
 const MIRROR_MARK = 7;
 // 화면에 보이는 눈금(반올림)이 7이면 맞은 것으로 본다 (6.5~7.4)
@@ -105,9 +105,9 @@ const ANSWER_HOUSE = 'H3';
 // 쪽지 세 장: 정확히 하나만 거짓 → 가는 다를 믿고, 다가 거짓이면 가도 거짓 / 가가 거짓이면 다도 거짓 → 거짓은 나
 // '나는 거짓말이야'는 '나(1인칭)는'으로도 읽혀서 '나 쪽지는'으로 적는다
 const NOTES = [
-  { id: '가', text: '다 쪽지는 참말이야' },
-  { id: '나', text: '우리 집 대문은 파란색이 아니야' },
-  { id: '다', text: '나 쪽지는 거짓말이야' },
+  { id: '가', text: '다 쪽지는 참말이야.' },
+  { id: '나', text: '우리 집 대문은 파란색이 아니야.' },
+  { id: '다', text: '나 쪽지는 거짓말이야.' },
 ];
 
 // 민서 휴대폰 잠금 패턴: 숫자 3을 위에서부터 그린다 (점 번호 1~9, 왼쪽 위부터 가로로)
@@ -129,8 +129,8 @@ function patAdd(path, n) {
 }
 
 // 민서의 편지 글 (사진 위 손글씨 + 휴대폰에서 크게 옮겨 적은 것)
-const LETTER_1 = `<p>왔네</p><p>여기까지 왔으면 반은 온 거야 열쇠는 우리 집 대문 열쇠고, 지도는 내가 그렸는데 좀 못 그렸어</p><p>역을 등지고 서 그 상태에서 <b>왼쪽</b>으로 가<br><b>두 번째 골목</b>에서 <b>오른쪽</b>으로 꺾어<br>다리를 건너 건너자마자 <b>왼쪽</b><br>그 길에 집이 <b>네 채</b> 우리 집 마당엔 <b>감나무</b>가 있어 지도에도 그렸어</p><p>대문 색은 지도에 안 그렸어 쪽지 세 장 중에 <b>하나만 거짓말</b>이야 우리 통학열차에서 하던 거</p><p class="sign">— 민서</p>`;
-const LETTER_2 = `<p>할머니가 겨울에 넘어지셨어 아무한테도 말 안 하고 혼자 석 달을 누워 계셨대 그 얘기를 듣고 그날 사표 냈어</p><p>전화를 끈 건 도망친 거야 네 목소리 들으면 다 무너질 것 같았어 그건 내가 잘못한 거고 핑계 없어</p><p>이 길은 한참 뒤에, 좀 괜찮아지고 나서 만들었어 사과를 말로 하기엔 너무 늦은 것 같아서 통학열차에서 하던 쪽지 놀이로 한 번만 불러 보고 싶었어 안 왔어도 원망 안 했을 거야 진짜로</p><p>수박 잘라 놨어</p>`;
+const LETTER_1 = `<p>왔네.</p><p>여기까지 왔으면 반은 온 거야. 열쇠는 우리 집 대문 열쇠고, 지도는 내가 그렸는데 좀 못 그렸어.</p><p>역을 등지고 서. 그 상태에서 <b>왼쪽</b>으로 가.<br><b>두 번째 골목</b>에서 <b>오른쪽</b>으로 꺾어.<br>다리를 건너. 건너자마자 <b>왼쪽</b>.<br>그 길에 집이 <b>네 채</b>. 우리 집 마당엔 <b>감나무</b>가 있어. 지도에도 그렸어.</p><p>대문 색은 지도에 안 그렸어. 쪽지 세 장 중에 <b>하나만 거짓말</b>이야. 우리 통학열차에서 하던 거.</p><p class="sign">— 민서</p>`;
+const LETTER_2 = `<p>할머니가 겨울에 넘어지셨어. 아무한테도 말 안 하고 혼자 석 달을 누워 계셨대. 그 얘기를 듣고 그날 사표 냈어.</p><p>전화를 끈 건 도망친 거야. 네 목소리 들으면 다 무너질 것 같았어. 그건 내가 잘못한 거고 핑계 없어.</p><p>이 길은 한참 뒤에, 좀 괜찮아지고 나서 만들었어. 사과를 말로 하기엔 너무 늦은 것 같아서 통학열차에서 하던 쪽지 놀이로 한 번만 불러 보고 싶었어. 안 왔어도 원망 안 했을 거야. 진짜로.</p><p>수박 잘라 놨어.</p>`;
 const postcardImg = `<figure class="postcard-photo" onclick="this.classList.toggle('big')"><img src="assets/v2/station/postcard.webp" srcset="assets/v2/station/postcard-960.webp 960w, assets/v2/station/postcard.webp 1024w" sizes="(max-width: 640px) 100vw, 640px" alt="엽서 사진: 작은 역사, 벤치에 앉은 민서, 하늘의 새, 양쪽 가로등" decoding="async"><figcaption>수림역 네가 내릴 역 — 민서<span class="pc-zoom mobile-only">사진을 누르면 크게, 옆으로 밀어 보기</span></figcaption></figure>`;
 
 let arrivedLane = false;
@@ -312,7 +312,7 @@ export default {
     sign: {
       title: '벽에 기댄 옛 표지판',
       kind: '법랑 · 모서리가 깨짐',
-      html: `<p>흰 바탕에 검은 글씨로 <b>3번 승강장</b> 법랑이 군데군데 떨어져 녹이 올라와 있고, 바닥 쪽 모서리엔 아직 빗물이 남아 있다</p><p>뒷면에 테이프로 구간권 한 장이 붙어 있었다 떼어서 창구 턱에 올려놓고 봤다 네모난 구멍이 여섯 개, 여백에 민서 글씨가 있다</p><figure class="prop ticket"><img src="assets/v2/station/props/ticket.webp" alt="창구 턱에 올려놓은 구멍 뚫린 구간권" decoding="async"><div class="ticket-holes">${HOLES.map(([r, c]) => `<i style="--r:${r};--c:${c}"></i>`).join('')}</div><span class="ticket-print">미루선 구간권<br>800원</span><span class="ticket-hand">안내판에 대 봐</span></figure><p class="ticket-plain mobile-only">구간권 여백 민서 글씨 「안내판에 대 봐」</p><p class="aside">구멍 한 칸은 대합실 열차 안내판 글자판 한 칸과 크기가 같다 어느 방향으로 대라는 말은 없다</p>`,
+      html: `<p>흰 바탕에 검은 글씨로 <b>3번 승강장</b> 법랑이 군데군데 떨어져 녹이 올라와 있고, 바닥 쪽 모서리엔 아직 빗물이 남아 있다</p><p>뒷면에 테이프로 구간권 한 장이 붙어 있었다 떼어서 창구 턱에 올려놓고 봤다 네모난 구멍이 여섯 개, 여백에 민서 글씨가 있다</p><figure class="prop ticket"><img src="assets/v2/station/props/ticket.webp" alt="창구 턱에 올려놓은 구멍 뚫린 구간권" decoding="async"><div class="ticket-holes">${HOLES.map(([r, c]) => `<i style="--r:${r};--c:${c}"></i>`).join('')}</div><span class="ticket-print">미루선 구간권<br>800원</span><span class="ticket-hand">안내판에 대 봐.</span></figure><p class="ticket-plain mobile-only">구간권 여백 민서 글씨 「안내판에 대 봐.」</p><p class="aside">구멍 한 칸은 대합실 열차 안내판 글자판 한 칸과 크기가 같다 어느 방향으로 대라는 말은 없다</p>`,
     },
     clerk: {
       title: '매표창구의 역무원',
@@ -342,12 +342,12 @@ export default {
     postcard: {
       title: '게시판의 그림엽서',
       kind: '민서가 찍힌 사진 엽서',
-      html: `${postcardImg}<p class="aside">뒷면에 적힌 글</p><blockquote class="hand">다이얼 넷은 이 그림 안에 있어<br>새 · 창 · 등 · 의자를 세어 봐<br>하늘에 가까운 것부터 차례로<br>유리에 비친 건 세지 마 진짜가 아니니까<br>문에 달린 유리도 창 아니야<br>벤치에 앉은 사람도 세지 마 그건 나야</blockquote>`,
+      html: `${postcardImg}<p class="aside">뒷면에 적힌 글</p><blockquote class="hand">다이얼 넷은 이 그림 안에 있어.<br>새 · 창 · 등 · 의자를 세어 봐.<br>하늘에 가까운 것부터 차례로.<br>유리에 비친 건 세지 마. 진짜가 아니니까.<br>문에 달린 유리도 창 아니야.<br>벤치에 앉은 사람도 세지 마. 그건 나야.</blockquote>`,
     },
     lockerrule: {
       title: '보관함 이용 안내',
       kind: '수림역 · 보관함 옆 벽',
-      html: `<div class="sticker"><b>보관함 이용 안내</b><ol><li>숫자 네 자리를 맞추고 손잡이를 당기세요</li><li>세 번 틀리면 30초 동안 잠깁니다</li><li>물건은 7일까지 보관됩니다</li></ol><small>칸 번호는 왼쪽 위 칸부터 가로로 셉니다 · 수림역 무인역 관리 041-000-0000</small></div><p class="aside">별 스티커가 붙은 칸은 5번 맡긴 날짜 칸에 볼펜으로 2026/8/14 05:58</p>`,
+      html: `<div class="sticker"><b>보관함 이용 안내</b><ol><li>숫자 네 자리를 맞추고 손잡이를 당기세요.</li><li>세 번 틀리면 30초 동안 잠깁니다.</li><li>물건은 7일까지 보관됩니다.</li></ol><small>칸 번호는 왼쪽 위 칸부터 가로로 셉니다. 수림역 무인역 관리 041-000-0000</small></div><p class="aside">별 스티커가 붙은 칸은 5번 맡긴 날짜 칸에 볼펜으로 2026/8/14 05:58</p>`,
     },
     letter: {
       title: '민서의 편지',
@@ -375,9 +375,9 @@ export default {
       docs: ['sign', 'notice', 'clerk'],
       hintCode: 'T-S01',
       hints: [
-        '구간권을 안내판에 겹쳐 놓고 구멍 여섯 개로 보이는 글자를 위 줄부터 읽습니다 자리만 옮기지 말고 방향도 바꿔 보세요',
-        '구멍 글자가 말이 되는 곳을 찾았으면, 민서가 쓴 승강장 번호가 지금도 같은 번호인지 대합실 안의 다른 게시물과 맞춰 보세요',
-        '시계 방향으로 한 번 돌리고 오른쪽 1칸, 아래 1칸 → 「3번 둘째 기둥」 옛 3번은 지금 2번 → 2번 승강장 둘째 기둥',
+        '구간권을 안내판에 겹쳐 놓고 구멍 여섯 개로 보이는 글자를 위 줄부터 읽습니다. 자리만 옮기지 말고 방향도 바꿔 보세요.',
+        '구멍 글자가 말이 되는 곳을 찾았으면, 민서가 쓴 승강장 번호가 지금도 같은 번호인지 대합실 안의 다른 게시물과 맞춰 보세요.',
+        '시계 방향으로 한 번 돌리고 오른쪽 1칸, 아래 1칸 → 「3번 둘째 기둥」. 옛 3번은 지금 2번 → 2번 승강장 둘째 기둥.',
       ],
       initial: () => ({ dx: 0, dy: 0, turn: 0, platform: null, pillar: null }),
       canCommit: (d, S) => S.read.includes('sign'),
@@ -399,7 +399,7 @@ export default {
           board.append(cell);
         }));
         // 구간권은 옛 표지판 뒷면에 붙어 있다 — 떼어 오기 전엔 겹쳐 볼 것이 없다
-        if (!ctx.S.read.includes('sign')) { frame.append(board); wrap.append(frame, el('p', 'pick-label', '겹쳐 볼 것이 아직 손에 없다 대합실을 더 둘러본다')); return wrap; }
+        if (!ctx.S.read.includes('sign')) { frame.append(board); wrap.append(frame, el('p', 'pick-label', '겹쳐 볼 것이 아직 손에 없다. 대합실을 더 둘러본다.')); return wrap; }
         const ticket = el('div', 'grille-ticket');
         ticket.style.setProperty('--dx', d.dx);
         ticket.style.setProperty('--dy', d.dy);
@@ -438,12 +438,12 @@ export default {
       },
       commitLabel: '그 기둥으로 가기',
       check(d) {
-        if (!d.platform || !d.pillar) return { ok: false, msg: '승강장과 기둥을 하나씩 골라야 한다' };
-        if (readHoles(d) !== GRILLE_READ) return { ok: false, msg: '구멍 사이 글자가 지금은 말이 안 된다 어디로 가라는 건지 구간권부터 다시 대 본다' };
+        if (!d.platform || !d.pillar) return { ok: false, msg: '승강장과 기둥을 하나씩 골라야 한다.' };
+        if (readHoles(d) !== GRILLE_READ) return { ok: false, msg: '구멍 사이 글자가 지금은 말이 안 된다. 어디로 가라는 건지 구간권부터 다시 대 본다.' };
         if (d.platform === 2 && d.pillar === 2) return { ok: true };
-        if (d.platform !== 2 && d.pillar === 2) return { ok: false, msg: '그 기둥엔 아무것도 붙어 있지 않았다 구멍 글자와 대합실 게시물을 다시 맞춰 본다' };
-        if (d.platform === 2) return { ok: false, msg: '그 기둥엔 아무것도 붙어 있지 않았다 구멍 글자와 대합실 게시물을 다시 맞춰 본다' };
-        return { ok: false, msg: '그 기둥엔 아무것도 붙어 있지 않았다 구멍 글자와 대합실 게시물을 다시 맞춰 본다' };
+        if (d.platform !== 2 && d.pillar === 2) return { ok: false, msg: '그 기둥엔 아무것도 붙어 있지 않았다. 구멍 글자와 대합실 게시물을 다시 맞춰 본다.' };
+        if (d.platform === 2) return { ok: false, msg: '그 기둥엔 아무것도 붙어 있지 않았다. 구멍 글자와 대합실 게시물을 다시 맞춰 본다.' };
+        return { ok: false, msg: '그 기둥엔 아무것도 붙어 있지 않았다. 구멍 글자와 대합실 게시물을 다시 맞춰 본다.' };
       },
       reveal: {
         title: '2번 승강장, 둘째 기둥',
@@ -463,9 +463,9 @@ export default {
       docs: ['strip', 'brief', 'timetable'],
       hintCode: 'T-S02',
       hints: [
-        '네컷사진 뒷면은 거울 글씨라 그냥은 안 읽힙니다 거울 앞에 들고, 사진을 거울이 달린 기울기와 똑같이 맞추면 비친 글씨가 바로 섭니다 거울이 몇 칸 기울어 있는지는 거울 받침대에 남아 있습니다',
-        '비친 문장에서 시각을 읽고, 할머니 동네가 어디인지는 「민서와 나」에서 찾으세요 같은 시각에 떠나는 열차가 여럿이면 종점으로, 같은 종점 열차가 여럿이면 시각으로 좁혀집니다',
-        '받침대 빨간 눈금 7에 맞추면 「우리 처음 만난 그 열차 9시 40분 종점에서 내려 할머니 동네야」 → 09:40 수림행 급행 (종점 수림 = 외할머니 동네)',
+        '네컷사진 뒷면은 거울 글씨라 그냥은 안 읽힙니다. 거울 앞에 들고, 사진을 거울이 달린 기울기와 똑같이 맞추면 비친 글씨가 바로 섭니다. 거울이 몇 칸 기울어 있는지는 거울 받침대에 남아 있습니다.',
+        '비친 문장에서 시각을 읽고, 할머니 동네가 어디인지는 「민서와 나」에서 찾으세요. 같은 시각에 떠나는 열차가 여럿이면 종점으로, 같은 종점 열차가 여럿이면 시각으로 좁혀집니다.',
+        '받침대 빨간 눈금 7에 맞추면 「우리 처음 만난 그 열차 9시 40분. 종점에서 내려. 할머니 동네야.」 → 09:40 수림행 급행 (종점 수림 = 외할머니 동네).',
       ],
       initial: () => ({ held: false, tilt: 0, train: null }),
       render(ctx) {
@@ -507,10 +507,10 @@ export default {
       },
       commitLabel: '이 열차 타기',
       check(d) {
-        if (!d.train) return { ok: false, msg: '열차를 하나 골라야 한다' };
-        if (!d.held || !tiltOk(d.tilt)) return { ok: false, msg: '뒷면 글씨를 아직 못 읽었다 거울에 비친 사진이 비뚤다' };
+        if (!d.train) return { ok: false, msg: '열차를 하나 골라야 한다.' };
+        if (!d.held || !tiltOk(d.tilt)) return { ok: false, msg: '뒷면 글씨를 아직 못 읽었다. 거울에 비친 사진이 비뚤다.' };
         if (d.train === 'n0940') return { ok: true };
-        return { ok: false, msg: '표를 끊으려다 멈췄다 이 열차는 아닌 것 같다' };
+        return { ok: false, msg: '표를 끊으려다 멈췄다. 이 열차는 아닌 것 같다.' };
       },
       reveal: {
         title: '09:40 수림행 급행',
@@ -530,9 +530,9 @@ export default {
       docs: ['postcard', 'lockerrule'],
       hintCode: 'T-S03',
       hints: [
-        '엽서 그림 안의 새, 창, 등, 의자를 셉니다 뒷면 글이 세지 말라는 것부터 먼저 빼 두세요',
-        '세지 말라는 건 셋입니다 유리에 비친 것, 문에 달린 유리, 벤치의 사람 다이얼 순서는 그림에서 높이 있는 것부터입니다',
-        '새 3 · 등 2 · 창 4 · 의자 1 → 3241',
+        '엽서 그림 안의 새, 창, 등, 의자를 셉니다. 뒷면 글이 세지 말라는 것부터 먼저 빼 두세요.',
+        '세지 말라는 건 셋입니다. 유리에 비친 것, 문에 달린 유리, 벤치의 사람. 다이얼 순서는 그림에서 높이 있는 것부터입니다.',
+        '새 3 · 등 2 · 창 4 · 의자 1 → 3241.',
       ],
       initial: () => ({ dial: [0, 0, 0, 0], fails: 0, lockedUntil: 0 }),
       render(ctx) {
@@ -553,25 +553,25 @@ export default {
         }
         wrap.append(row);
         const now = Date.now();
-        if (d.lockedUntil > now) { const fmt = (s) => (s > 0 ? `잠겨 있다 · ${s}초 뒤에 다시` : '잠금이 풀렸다 다시 당겨 볼 수 있다'); const note = el('p', 'locker-note', fmt(Math.ceil((d.lockedUntil - now) / 1000))); countdown(note, d.lockedUntil, fmt); wrap.append(note); }
+        if (d.lockedUntil > now) { const fmt = (s) => (s > 0 ? `잠겨 있다 · ${s}초 뒤에 다시` : '잠금이 풀렸다. 다시 당겨 볼 수 있다.'); const note = el('p', 'locker-note', fmt(Math.ceil((d.lockedUntil - now) / 1000))); countdown(note, d.lockedUntil, fmt); wrap.append(note); }
         return wrap;
       },
       commitLabel: '손잡이 당기기',
       check(d) {
         const now = Date.now();
-        if (d.lockedUntil > now) return { ok: false, msg: `잠겨 있다 ${Math.ceil((d.lockedUntil - now) / 1000)}초 뒤에 다시 당겨 본다` };
+        if (d.lockedUntil > now) return { ok: false, msg: `잠겨 있다. ${Math.ceil((d.lockedUntil - now) / 1000)}초 뒤에 다시 당겨 본다.` };
         const ans = [3, 2, 4, 1];
         if (d.dial.every((v, i) => v === ans[i])) return { ok: true };
         d.fails = (d.fails || 0) + 1;
-        if (d.fails >= 3) { d.fails = 0; d.lockedUntil = now + 30000; return { ok: false, msg: '세 번 틀렸다 30초 동안 잠긴다 그동안 엽서를 다시 센다' }; }
-        return { ok: false, msg: '손잡이가 걸린다 엽서를 다시 센다' };
+        if (d.fails >= 3) { d.fails = 0; d.lockedUntil = now + 30000; return { ok: false, msg: '세 번 틀렸다. 30초 동안 잠긴다. 그동안 엽서를 다시 센다.' }; }
+        return { ok: false, msg: '손잡이가 걸린다. 엽서를 다시 센다.' };
       },
       reveal: {
         title: '3 · 2 · 4 · 1',
         text: '문이 열렸다 열쇠 하나와 풀린 파란 리본, 편지, 쪽지 세 장, 접힌 종이봉투 조각, 그리고 전원이 꺼진 민서의 휴대폰',
         scene: [
           '맨 밑에 사원증이 엎어져 있었다 뒤집어 보니 민서 이름 위에 볼펜으로 줄이 두 번 그어져 있었다',
-          '오려 낸 셋째 칸은 없었다 그 자리에 민서 글씨 쪽지만 「셋째 칸은 내가 가져가 네가 오면 돌려줄게」',
+          '오려 낸 셋째 칸은 없었다 그 자리에 민서 글씨 쪽지만 「셋째 칸은 내가 가져가. 네가 오면 돌려줄게.」',
           '편지와 열쇠, 쪽지와 봉투 조각은 꺼내 들었다 휴대폰은 칸 안쪽 벽에 기대 둔 채로 한참 봤다 켜면 내가 건 열한 통이 뜰 텐데, 그걸 내 눈으로 보고 싶지 않았다',
         ],
         unlock: null,
@@ -585,9 +585,9 @@ export default {
       docs: ['brief'],
       hintCode: 'T-S04',
       hints: [
-        '휴대폰을 창 쪽으로 기울여 화면에 남은 손가락 자국을 보세요 잠금 패턴은 점과 점을 곧게 잇는 선입니다',
-        '점을 벗어나 화면 끝까지 길게 이어진 줄은 화면을 쓸어 넘긴 자국이라 패턴이 아닙니다 남은 선이 무슨 모양인지, 어느 끝에서 그리기 시작했는지는 「민서와 나」의 잠금 얘기와 둥근 자국에서 찾으세요',
-        '숫자 3을 위에서부터 → 왼쪽 위 · 가운데 위 · 오른쪽 위 · 한가운데 · 오른쪽 아래 · 가운데 아래 · 왼쪽 아래',
+        '휴대폰을 창 쪽으로 기울여 화면에 남은 손가락 자국을 보세요. 잠금 패턴은 점과 점을 곧게 잇는 선입니다.',
+        '점을 벗어나 화면 끝까지 길게 이어진 줄은 화면을 쓸어 넘긴 자국이라 패턴이 아닙니다. 남은 선이 무슨 모양인지, 어느 끝에서 그리기 시작했는지는 「민서와 나」의 잠금 얘기와 둥근 자국에서 찾으세요.',
+        '숫자 3을 위에서부터 → 왼쪽 위 · 가운데 위 · 오른쪽 위 · 한가운데 · 오른쪽 아래 · 가운데 아래 · 왼쪽 아래.',
       ],
       initial: () => ({ path: [], tilt: false, fails: 0, lockedUntil: 0 }),
       render(ctx) {
@@ -599,7 +599,7 @@ export default {
         const now = Date.now();
         const locked = d.lockedUntil > now;
         // 틀렸을 때는 실제 휴대폰처럼 이 자리에 빨간 글씨로
-        const sayFmt = (s) => (s > 0 ? `${s}초 후에 다시 시도하세요` : '패턴을 그려 잠금 해제');
+        const sayFmt = (s) => (s > 0 ? `${s}초 후에 다시 시도하세요.` : '패턴을 그려 잠금 해제');
         const say = el('p', 'pat-say' + (locked || d.err ? ' wrong' : ''), locked ? sayFmt(Math.ceil((d.lockedUntil - now) / 1000)) : (d.err || '패턴을 그려 잠금 해제'));
         if (locked) countdown(say, d.lockedUntil, (s) => { if (s <= 0) say.classList.remove('wrong'); return sayFmt(s); });
         const pad = el('div', 'pat-pad');
@@ -642,20 +642,20 @@ export default {
       canCommit: (d) => d.path.length > 0,
       check(d) {
         const now = Date.now();
-        if (d.lockedUntil > now) return { ok: false, msg: `${Math.ceil((d.lockedUntil - now) / 1000)}초 후에 다시 시도하세요` };
-        if (d.path.length < 4) { d.path = []; d.err = '점을 4개 이상 연결하세요'; return { ok: false, msg: '점을 4개 이상 연결하세요' }; }
+        if (d.lockedUntil > now) return { ok: false, msg: `${Math.ceil((d.lockedUntil - now) / 1000)}초 후에 다시 시도하세요.` };
+        if (d.path.length < 4) { d.path = []; d.err = '점을 4개 이상 연결하세요.'; return { ok: false, msg: '점을 4개 이상 연결하세요.' }; }
         if (d.path.join() === PATTERN.join()) { d.err = ''; return { ok: true }; }
         d.path = [];
         d.fails = (d.fails || 0) + 1;
-        if (d.fails >= 5) { d.fails = 0; d.err = ''; d.lockedUntil = now + 30000; return { ok: false, msg: '패턴을 5번 잘못 그렸습니다 30초 후에 다시 시도하세요' }; }
-        d.err = '잘못된 패턴입니다';
-        return { ok: false, msg: '잘못된 패턴입니다 화면이 한 번 떨렸다' };
+        if (d.fails >= 5) { d.fails = 0; d.err = ''; d.lockedUntil = now + 30000; return { ok: false, msg: '패턴을 5번 잘못 그렸습니다. 30초 후에 다시 시도하세요.' }; }
+        d.err = '잘못된 패턴입니다.';
+        return { ok: false, msg: '잘못된 패턴입니다. 화면이 한 번 떨렸다.' };
       },
       reveal: {
         title: '잠금 해제',
         text: '그 숫자는 3이었다 화면이 열리자 부재중 전화 열한 통이 한꺼번에 떴다 전부 내 이름이었다',
         scene: [
-          '그 밑에 메모장이 열려 있었다 「8/14 05:52 수림 도착 5번 칸 걔 오면 역 앞에서 편지랑 지도랑 쪽지 다 같이 펴 놓고 보라고 하기」 한 줄 띄우고 「무서워하겠지」',
+          '그 밑에 메모장이 열려 있었다 「8/14 05:52 수림 도착. 5번 칸. 걔 오면 역 앞에서 편지랑 지도랑 쪽지 다 같이 펴 놓고 보라고 하기.」 한 줄 띄우고 「무서워하겠지.」',
           '휴대폰을 다시 끄고 칸 안쪽 벽에 기대 두었다 이건 민서가 직접 들고 나와야 하는 거였다 역 앞으로 나갔다',
         ],
         unlock: 'village',
@@ -669,9 +669,9 @@ export default {
       docs: ['letter'],
       hintCode: 'T-S05',
       hints: [
-        '쪽지 하나를 거짓이라고 놓고, 나머지 둘이 정말 둘 다 참일 수 있는지 봅니다 거짓이 둘이 되면 그 가정은 틀린 겁니다',
-        '가는 다를 두고 하는 말이고, 다는 나를 두고 하는 말입니다 가가 거짓이면 다는 어떻게 되는지, 다가 거짓이면 가는 어떻게 되는지 따라가 보세요',
-        '거짓말은 나 (그러니 대문은 파란색)',
+        '쪽지 하나를 거짓이라고 놓고, 나머지 둘이 정말 둘 다 참일 수 있는지 봅니다. 거짓이 둘이 되면 그 가정은 틀린 겁니다.',
+        '가는 다를 두고 하는 말이고, 다는 나를 두고 하는 말입니다. 가가 거짓이면 다는 어떻게 되는지, 다가 거짓이면 가는 어떻게 되는지 따라가 보세요.',
+        '거짓말은 나 (그러니 대문은 파란색).',
       ],
       initial: () => ({ lie: null }),
       render(ctx) {
@@ -690,9 +690,9 @@ export default {
       commitLabel: '이게 거짓말이다',
       canCommit: (d) => !!d.lie,
       check(d) {
-        if (!d.lie) return { ok: false, msg: '거짓말인 쪽지를 하나 골라야 한다' };
+        if (!d.lie) return { ok: false, msg: '거짓말인 쪽지를 하나 골라야 한다.' };
         if (d.lie === '나') return { ok: true };
-        return { ok: false, msg: '이렇게 놓으면 쪽지 셋의 앞뒤가 안 맞는다 거짓말은 꼭 하나다' };
+        return { ok: false, msg: '이렇게 놓으면 쪽지 셋의 앞뒤가 안 맞는다. 거짓말은 꼭 하나다.' };
       },
       reveal: {
         title: '거짓말은 나 쪽지',
@@ -711,9 +711,9 @@ export default {
       docs: ['letter', 'handmap'],
       hintCode: 'T-S06',
       hints: [
-        '“역을 등지고”는 역을 뒤에 두고 선다는 뜻입니다 지도는 위가 북쪽이고 역은 아래에 있습니다',
-        '편지를 한 줄씩 끊어서 갈림길마다 지금 어느 쪽을 보고 있는지 따져 보세요 집은 지도의 감나무와 쪽지에서 나온 대문 색을 같이 맞춰야 하나로 좁혀집니다',
-        '왼쪽 → 직진 → 오른쪽 → 직진(다리) → 왼쪽 → 감나무가 있는 집 중 파란 대문 = 셋째 집',
+        '“역을 등지고”는 역을 뒤에 두고 선다는 뜻입니다. 지도는 위가 북쪽이고 역은 아래에 있습니다.',
+        '편지를 한 줄씩 끊어서 갈림길마다 지금 어느 쪽을 보고 있는지 따져 보세요. 집은 지도의 감나무와 쪽지에서 나온 대문 색을 같이 맞춰야 하나로 좁혀집니다.',
+        '왼쪽 → 직진 → 오른쪽 → 직진(다리) → 왼쪽 → 감나무가 있는 집 중 파란 대문 = 셋째 집.',
       ],
       initial: () => ({ at: 'S', heading: 'N', path: [], lane: null, house: null }),
       render(ctx) {
@@ -756,10 +756,10 @@ export default {
       commitLabel: '이 집 대문에 열쇠 넣기',
       canCommit: (d) => !!d.house,
       check(d) {
-        if (!d.lane) return { ok: false, msg: '아직 집이 늘어선 길까지 가지 않았다 갈림길에서 방향을 고른다' };
-        if (!d.house) return { ok: false, msg: '대문을 하나 골라야 한다' };
+        if (!d.lane) return { ok: false, msg: '아직 집이 늘어선 길까지 가지 않았다. 갈림길에서 방향을 고른다.' };
+        if (!d.house) return { ok: false, msg: '대문을 하나 골라야 한다.' };
         if (d.house === ANSWER_HOUSE) return { ok: true };
-        return { ok: false, msg: '열쇠가 안 들어간다 대문 안쪽은 조용했다 편지를 다시 펴 본다' };
+        return { ok: false, msg: '열쇠가 안 들어간다. 대문 안쪽은 조용했다. 편지를 다시 펴 본다.' };
       },
       reveal: {
         title: '파란 대문',

@@ -120,7 +120,7 @@ function seatChart(d = {}) {
    ${seat('tree', 60, 25, '감나무 쪽')}${seat('post', 95, 50, '우체통 쪽')}${seat('shop', 60, 76, '꽃집 쪽')}${seat('lane', 22, 50, '골목 입구 쪽')}
   </svg>`;
 }
-const REQUESTS = `<div class="notes-list seat-notes"><p><b>은호</b> 봄이는 분명 감나무에 올라가 있을 거예요 나무가 정면으로 보이는 자리로 주세요</p><p><b>소연</b> 은호 씨 왼손 쪽에 앉을게요 접시 건네기 편하게</p><p><b>미정</b> 가게 문이 바로 보이는 자리요 손님 오면 일어나야 해서</p><p><b>지후</b> 저는 아무 데나요 남는 자리 주세요</p></div>`;
+const REQUESTS = `<div class="notes-list seat-notes"><p><b>은호</b> 봄이는 분명 감나무에 올라가 있을 거예요. 나무가 정면으로 보이는 자리로 주세요.</p><p><b>소연</b> 은호 씨 왼손 쪽에 앉을게요. 접시 건네기 편하게.</p><p><b>미정</b> 가게 문이 바로 보이는 자리요. 손님 오면 일어나야 해서.</p><p><b>지후</b> 저는 아무 데나요. 남는 자리 주세요.</p></div>`;
 
 const EP = {
   id: 'cat-invite',
@@ -217,7 +217,7 @@ const EP = {
     invite: {
       title: '문 밑으로 들어온 봉투',
       kind: '받는 사람: 봄이',
-      html: `<figure class="prop envelope"><img src="${P}props/envelope.webp" alt="발도장이 찍힌 봉투" decoding="async"><span class="env-to">봄이 앞</span></figure><div class="stamp-zoom">${pawSvg('bom', { ink: '#c8352f', paper: '#f6efe0', label: '봉투 구석의 빨간 발도장 가까이' })}<span>봉투 구석의 도장 가까이</span></div><blockquote class="hand many-hands"><span>6월 12일 저녁 일곱 시</span><br><span>봄이를 데리고 오세요</span><br><span>어디로 오는지는 봄이가 알아요</span></blockquote><p class="aside">줄마다 글씨가 다르다 몇 사람이 돌아가며 쓴 것 같다</p>`,
+      html: `<figure class="prop envelope"><img src="${P}props/envelope.webp" alt="발도장이 찍힌 봉투" decoding="async"><span class="env-to">봄이 앞</span></figure><div class="stamp-zoom">${pawSvg('bom', { ink: '#c8352f', paper: '#f6efe0', label: '봉투 구석의 빨간 발도장 가까이' })}<span>봉투 구석의 도장 가까이</span></div><blockquote class="hand many-hands"><span>6월 12일 저녁 일곱 시</span><br><span>봄이를 데리고 오세요.</span><br><span>어디로 오는지는 봄이가 알아요.</span></blockquote><p class="aside">줄마다 글씨가 다르다 몇 사람이 돌아가며 쓴 것 같다</p>`,
     },
     charm: {
       title: '봄이 목걸이의 참',
@@ -227,28 +227,28 @@ const EP = {
     vetnote: {
       title: '병원 유리문의 쪽지',
       kind: '은호의 글씨',
-      html: `<blockquote class="hand">다은 씨, 오늘 하루 휴진입니다<br>창턱에 봄이 상자 두고 갔어요<br>재작년부터 찍어 둔 사진인데, 찍은 순서대로 꽂아 봐요 순서가 맞으면 뒷면 글자가 비쳐요<br>벚꽃 사진이 두 장인데, 봄이가 얼마나 컸는지 보면 어느 해인지 알아요</blockquote>`,
+      html: `<blockquote class="hand">다은 씨, 오늘 하루 휴진입니다.<br>창턱에 봄이 상자 두고 갔어요.<br>재작년부터 찍어 둔 사진인데, 찍은 순서대로 꽂아 봐요. 순서가 맞으면 뒷면 글자가 비쳐요.<br>벚꽃 사진이 두 장인데, 봄이가 얼마나 컸는지 보면 어느 해인지 알아요.</blockquote>`,
     },
     basketnote: {
       title: '벤치 위 쪽지',
       kind: '소연의 글씨',
-      html: `<blockquote class="hand">다은 씨!<br>선물은 넷, 누구 건지는 안 적었어요 맞혀 보세요<br>은호 씨랑 저는 리본을 각자 가게 밖에 내건 간판이나 차양 색으로 골랐고요<br>지후 씨는 남는 거 아무거나 하겠대요<br>미정 씨는 리본이 싫대요 꽃은 꽃으로 주면 된다고<br>다 맞혔으면 바구니를 들어 보세요</blockquote>`,
+      html: `<blockquote class="hand">다은 씨!<br>선물은 넷, 누구 건지는 안 적었어요. 맞혀 보세요.<br>은호 씨랑 저는 리본을 각자 가게 밖에 내건 간판이나 차양 색으로 골랐고요.<br>지후 씨는 남는 거 아무거나 하겠대요.<br>미정 씨는 리본이 싫대요. 꽃은 꽃으로 주면 된다고.<br>다 맞혔으면 바구니를 들어 보세요.</blockquote>`,
     },
     booklet: {
       title: '은호 씨 병원의 발도장 기록',
       kind: '상자 바닥에서 나온 한 장',
-      html: `<div class="paw-book">${BOOK.map((b, i) => `<div class="paw-cell">${pawSvg(b.paw, { label: `${i + 1}번째 발도장` })}<span class="nw">${b.date}</span><small>${b.note}</small><em>이름 칸 접힘</em></div>`).join('')}</div><blockquote class="hand">골목 아이들 처음 왔을 때 찍어 둔 발도장이에요 이름 칸은 접어 놨어요 누가 봄이인지는 발 보면 알죠? — 은호</blockquote>`,
+      html: `<div class="paw-book">${BOOK.map((b, i) => `<div class="paw-cell">${pawSvg(b.paw, { label: `${i + 1}번째 발도장` })}<span class="nw">${b.date}</span><small>${b.note}</small><em>이름 칸 접힘</em></div>`).join('')}</div><blockquote class="hand">골목 아이들 처음 왔을 때 찍어 둔 발도장이에요. 이름 칸은 접어 놨어요. 누가 봄이인지는 발 보면 알죠? — 은호</blockquote>`,
     },
     mail: {
       title: '우체통의 봉투',
       kind: '지후의 글씨',
-      html: `<blockquote class="hand">다은 씨께<br>오늘 저녁 모임 자리표예요 네 사람 부탁은 자리표 종이 아래에 적어 뒀어요<br>자리 정해지면 각자 선물을 그 자리 방석에 놓아 주세요 봄이가 어디 앉나 보게요</blockquote><p class="aside">평상 자리는 감나무 쪽, 우체통 쪽, 꽃집 쪽, 골목 입구 쪽 넷이다</p>`,
+      html: `<blockquote class="hand">다은 씨께<br>오늘 저녁 모임 자리표예요. 네 사람 부탁은 자리표 종이 아래에 적어 뒀어요.<br>자리 정해지면 각자 선물을 그 자리 방석에 놓아 주세요. 봄이가 어디 앉나 보게요.</blockquote><p class="aside">평상 자리는 감나무 쪽, 우체통 쪽, 꽃집 쪽, 골목 입구 쪽 넷이다</p>`,
     },
     final: {
       title: '평상 밑 봉투의 초대장',
       kind: '받는 사람: 다은',
       locked: true,
-      html: `<figure class="prop envelope"><img src="${P}props/envelope.webp" alt="발도장이 찍힌 봉투" decoding="async"><span class="env-to">다은 앞</span></figure><blockquote class="hand">봄이의 첫 번째 가족 기념일에 초대합니다<br>작년 6월 12일, 봄이는 다은 씨 집으로 갔고<br>우리는 그날부터 다은 씨랑 진짜 이웃이 된 것 같아요<br>봄이 핑계로 매일 가게 앞을 지나가던 건 사실 다은 씨 보려고요<br>이번엔 식탁에 같이 앉아요<br>— 은호, 소연, 지후, 미정</blockquote>`,
+      html: `<figure class="prop envelope"><img src="${P}props/envelope.webp" alt="발도장이 찍힌 봉투" decoding="async"><span class="env-to">다은 앞</span></figure><blockquote class="hand">봄이의 첫 번째 가족 기념일에 초대합니다.<br>작년 6월 12일, 봄이는 다은 씨 집으로 갔고<br>우리는 그날부터 다은 씨랑 진짜 이웃이 된 것 같아요.<br>봄이 핑계로 매일 가게 앞을 지나가던 건 사실 다은 씨 보려고요.<br>이번엔 식탁에 같이 앉아요.<br>— 은호, 소연, 지후, 미정</blockquote>`,
     },
   },
 
@@ -260,9 +260,9 @@ const EP = {
       docs: ['invite'],
       hintCode: 'C-S05',
       hints: [
-        '칸을 하나 접으면 그 양옆 칸이 맞붙어요 맞붙은 자리의 반쪽 글자를 봐요',
-        '짝이 맞는 반쪽 글자가 서로 떨어져 있는 곳이 두 군데 있어요 그 사이에 낀 칸만 접어 넣어요',
-        '셋째 칸과 여섯째 칸을 접으면 「병원 창턱」',
+        '칸을 하나 접으면 그 양옆 칸이 맞붙어요. 맞붙은 자리의 반쪽 글자를 봐요.',
+        '짝이 맞는 반쪽 글자가 서로 떨어져 있는 곳이 두 군데 있어요. 그 사이에 낀 칸만 접어 넣어요.',
+        '셋째 칸과 여섯째 칸을 접으면 「병원 창턱」.',
       ],
       initial: () => ({ tucked: [] }),
       render(ctx) {
@@ -278,16 +278,16 @@ const EP = {
           b.setAttribute('aria-label', solved ? `${i + 1}번째 칸` : `${i + 1}번째 칸 접어 넣기`);
           if (solved) b.disabled = true;
           b.innerHTML = `${foldPanelSvg(p)}<span class="fold-num">${i + 1}</span>`;
-          b.onclick = () => { if (solved) return; d.tucked = [...d.tucked, i].sort((a, z) => a - z); save(); ctx.status(`${i + 1}번째 칸을 뒤로 접어 넣었다`); };
+          b.onclick = () => { if (solved) return; d.tucked = [...d.tucked, i].sort((a, z) => a - z); save(); ctx.status(`${i + 1}번째 칸을 뒤로 접어 넣었다.`); };
           strip.append(b);
         });
         wrap.append(strip);
         const row = el('div', 'fold-undo');
-        if (solved) row.append(el('span', 'pick-label', '「병원 창턱」으로 읽히게 접어 둔 채다'));
+        if (solved) row.append(el('span', 'pick-label', '「병원 창턱」으로 읽히게 접어 둔 채다.'));
         else if (d.tucked.length) {
           row.append(el('span', 'pick-label', '접어 넣은 칸'));
           d.tucked.forEach((i) => { const b = el('button', 'chip', `${i + 1}번째 칸 펴기`); b.type = 'button'; b.onclick = () => { d.tucked = d.tucked.filter((x) => x !== i); save(); }; row.append(b); });
-        } else row.append(el('span', 'pick-label', '아직 다 펼친 채다'));
+        } else row.append(el('span', 'pick-label', '아직 다 펼친 채다.'));
         wrap.append(row);
         wrap.append(el('p', 'fold-note', '띠 귀퉁이에 작은 글씨 「포장 가게 사장님이면 이 정도는 금방 접죠? — 미정」'));
         return wrap;
@@ -295,9 +295,9 @@ const EP = {
       commitLabel: '접은 띠 읽기',
       check(d) {
         const t = d.tucked || [];
-        if (!t.length) return { ok: false, msg: '펼친 채로는 칸 경계마다 반쪽 글자가 엇갈려서 읽히지 않는다' };
+        if (!t.length) return { ok: false, msg: '펼친 채로는 칸 경계마다 반쪽 글자가 엇갈려서 읽히지 않는다.' };
         if (t.length === FOLD_ANSWER.length && FOLD_ANSWER.every((i) => t.includes(i))) return { ok: true };
-        return { ok: false, msg: '접힌 자리에서 반쪽 글자가 맞물리지 않는다 이상한 글자가 생겼다' };
+        return { ok: false, msg: '접힌 자리에서 반쪽 글자가 맞물리지 않는다. 이상한 글자가 생겼다.' };
       },
       reveal: {
         title: '미정 씨의 포장지',
@@ -314,9 +314,9 @@ const EP = {
       docs: ['vetnote'],
       hintCode: 'C-S01',
       hints: [
-        '사진마다 계절이 보여요 그리고 봄이 크기도요',
-        '계절은 한 바퀴 돌아요 벚꽃 두 장은 봄이가 작은 쪽과 큰 쪽이 서로 다른 해예요',
-        '벚꽃 아래 B(작은 봄이) → 수박 옆 → 낙엽 위 → 눈 오는 날 → 벚꽃 아래 A(다 큰 봄이)',
+        '사진마다 계절이 보여요. 그리고 봄이 크기도요.',
+        '계절은 한 바퀴 돌아요. 벚꽃 두 장은 봄이가 작은 쪽과 큰 쪽이 서로 다른 해예요.',
+        '벚꽃 아래 B(작은 봄이) → 수박 옆 → 낙엽 위 → 눈 오는 날 → 벚꽃 아래 A(다 큰 봄이).',
       ],
       initial: () => ({ slots: [null, null, null, null, null] }),
       render(ctx) {
@@ -340,7 +340,7 @@ const EP = {
           const used = d.slots.includes(p.id);
           const b = el('button', 'photo-pick' + (used ? ' used' : '')); b.type = 'button'; b.disabled = used; b.setAttribute('aria-label', p.label + (used ? ' (꽂았음)' : ' 사진 넣기'));
           const pi = el('img'); pi.src = p.img; pi.alt = p.label; b.append(pi, el('span', '', p.label));
-          b.onclick = () => { const i = d.slots.indexOf(null); if (i < 0) return; d.slots[i] = p.id; keepScroll(b, save); ctx.status(`${p.label} 사진을 ${i + 1}번째 주머니에 꽂았다`); };
+          b.onclick = () => { const i = d.slots.indexOf(null); if (i < 0) return; d.slots[i] = p.id; keepScroll(b, save); ctx.status(`${p.label} 사진을 ${i + 1}번째 주머니에 꽂았다.`); };
           tray.append(b);
         });
         wrap.append(el('p', 'pick-label', '상자 옆에 흩어진 사진'), tray);
@@ -348,15 +348,15 @@ const EP = {
       },
       commitLabel: '뒷면 비춰 읽기',
       check(d) {
-        if (d.slots.includes(null)) return { ok: false, msg: '주머니 다섯을 다 채워야 비춰 읽을 수 있다' };
+        if (d.slots.includes(null)) return { ok: false, msg: '주머니 다섯을 다 채워야 비춰 읽을 수 있다.' };
         if (d.slots.every((p, i) => p === ORDER[i])) return { ok: true };
-        return { ok: false, msg: '햇빛에 비춰 봤지만 뒷면 글자가 서로 겹쳐서 읽히지 않는다 계절이 이어지는 순서와 봄이 크기를 다시 본다' };
+        return { ok: false, msg: '햇빛에 비춰 봤지만 뒷면 글자가 서로 겹쳐서 읽히지 않는다. 계절이 이어지는 순서와 봄이 크기를 다시 본다.' };
       },
       reveal: {
         title: '두 번의 봄',
         text: `사진을 다 꽂고 햇빛에 비추자 뒷면 글자가 한 줄로 이어졌다 「${ORDER.map((p) => BACK[p]).join('')}」`,
         scene: [
-          '「봄이가 골목에 온 게 재작년 봄이었어요 손바닥만 했는데 다은 씨가 데려가기 전까지 다섯 계절을 우리가 봤어요 — 은호」',
+          '「봄이가 골목에 온 게 재작년 봄이었어요. 손바닥만 했는데 다은 씨가 데려가기 전까지 다섯 계절을 우리가 봤어요. — 은호」',
           '상자 바닥에는 종이 한 장이 깔려 있었다 발도장이 넷 찍힌 종이다 봄이는 그 냄새를 한참 맡더니 빵집 쪽으로 고개를 돌렸다',
         ],
         unlock: null,
@@ -371,9 +371,9 @@ const EP = {
       docs: ['basketnote'],
       hintCode: 'C-S02',
       hints: [
-        '소연 씨 쪽지에 리본 고른 방법이 적혀 있어요',
-        '골목 그림에서 병원과 빵집이 가게 밖에 내건 간판과 차양 색을 찾아보세요 남는 두 선물은 쪽지의 나머지 두 사람 얘기로 정해져요',
-        '초록 리본 봉투 → 은호, 노란 리본 상자 → 소연, 파란 리본 상자 → 지후, 꽃다발 → 미정',
+        '소연 씨 쪽지에 리본 고른 방법이 적혀 있어요.',
+        '골목 그림에서 병원과 빵집이 가게 밖에 내건 간판과 차양 색을 찾아보세요. 남는 두 선물은 쪽지의 나머지 두 사람 얘기로 정해져요.',
+        '초록 리본 봉투 → 은호, 노란 리본 상자 → 소연, 파란 리본 상자 → 지후, 꽃다발 → 미정.',
       ],
       initial: () => ({ who: {} }),
       render(ctx) {
@@ -400,7 +400,7 @@ const EP = {
         // 이름 고르는 줄은 늘 같은 자리에 (눌러도 화면이 튀지 않게)
         const g = GIFTS.find((x) => x.id === pick);
         const namebox = el('div', 'name-box');
-        namebox.append(el('p', 'pick-label', g ? `${g.label}의 이름표에 쓸 이름` : '위에서 선물을 하나 고르면 이름을 쓸 수 있다'));
+        namebox.append(el('p', 'pick-label', g ? `${g.label}의 이름표에 쓸 이름` : '위에서 선물을 하나 고르면 이름을 쓸 수 있다.'));
         const row = el('div', 'pick-row');
         PEOPLE.forEach((p) => { const b = el('button', 'chip' + (g && d.who[g.id] === p.id ? ' on' : ''), p.name); b.type = 'button'; b.disabled = !g; b.setAttribute('aria-label', g ? `${js(g.label, '은', '는')} ${p.name}` : `${p.name} (선물을 먼저 고른다)`); b.onclick = () => { if (!g) return; d.who[g.id] = p.id; ctx.pick = null; save(); }; row.append(b); });
         namebox.append(row);
@@ -410,13 +410,13 @@ const EP = {
       commitLabel: '바구니 들어 보기',
       check(d) {
         const missing = GIFTS.filter((g) => !d.who[g.id]);
-        if (missing.length) return { ok: false, msg: `${missing[0].label} 이름표가 아직 비어 있다` };
+        if (missing.length) return { ok: false, msg: `${missing[0].label} 이름표가 아직 비어 있다.` };
         if (GIFTS.every((g) => d.who[g.id] === GIFT_ANSWER[g.id])) return { ok: true };
-        return { ok: false, msg: '바구니를 들어 봤는데 밑에 아무것도 붙어 있지 않다 쪽지를 다시 읽고 골목을 한 번 더 둘러본다' };
+        return { ok: false, msg: '바구니를 들어 봤는데 밑에 아무것도 붙어 있지 않다. 쪽지를 다시 읽고 골목을 한 번 더 둘러본다.' };
       },
       reveal: {
         title: '네 사람, 네 색',
-        text: '바구니를 들자 바닥에 쪽지가 붙어 있었다 「다 맞혔죠? 골목 끝 평상에 전구 달아 놨어요 거기 우체통부터 열어 봐요 — 소연」',
+        text: '바구니를 들자 바닥에 쪽지가 붙어 있었다 「다 맞혔죠? 골목 끝 평상에 전구 달아 놨어요. 거기 우체통부터 열어 봐요. — 소연」',
         scene: [
           '노란 리본 상자에서 버터 냄새가 났다 소연 씨는 작년에 봄이한테 빵 부스러기를 주다가 은호 씨한테 혼난 적이 있다 그 뒤로는 봄이 전용 간식을 따로 구웠다',
           '전구라니 저녁 일곱 시가 무슨 날인지 아직도 모르겠다 가게로 돌아가 손님 둘을 받고, 해가 기울 무렵 골목 끝으로 걸었다',
@@ -432,16 +432,16 @@ const EP = {
       docs: ['booklet', 'invite'],
       hintCode: 'C-S03',
       hints: [
-        '꼬리표에 번호가 뭔지 적혀 있어요 먼저 기록 종이의 발도장 넷 중 초대장 도장과 같은 발을 찾아요',
-        '트레이싱지를 하나씩 얹어 봐요 발가락 하나, 패드 끝 하나까지 다 맞는 발이 있어요 그 칸 날짜가 번호예요',
-        '셋째 발도장 2024/4/16 → 0416',
+        '꼬리표에 번호가 뭔지 적혀 있어요. 먼저 기록 종이의 발도장 넷 중 초대장 도장과 같은 발을 찾아요.',
+        '트레이싱지를 하나씩 얹어 봐요. 발가락 하나, 패드 끝 하나까지 다 맞는 발이 있어요. 그 칸 날짜가 번호예요.',
+        '셋째 발도장 2024/4/16 → 0416.',
       ],
       initial: () => ({ over: null, dial: [0, 0, 0, 0] }),
       render(ctx) {
         const { d, el, save } = ctx;
         if (!Array.isArray(d.dial)) d.dial = [0, 0, 0, 0];
         const wrap = el('div', 'mailbox-wrap');
-        const tag = el('div', 'mail-tag'); tag.innerHTML = '<span class="hand">자물쇠 번호는 그 초대장에 발도장 찍은 친구가 은호 씨 병원에 처음 온 날이에요 (월일 네 자리) — 지후</span>';
+        const tag = el('div', 'mail-tag'); tag.innerHTML = '<span class="hand">자물쇠 번호는 그 초대장에 발도장 찍은 친구가 은호 씨 병원에 처음 온 날이에요. (월일 네 자리) — 지후</span>';
         wrap.append(tag);
         const book = el('div', 'paw-book live');
         BOOK.forEach((b, i) => {
@@ -452,7 +452,7 @@ const EP = {
           book.append(cell);
         });
         wrap.append(book);
-        wrap.append(el('p', 'pick-label', d.over === null ? '트레이싱지는 지금 손에 들고 있다' : `트레이싱지를 ${d.over + 1}번째 발도장 위에 얹었다`));
+        wrap.append(el('p', 'pick-label', d.over === null ? '트레이싱지는 지금 손에 들고 있다.' : `트레이싱지를 ${d.over + 1}번째 발도장 위에 얹었다.`));
         // 휴대폰: 발도장 칸이 작아서 겹친 모습을 크게 한 번 더 (얹기 전엔 손에 든 트레이싱지만, 자리 크기는 같게)
         const zoom = el('div', 'trace-zoom mobile-only'); zoom.setAttribute('aria-hidden', 'true');
         zoom.innerHTML = `<span class="paw-stack">${d.over === null ? '' : pawSvg(BOOK[d.over].paw)}${tracingSvg()}</span><small>${d.over === null ? '손에 든 트레이싱지' : `${d.over + 1}번째 발도장 위 · 크게`}</small>`;
@@ -472,8 +472,8 @@ const EP = {
       check(d) {
         const s = d.dial.join('');
         if (s === MAIL_CODE.join('')) return { ok: true };
-        if (s === '0612') return { ok: false, msg: '6월 12일은 오늘이다 꼬리표는 처음 병원에 온 날이라고 했다' };
-        return { ok: false, msg: '자물쇠가 꿈쩍 않는다 트레이싱지를 한 번 더 얹어 본다' };
+        if (s === '0612') return { ok: false, msg: '6월 12일은 오늘이다. 꼬리표는 처음 병원에 온 날이라고 했다.' };
+        return { ok: false, msg: '자물쇠가 꿈쩍 않는다. 트레이싱지를 한 번 더 얹어 본다.' };
       },
       reveal: {
         title: '봄이의 앞발',
@@ -491,9 +491,9 @@ const EP = {
       docs: ['mail'],
       hintCode: 'C-S04',
       hints: [
-        '은호 씨부터 "나무가 정면으로 보이는 자리"는 감나무 쪽일까요 감나무를 마주 보는 자리일까요',
-        '은호 씨 자리가 정해지면 나머지 부탁은 앉은 사람이 어느 쪽을 보고 있는지로 풀어요 왼손도, 보이는 자리도 다 앉은 사람 기준이에요',
-        '꽃집 쪽에 초록 봉투(은호), 골목 입구 쪽에 노란 상자(소연), 감나무 쪽에 꽃다발(미정), 우체통 쪽에 파란 상자(지후)',
+        '은호 씨부터. "나무가 정면으로 보이는 자리"는 감나무 쪽일까요? 감나무를 마주 보는 자리일까요?',
+        '은호 씨 자리가 정해지면 나머지 부탁은 앉은 사람이 어느 쪽을 보고 있는지로 풀어요. 왼손도, 보이는 자리도 다 앉은 사람 기준이에요.',
+        '꽃집 쪽에 초록 봉투(은호), 골목 입구 쪽에 노란 상자(소연), 감나무 쪽에 꽃다발(미정), 우체통 쪽에 파란 상자(지후).',
       ],
       initial: () => ({ seat: {}, hold: null }),
       render(ctx) {
@@ -503,7 +503,7 @@ const EP = {
         const chart = el('div', 'prop paperchart'); chart.innerHTML = `<img src="${P}props/paper.webp" alt="지후 씨 봉투에서 나온 자리표 종이" decoding="async"><div class="chart-on-paper">${seatChart({ ...d.seat })}</div>`;
         const goSeat = (sid) => {
           if (d.seat[sid]) { const back = d.seat[sid]; delete d.seat[sid]; if (d.hold) d.seat[sid] = d.hold; d.hold = back; save(); return; }
-          if (!d.hold) { ctx.status('먼저 아래에서 선물을 하나 든다'); return; }
+          if (!d.hold) { ctx.status('먼저 아래에서 선물을 하나 든다.'); return; }
           d.seat[sid] = d.hold; d.hold = null; save();
         };
         chart.querySelectorAll('[data-seat]').forEach((g) => {
@@ -527,14 +527,14 @@ const EP = {
           tray.append(b);
         });
         wrap.prepend(notes);
-        wrap.append(tray, el('p', 'pick-label', d.hold ? `${js(GIFT_OF[d.hold][0], '을', '를')} 들었다 놓을 방석을 누른다` : placed.length === 4 ? '네 자리에 다 놓았다 놓인 선물을 누르면 다시 든다' : '선물을 하나 들고 방석을 누르면 놓인다'));
+        wrap.append(tray, el('p', 'pick-label', d.hold ? `${js(GIFT_OF[d.hold][0], '을', '를')} 들었다. 놓을 방석을 누른다.` : placed.length === 4 ? '네 자리에 다 놓았다. 놓인 선물을 누르면 다시 든다.' : '선물을 하나 들고 방석을 누르면 놓인다.'));
         return wrap;
       },
       commitLabel: '봄이 평상에 내려놓기',
       canCommit: (d) => Object.keys(d.seat).length === 4,
       check(d) {
         if (SEATS.every((s) => d.seat[s.id] === SEAT_ANSWER[s.id])) return { ok: true };
-        return { ok: false, msg: '봄이가 평상 위를 한 바퀴 돌더니 다시 내 품으로 왔다 자리 부탁을 다시 읽는다' };
+        return { ok: false, msg: '봄이가 평상 위를 한 바퀴 돌더니 다시 내 품으로 왔다. 자리 부탁을 다시 읽는다.' };
       },
       reveal: {
         title: '봄이가 고른 자리',

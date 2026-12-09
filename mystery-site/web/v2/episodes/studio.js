@@ -135,7 +135,7 @@ export default {
     gnote: {
       title: '접수대의 할아버지 쪽지',
       kind: '할아버지 글씨',
-      html: `<blockquote class="hand">수호야<br>윤서 씨 필름 인화해 둬라 저녁에 온다<br>봉투는 접수대에 있다 겉면에 다 적어 뒀다 볼펜으로 꾹꾹 눌러 썼으니 못 알아볼 일은 없을 거다<br>윤서 씨가 전화로 한 말은 장부에 적어 놨다 뽑은 건 벽 맨 아래 빈 액자에 넣을 거다<br>보관함 라벨은 글씨가 거의 바랬는데, 남은 거 보면 내 셈법은 알 거다<br>암실 열쇠는 필름 봉투 안에 넣어 뒀다<br>요새 손이 떨려서 초점을 못 맞춘다 네가 해라<br>— 할아버지</blockquote>`,
+      html: `<blockquote class="hand">수호야<br>윤서 씨 필름 인화해 둬라. 저녁에 온다.<br>봉투는 접수대에 있다. 겉면에 다 적어 뒀다. 볼펜으로 꾹꾹 눌러 썼으니 못 알아볼 일은 없을 거다.<br>윤서 씨가 전화로 한 말은 장부에 적어 놨다. 뽑은 건 벽 맨 아래 빈 액자에 넣을 거다.<br>보관함 라벨은 글씨가 거의 바랬는데, 남은 거 보면 내 셈법은 알 거다.<br>암실 열쇠는 필름 봉투 안에 넣어 뒀다.<br>요새 손이 떨려서 초점을 못 맞춘다. 네가 해라.<br>— 할아버지</blockquote>`,
     },
     ledger: {
       title: '접수 장부',
@@ -145,7 +145,7 @@ export default {
 <tr><td>3/9</td><td>0614</td><td>최○○</td><td>C2</td><td>가족 8×10</td></tr>
 <tr class="wet"><td>3/11</td><td>0615</td><td><span class="blot">○윤서</span></td><td><span class="blot">▒▒</span></td><td><span class="blot">필름 4줄 · 인화 보류</span></td></tr>
 <tr><td>3/15</td><td>0617</td><td>이○○</td><td>C4</td><td>여권</td></tr>
-</table><p class="hand-cell big">2026/4/2 윤서 씨 전화 (외국 번호) 4/4 토요일 저녁에 찾으러 온다고<br>아빠 손에 든 가방까지 꼭 나오게 해 달라고 함</p></div><p>0615 줄만 빗물에 번졌다 보관 칸에는 글자 둘이 있었던 자국만 남았다</p>`,
+</table><p class="hand-cell big">2026/4/2 윤서 씨 전화 (외국 번호) 4/4 토요일 저녁에 찾으러 온다고.<br>아빠 손에 든 가방까지 꼭 나오게 해 달라고 함.</p></div><p>0615 줄만 빗물에 번졌다 보관 칸에는 글자 둘이 있었던 자국만 남았다</p>`,
     },
     wall: {
       title: '벽의 사진들',
@@ -160,7 +160,7 @@ export default {
     sleeve: {
       title: '보관함에서 꺼낸 필름 봉투',
       kind: '2006~2007 · 할아버지 글씨',
-      html: `<blockquote class="hand">접수 0615 · 윤서<br>필름 4줄 (MIRU 400)<br>인화할 컷·크기·노출은 접수 봉투 겉면에 적음<br>※ 손님 돌아오는 날 인화해서 건넬 것<br>2007/2/10 윤서 씨 아버님 부고 받음 봉투는 그대로 둠</blockquote><p>봉투 안에 작은 열쇠 하나 꼬리표에 「암실」 그리고 필름 네 줄</p>`,
+      html: `<blockquote class="hand">접수 0615 · 윤서<br>필름 4줄 (MIRU 400)<br>인화할 컷·크기·노출은 접수 봉투 겉면에 적음.<br>※ 손님 돌아오는 날 인화해서 건넬 것.<br>2007/2/10 윤서 씨 아버님 부고 받음. 봉투는 그대로 둠.</blockquote><p>봉투 안에 작은 열쇠 하나 꼬리표에 「암실」 그리고 필름 네 줄</p>`,
     },
     edge: {
       title: '루페로 본 필름 가장자리',
@@ -170,12 +170,12 @@ export default {
     chart: {
       title: '벽의 순서표',
       kind: '할아버지 글씨 · 암실',
-      html: `<blockquote class="hand">1 흰 불 끄고 붉은 등만<br>2 이젤 날 먼저 맞춰 놓고 인화지는 그다음에 꺼낸다<br>3 확대기 초점 맞추고 타이머<br>　노출은 크기 한 단계 키울 때마다 두 배<br>　4×6 → 5×7 → 8×10 → 11×14<br>4 노출 뒤 트레이 현상 → 정지 → 정착<br>5 정착 끝나야 흰 불 켠다</blockquote><p>트레이에 붙어 있던 라벨은 다 떨어져 나갔다</p>`,
+      html: `<blockquote class="hand">1 흰 불 끄고 붉은 등만.<br>2 이젤 날 먼저 맞춰 놓고 인화지는 그다음에 꺼낸다.<br>3 확대기 초점 맞추고 타이머.<br>　노출은 크기 한 단계 키울 때마다 두 배.<br>　4×6 → 5×7 → 8×10 → 11×14<br>4 노출 뒤 트레이 현상 → 정지 → 정착.<br>5 정착 끝나야 흰 불 켠다.</blockquote><p>트레이에 붙어 있던 라벨은 다 떨어져 나갔다</p>`,
     },
     memo: {
       title: '선반의 약품 메모',
       kind: '할아버지 글씨 · 4/3',
-      html: `<blockquote class="hand">트레이 셋 다 씻고 약은 도로 부었다 자리는 손에 잡히는 대로 놨다<br>현상액 쓰다 보면 누렇게 된다 아직 쓸 만함<br>정지액 빙초산 냄새 병은 그 트레이 뒤에 둔다<br>정착액 집게 손잡이에 파란 테이프 다른 집게랑 섞지 말 것<br>붉은 등 밑에선 다 같은 빨강이다 흰 불 켜 놓고 먼저 봐 둘 것</blockquote>`,
+      html: `<blockquote class="hand">트레이 셋 다 씻고 약은 도로 부었다. 자리는 손에 잡히는 대로 놨다.<br>현상액 쓰다 보면 누렇게 된다. 아직 쓸 만함.<br>정지액 빙초산 냄새. 병은 그 트레이 뒤에 둔다.<br>정착액 집게 손잡이에 파란 테이프. 다른 집게랑 섞지 말 것.<br>붉은 등 밑에선 다 같은 빨강이다. 흰 불 켜 놓고 먼저 봐 둘 것.</blockquote>`,
     },
     photo: {
       title: '오늘 인화한 사진',
@@ -186,7 +186,7 @@ export default {
       title: '필름 봉투 속 쪽지',
       kind: '2006년 · 윤서 아버지의 글씨',
       locked: true,
-      html: `<figure class="prop oldphoto"><img src="${P}props/print.webp" alt="오늘 인화한 사진: 2006년 봄, 사진관 앞에서 부모님과 선 윤서" decoding="async"></figure><p>빈 필름 봉투를 접어 넣다가 안쪽 귀퉁이에 접혀 들어가 있던 쪽지를 봤다 네거티브를 다 빼기 전에는 안 보이던 자리다</p><blockquote class="hand">2006/3/11<br>윤서 유학 가는 날 아침, 사진관 앞에서<br>돌아오면 같이 찾으러 오자<br>— 아빠</blockquote><p>윤서 씨는 그해 봄에 떠났고, 아버지는 이듬해 겨울에 돌아가셨다 할아버지는 부고를 받고도 봉투를 그대로 두었다</p>`,
+      html: `<figure class="prop oldphoto"><img src="${P}props/print.webp" alt="오늘 인화한 사진: 2006년 봄, 사진관 앞에서 부모님과 선 윤서" decoding="async"></figure><p>빈 필름 봉투를 접어 넣다가 안쪽 귀퉁이에 접혀 들어가 있던 쪽지를 봤다 네거티브를 다 빼기 전에는 안 보이던 자리다</p><blockquote class="hand">2006/3/11<br>윤서 유학 가는 날 아침, 사진관 앞에서<br>돌아오면 같이 찾으러 오자.<br>— 아빠</blockquote><p>윤서 씨는 그해 봄에 떠났고, 아버지는 이듬해 겨울에 돌아가셨다 할아버지는 부고를 받고도 봉투를 그대로 두었다</p>`,
     },
   },
 
@@ -198,9 +198,9 @@ export default {
       docs: ['gnote', 'ledger'],
       hintCode: '',
       hints: [
-        '내가 볼펜을 꾹꾹 눌러 쓰잖냐 잉크가 번져도 눌린 자국은 남는다 그 자국은 빛을 비스듬히 받아야 그림자가 생겨',
-        '평평하게 두면 안 보이고 너무 세우면 빛이 미끄러진다 그 사이 어디쯤에서 천천히 돌려 봐라',
-        '기울기 30~45도 「C3 · 8×10 · 4×6 3초 / 셋 다 · 간판 밑 · 안 흔들린 컷」',
+        '내가 볼펜을 꾹꾹 눌러 쓰잖냐. 잉크가 번져도 눌린 자국은 남는다. 그 자국은 빛을 비스듬히 받아야 그림자가 생겨.',
+        '평평하게 두면 안 보이고 너무 세우면 빛이 미끄러진다. 그 사이 어디쯤에서 천천히 돌려 봐라.',
+        '기울기 30~45도. 「C3 · 8×10 · 4×6 3초 / 셋 다 · 간판 밑 · 안 흔들린 컷」',
       ],
       initial: () => ({ angle: 0 }),
       render(ctx) {
@@ -228,7 +228,7 @@ export default {
       commitLabel: '글자 읽기',
       check(d) {
         if (d.angle >= 30 && d.angle <= 45) return { ok: true };
-        return { ok: false, msg: '눈을 가까이 대 봐도 글자가 떠오르지 않는다' };
+        return { ok: false, msg: '눈을 가까이 대 봐도 글자가 떠오르지 않는다.' };
       },
       reveal: {
         title: 'C3 · 셋 다 · 간판 밑 · 안 흔들린 컷',
@@ -246,9 +246,9 @@ export default {
       docs: ['ledger', 'gnote', 'pressed'],
       hintCode: '',
       hints: [
-        '글씨 남은 라벨 셋 자리부터 봐라 같은 글자가 둘이다',
-        'A 붙은 두 칸으로 숫자가 위아래 어느 쪽부터 커지는지 보고, 남은 하나로 글자가 왼쪽 오른쪽 어느 쪽부터 가는지 정하면 된다',
-        'C3 = 왼쪽에서 셋째 열, 위에서 둘째 줄 서랍',
+        '글씨 남은 라벨 셋 자리부터 봐라. 같은 글자가 둘이다.',
+        'A 붙은 두 칸으로 숫자가 위아래 어느 쪽부터 커지는지 보고, 남은 하나로 글자가 왼쪽 오른쪽 어느 쪽부터 가는지 정하면 된다.',
+        'C3 = 왼쪽에서 셋째 열, 위에서 둘째 줄 서랍.',
       ],
       initial: () => ({ open: null }),
       render(ctx) {
@@ -266,14 +266,14 @@ export default {
           if (LEFT_LABELS[k.id]) { const t = el('span', 'st-card' + (d.open === k.id ? ' on' : ''), LEFT_LABELS[k.id]); t.setAttribute('aria-hidden', 'true'); t.style.left = CARD_X[k.c] + '%'; t.style.top = CARD_Y[k.r] + '%'; cab.append(t); }
         });
         wrap.append(cab);
-        wrap.append(el('p', 'pick-label', d.open ? `방금 당겨 본 서랍 · ${cellName(d.open)}` : '서랍을 눌러 당겨 본다'));
+        wrap.append(el('p', 'pick-label', d.open ? `방금 당겨 본 서랍 · ${cellName(d.open)}` : '서랍을 눌러 당겨 본다.'));
         return wrap;
       },
       commitLabel: '이 서랍 당기기',
       canCommit: () => false,
       check(d) {
         if (d.open === LOCKER_ANSWER) return { ok: true };
-        return { ok: false, msg: '다른 손님들 봉투뿐이다 0615는 없다 서랍을 도로 닫았다' };
+        return { ok: false, msg: '다른 손님들 봉투뿐이다. 0615는 없다. 서랍을 도로 닫았다.' };
       },
       reveal: {
         title: 'C3',
@@ -291,9 +291,9 @@ export default {
       docs: ['pressed', 'edge', 'sleeve', 'wall'],
       hintCode: '',
       hints: [
-        '루페로 컷을 하나씩 봐라 봉투에 눌린 세 가지를 다 갖춘 컷은 하나뿐이다',
-        '셋 다 나왔어도 간판이 안 보이는 컷, 간판이 있어도 흔들린 컷이 바로 옆에 붙어 있다 인화할 줄은 가장자리 글자가 바르게 읽히게 놔라',
-        '네 번째 줄 다섯 번째 컷 (가장자리 23) 그 줄이 뒤집혀 있으면 ⇄로 바로 놓기',
+        '루페로 컷을 하나씩 봐라. 봉투에 눌린 세 가지를 다 갖춘 컷은 하나뿐이다.',
+        '셋 다 나왔어도 간판이 안 보이는 컷, 간판이 있어도 흔들린 컷이 바로 옆에 붙어 있다. 인화할 줄은 가장자리 글자가 바르게 읽히게 놔라.',
+        '네 번째 줄 다섯 번째 컷 (가장자리 23). 그 줄이 뒤집혀 있으면 ⇄로 바로 놓기.',
       ],
       initial: () => ({ flip: { a: true, b: false, c: true, d: true }, frame: 0 }),
       render(ctx) {
@@ -326,14 +326,14 @@ export default {
           const lp = el('figure', 'film-loupe st-loupe');
           lp.innerHTML = `<div class="film-loupe-glass"><div class="film-loupe-img${d.flip[st.id] ? ' mirror' : ''}" style="background-image:url(${P}props/strip-${st.id}.webp);background-position:${posX.toFixed(2)}% 50%"></div></div><figcaption>루페로 본 컷 · ${STRIPS.indexOf(st) + 1}번째 줄 · 가장자리 번호 ${d.frame}${d.flip[st.id] ? ' (거울 글씨)' : ''}</figcaption>`;
           wrap.append(lp);
-        } else wrap.append(el('p', 'pick-label', '컷을 누르면 루페로 크게 본다'));
+        } else wrap.append(el('p', 'pick-label', '컷을 누르면 루페로 크게 본다.'));
         return wrap;
       },
       commitLabel: '이 컷으로 인화',
       canCommit: (d) => !!d.frame,
       check(d) {
         if (d.frame === FRAME_ANSWER && !d.flip.d) return { ok: true };
-        return { ok: false, msg: '인화지에 올리기 전에 루페로 한 번 더 봤다 이대로는 아니다' };
+        return { ok: false, msg: '인화지에 올리기 전에 루페로 한 번 더 봤다. 이대로는 아니다.' };
       },
       reveal: {
         title: '23컷',
@@ -350,9 +350,9 @@ export default {
       docs: ['wall', 'ledger', 'gnote'],
       hintCode: '',
       hints: [
-        '뽑은 건 벽 맨 아래 빈 액자에 넣을 거다 액자 모양하고 윤서 씨가 전화로 부탁한 걸 같이 봐라',
-        '빈 액자가 어느 쪽으로 긴지에 틀을 맞추고, 전화 메모에서 꼭 나와야 한다던 게 세 사람이랑 같이 틀 안에 다 들어오는 자리를 찾아라 간판은 글자만 들어오면 된다',
-        '이젤을 세로로 두고 틀을 왼쪽에서 두 번째 자리로 (아버지 손 종이 가방부터 어머니까지 들어오고 간판 오른쪽 PHOTO는 반쯤 잘림)',
+        '뽑은 건 벽 맨 아래 빈 액자에 넣을 거다. 액자 모양하고 윤서 씨가 전화로 부탁한 걸 같이 봐라.',
+        '빈 액자가 어느 쪽으로 긴지에 틀을 맞추고, 전화 메모에서 꼭 나와야 한다던 게 세 사람이랑 같이 틀 안에 다 들어오는 자리를 찾아라. 간판은 글자만 들어오면 된다.',
+        '이젤을 세로로 두고 틀을 왼쪽에서 두 번째 자리로 (아버지 손 종이 가방부터 어머니까지 들어오고 간판 오른쪽 PHOTO는 반쯤 잘림).',
       ],
       initial: () => ({ orient: 'l', pos: 1 }),
       render(ctx) {
@@ -379,13 +379,13 @@ export default {
         const rot = el('button', 'chip', d.orient === 'p' ? '이젤 돌리기 (지금 세로 틀)' : '이젤 돌리기 (지금 가로 틀)'); rot.type = 'button';
         rot.onclick = () => { const mid = cfg().xs[d.pos] + cfg().w / 2; d.orient = d.orient === 'p' ? 'l' : 'p'; d.pos = snap(mid - cfg().w / 2); save(); };
         ctl.append(left, rot, right);
-        wrap.append(ctl, el('p', 'pick-label', '틀 안에 들어온 것만 인화지에 찍힌다'));
+        wrap.append(ctl, el('p', 'pick-label', '틀 안에 들어온 것만 인화지에 찍힌다.'));
         return wrap;
       },
       commitLabel: '이젤 날 조이기',
       check(d) {
         if (d.orient === EASEL_ANSWER.orient && d.pos === EASEL_ANSWER.pos) return { ok: true };
-        return { ok: false, msg: '날을 조이려다 손을 멈췄다 이 틀로 뽑으면 부탁받은 사진이 아니다' };
+        return { ok: false, msg: '날을 조이려다 손을 멈췄다. 이 틀로 뽑으면 부탁받은 사진이 아니다.' };
       },
       reveal: {
         title: '세로 8×10 틀',
@@ -402,9 +402,9 @@ export default {
       docs: ['chart', 'memo', 'pressed'],
       hintCode: '',
       hints: [
-        '라벨 없는 트레이 셋은 약품 메모부터 읽어라 흰 불 켜져 있을 때 트레이를 봐 둬야 한다',
-        '노출은 봉투에 적힌 4×6 초에서 순서표 크기 단계만큼 두 배씩이다 트레이는 누런 물 · 빙초산 병 · 파란 테이프 집게가 각각 뭔지 메모로 맞춰 봐라',
-        '흰 불 켜고 트레이 확인 → 흰 불 끔 · 붉은 등 켬 → 인화지 → 초점 60~70 → 타이머 12초 → 오른쪽 → 왼쪽 → 가운데 트레이',
+        '라벨 없는 트레이 셋은 약품 메모부터 읽어라. 흰 불 켜져 있을 때 트레이를 봐 둬야 한다.',
+        '노출은 봉투에 적힌 4×6 초에서 순서표 크기 단계만큼 두 배씩이다. 트레이는 누런 물 · 빙초산 병 · 파란 테이프 집게가 각각 뭔지 메모로 맞춰 봐라.',
+        '흰 불 켜고 트레이 확인 → 흰 불 끔 · 붉은 등 켬 → 인화지 → 초점 60~70 → 타이머 12초 → 오른쪽 → 왼쪽 → 가운데 트레이.',
       ],
       initial: () => ({ white: false, red: true, paper: false, focus: 20, timer: 0, exposed: false, expT: 0, baths: [], ruined: false }),
       render(ctx) {
@@ -416,7 +416,7 @@ export default {
         // 1 불
         const lights = el('div', 'light-row');
         const w = el('button', 'switch' + (d.white ? ' on' : ''), `흰 불 ${d.white ? '켜짐' : '꺼짐'}`); w.type = 'button'; w.setAttribute('aria-label', '흰 불 스위치');
-        w.onclick = () => { d.white = !d.white; const burn = d.white && d.paper && !d.baths.includes(2); if (burn) d.ruined = true; save(); if (burn) say('정착 전에 흰 불이 켜졌다 인화지가 까맣게 탔다'); };
+        w.onclick = () => { d.white = !d.white; const burn = d.white && d.paper && !d.baths.includes(2); if (burn) d.ruined = true; save(); if (burn) say('정착 전에 흰 불이 켜졌다. 인화지가 까맣게 탔다.'); };
         const r = el('button', 'switch red' + (d.red ? ' on' : ''), `붉은 등 ${d.red ? '켜짐' : '꺼짐'}`); r.type = 'button'; r.setAttribute('aria-label', '붉은 등 스위치'); r.onclick = () => { d.red = !d.red; save(); };
         lights.append(w, r); wrap.append(lights);
         // 2 확대기 + 확대경
@@ -427,7 +427,7 @@ export default {
         grid.append(enl, loupe); wrap.append(grid);
         const ctl = el('div', 'enl-controls');
         const paperBtn = el('button', 'chip' + (d.paper ? ' on' : ''), d.paper ? '인화지 올려짐 (8×10)' : '인화지 꺼내 올리기 (8×10)'); paperBtn.type = 'button';
-        paperBtn.onclick = () => { if (d.paper) return; if (d.white) { say('흰 불 아래서 인화지를 꺼내면 바로 타 버린다'); return; } if (!d.red) { say('깜깜해서 손이 안 보인다'); return; } d.paper = true; save(); };
+        paperBtn.onclick = () => { if (d.paper) return; if (d.white) { say('흰 불 아래서 인화지를 꺼내면 바로 타 버린다.'); return; } if (!d.red) { say('깜깜해서 손이 안 보인다.'); return; } d.paper = true; save(); };
         const fl = el('label', 'tilt-label'); fl.append(el('span', '', `초점 손잡이 ${d.focus}`)); const fr = el('input'); fr.type = 'range'; fr.min = 0; fr.max = 100; fr.step = 5; fr.value = d.focus; fr.setAttribute('aria-label', '초점 손잡이');
         fr.oninput = () => { d.focus = Number(fr.value); const o = Math.max(0, Math.abs(d.focus - 65) - 5); enl.querySelector('.projection').style.filter = `blur(${o / 6}px)`; loupe.querySelector('img').style.filter = `invert(1) sepia(.4) blur(${(o / 3).toFixed(1)}px)`; fl.firstChild.textContent = `초점 손잡이 ${d.focus}`; };
         fr.onchange = () => save(); fl.append(fr);
@@ -436,9 +436,9 @@ export default {
         const exp = el('button', 'chip' + (d.exposed ? ' on' : ''), d.exposed ? `노출 끝 · ${d.expT}초` : '타이머 누르기 (노출)'); exp.type = 'button'; exp.setAttribute('aria-label', '타이머 누르기');
         exp.onclick = () => {
           if (d.exposed) return;
-          if (!d.paper) { say('이젤에 인화지가 없다'); return; }
-          if (Math.abs(d.focus - 65) > 5) { say('확대경 속 상이 흐리다 이대로는 못 굽는다'); return; }
-          if (!d.timer) { say('타이머가 0초다'); return; }
+          if (!d.paper) { say('이젤에 인화지가 없다.'); return; }
+          if (Math.abs(d.focus - 65) > 5) { say('확대경 속 상이 흐리다. 이대로는 못 굽는다.'); return; }
+          if (!d.timer) { say('타이머가 0초다.'); return; }
           d.exposed = true; d.expT = d.timer; save();
         };
         ctl.append(paperBtn, fl, tl, exp); wrap.append(ctl, el('p', 'dk-note'));
@@ -447,10 +447,10 @@ export default {
         [1, 2, 3].forEach((n, i) => {
           const b = el('button', 'tray-btn' + (d.baths.includes(n) ? ' done' : '')); b.type = 'button'; b.style.left = [3, 35.2, 67][i] + '%';
           b.setAttribute('aria-label', `${TRAY_NAME[n]} 트레이에 담그기`); b.innerHTML = `<span>${d.baths.includes(n) ? d.baths.indexOf(n) + 1 : ''}</span>`;
-          b.onclick = () => { if (!d.exposed) { say('아직 노출 전이다'); return; } if (d.baths.includes(n)) return; d.baths.push(n); save(); };
+          b.onclick = () => { if (!d.exposed) { say('아직 노출 전이다.'); return; } if (d.baths.includes(n)) return; d.baths.push(n); save(); };
           trays.append(b);
         });
-        wrap.append(el('p', 'pick-label', d.exposed ? '노출한 인화지를 트레이에 차례로 담근다' : '트레이 셋'), trays);
+        wrap.append(el('p', 'pick-label', d.exposed ? '노출한 인화지를 트레이에 차례로 담근다.' : '트레이 셋'), trays);
         // 휴대폰에선 사진 속 병 라벨 글씨가 너무 작다 흰 불일 때만 글자로 같이 (사진에 보이는 것만)
         if (d.white) wrap.append(el('p', 'pick-label mobile-only', '왼쪽 트레이 뒤 병 라벨 「빙초산」'));
         // 방금 꺼내 본 망친 인화지: 진하기(노출)와 얼룩(트레이 순서)을 따로 보여 준다 답은 말하지 않는다
@@ -459,18 +459,18 @@ export default {
           f.innerHTML = `<div class="st-fail-img"><img src="${P}props/print.webp" alt="" decoding="async"><i></i></div><figcaption>${failText(d.fail)}</figcaption>`;
           wrap.append(f);
         }
-        const reset = el('button', 'chip', '인화지 버리고 처음부터'); reset.type = 'button'; reset.onclick = () => { Object.assign(d, { paper: false, exposed: false, expT: 0, baths: [], ruined: false, fail: null }); save(); say('새 인화지는 붉은 등 아래서 다시 꺼내 올린다'); };
+        const reset = el('button', 'chip', '인화지 버리고 처음부터'); reset.type = 'button'; reset.onclick = () => { Object.assign(d, { paper: false, exposed: false, expT: 0, baths: [], ruined: false, fail: null }); save(); say('새 인화지는 붉은 등 아래서 다시 꺼내 올린다.'); };
         wrap.append(reset);
         return wrap;
       },
       commitLabel: '정착 트레이에서 꺼내 보기',
       check(d) {
-        if (!d.exposed) return { ok: false, msg: '아직 노출 전이다' };
-        if (d.baths.length < 3) return { ok: false, msg: `트레이 ${d.baths.length}개만 거쳤다` };
-        if (d.ruined) return { ok: false, msg: '흰 불에 탄 인화지다 버리고 다시' };
+        if (!d.exposed) return { ok: false, msg: '아직 노출 전이다.' };
+        if (d.baths.length < 3) return { ok: false, msg: `트레이 ${d.baths.length}개만 거쳤다.` };
+        if (d.ruined) return { ok: false, msg: '흰 불에 탄 인화지다. 버리고 다시.' };
         const tone = d.expT > EXPOSURE ? 'dark' : d.expT < EXPOSURE ? 'light' : '';
         const smear = d.baths.join('') !== TRAY_ANSWER.join('');
-        if (tone || smear) { d.fail = { tone, smear }; return { ok: false, msg: `꺼내 보니 ${failText(d.fail)} 새 인화지로 다시 해야 한다` }; }
+        if (tone || smear) { d.fail = { tone, smear }; return { ok: false, msg: `꺼내 보니 ${failText(d.fail)}. 새 인화지로 다시 해야 한다.` }; }
         return { ok: true };
       },
       reveal: {
@@ -494,7 +494,7 @@ export default {
       '할아버지가 내 어깨를 툭 쳤다 "혼자 다 해 놨네 말리는 건 같이 하자"',
       '"그날 아침에 찍고 저는 그날 저녁 비행기였어요 아빠 손에 든 가방엔 공항에서 먹으라고 싼 김밥이 들어 있었어요 돌아오면 같이 찾자고 했는데, 이듬해 겨울에 아빠가 먼저 가셨어요" 윤서 씨는 거기서 말을 끊었다 할아버지가 집게로 사진을 들어 물을 뺐다',
       '"스무 해 동안 인화 안 한 봉투는 이거 하나다" 할아버지가 말했다 "손님이 찾으러 온다고 했으면 오는 거야"',
-      '필름 봉투 안쪽에서 나온 쪽지를 윤서 씨에게 건넸다 「돌아오면 같이 찾으러 오자」 윤서 씨는 그 줄을 손가락으로 한참 짚다가 "같이 왔네요" 하고 웃었다',
+      '필름 봉투 안쪽에서 나온 쪽지를 윤서 씨에게 건넸다 「돌아오면 같이 찾으러 오자.」 윤서 씨는 그 줄을 손가락으로 한참 짚다가 "같이 왔네요" 하고 웃었다',
       '흰 불은 할아버지가 켰다 젖은 사진은 줄에 걸었다 마르면 벽 맨 아래 줄 빈 액자에 들어갈 거다 8×10 할아버지가 비워 두라던 자리다 윤서 씨가 그 빈 액자 앞에서 사진을 찍어도 되냐고 물었다 할아버지는 카메라를 나한테 내줬다 처음으로 할아버지가 사진 안에 섰다',
     ],
     afterword: '윤서 씨를 배웅하러 문을 여니 비가 그쳐 있었다 젖은 길에 가로등 불빛이 번져 있었다 봉투는 비워진 채 C3에 그대로 있다 할아버지가 그건 버리지 말라고 했다',

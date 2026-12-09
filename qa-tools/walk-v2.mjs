@@ -367,9 +367,9 @@ async function ohang({ mobile = false } = {}) {
     L.check((await L.mainText(page)).includes('오행당 접수표') && (await L.mainText(page)).includes('예 1998/3/15'), 'intake form shown with date example');
     await L.click(page, '접수표 내기');
     L.check((await L.mainText(page)).includes('생일을 적어야'), 'intake: empty date explained');
-    // 생일 범위는 1960/1/1~2016/12/31 밖이면 범위만 부드럽게 알려 준다
-    await page.fill('input[name=date]', '2018-07-01'); await page.fill('input[name=time]', '12:00'); await L.click(page, '접수표 내기'); await L.sleep(1200);
-    L.check((await L.mainText(page)).includes('2016/12/31까지') && !(await L.mainText(page)).includes('할머니가 세는 법대로'), 'intake: out-of-range birth gently refused');
+    // 생일 범위는 1900/1/1~2027/12/31 밖이면 범위만 부드럽게 알려 준다
+    await page.fill('input[name=date]', '2028-07-01'); await page.fill('input[name=time]', '12:00'); await L.click(page, '접수표 내기'); await L.sleep(1200);
+    L.check((await L.mainText(page)).includes('2027/12/31까지') && !(await L.mainText(page)).includes('할머니가 세는 법대로'), 'intake: out-of-range birth gently refused');
     // PC는 2012년 8월생 10대(늦여름 → 대추차, 어린 장부), 모바일은 예시 손님 5월생(여름 → 오미자차) — 생일 철에 따라 차 통 답이 바뀐다
     if (mobile) { await L.click(page, '생일 대신 예시 손님으로 해 보기'); await L.sleep(1500); }
     else { await page.fill('input[name=date]', '2012-08-20'); await page.fill('input[name=time]', '14:10'); await L.click(page, '접수표 내기'); await L.sleep(1500); }
@@ -692,7 +692,7 @@ async function studio({ mobile = false } = {}) {
     if (mobile) { const sz = await page.evaluate(() => [...document.querySelectorAll('dialog[open] .frame-btn, dialog[open] .strip-tools .ctl')].map((b) => { const r = b.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; })); L.check(sz.every(([w, h]) => w >= 40 && h >= 40), 'lightbox: mobile cut and flip buttons at least 40px ' + JSON.stringify(sz.slice(0, 2)) + JSON.stringify(sz.slice(-1))); }
     await L.click(page, '4번째 줄 2번째 컷 루페로 보기', { exact: true }); L.check(await page.evaluate(() => !!document.querySelector('dialog[open] .film-loupe-img.mirror')), 'lightbox: loupe shows mirrored when strip flipped');
     await L.click(page, '4번째 줄 뒤집기', { exact: true });
-    await L.click(page, '4번째 줄 3번째 컷 루페로 보기', { exact: true }); await commit(page); L.check((await status(page)) === '인화지에 올리기 전에 루페로 한 번 더 봤다 이대로는 아니다', 'lightbox: no-sign decoy neutral');
+    await L.click(page, '4번째 줄 3번째 컷 루페로 보기', { exact: true }); await commit(page); L.check((await status(page)) === '인화지에 올리기 전에 루페로 한 번 더 봤다. 이대로는 아니다.', 'lightbox: no-sign decoy neutral');
     await L.click(page, '4번째 줄 4번째 컷 루페로 보기', { exact: true }); await commit(page); L.check((await status(page)).includes('이대로는 아니다'), 'lightbox: blurred twin neutral');
     await L.click(page, '4번째 줄 5번째 컷 루페로 보기', { exact: true }); L.check(await dlgHas(page, '가장자리 번호 23'), 'lightbox: loupe caption shows frame number'); await shot(page, 'st-lightbox'); await commit(page); L.check(await dlgHas(page, '23컷'), 'lightbox solved');
     await L.closeDialog(page); await L.sleep(400);
@@ -702,7 +702,7 @@ async function studio({ mobile = false } = {}) {
     L.check(!(await page.evaluate(() => [...document.querySelectorAll('.v2-hotspot')].some((b) => ['확대기', '트레이 셋'].includes(b.getAttribute('aria-label'))))), 'easel: enlarger and trays hidden until the easel is set');
     await hotspot(page, '확대기 밑 이젤');
     const easelX = () => page.evaluate(() => parseFloat(document.querySelector('dialog[open] .st-easel-win').style.left));
-    await commit(page); L.check((await status(page)) === '날을 조이려다 손을 멈췄다 이 틀로 뽑으면 부탁받은 사진이 아니다', 'easel: landscape (everything fits) neutral');
+    await commit(page); L.check((await status(page)) === '날을 조이려다 손을 멈췄다. 이 틀로 뽑으면 부탁받은 사진이 아니다.', 'easel: landscape (everything fits) neutral');
     await L.click(page, '이젤 돌리기'); L.check((await L.dialogText(page)).includes('지금 세로 틀'), 'easel: rotated to portrait');
     { // 손가락으로 틀 끌기: 오른쪽 끝까지 끌었다가 놓으면 마지막 눈금에 걸린다
       const bb = await (await page.$('dialog[open] .st-easel')).boundingBox();
@@ -1064,9 +1064,9 @@ async function apartment({ mobile = false } = {}) {
     L.check(!(await page.evaluate(() => !!document.querySelector('dialog[open] .v2-guide'))), '★4: no guide');
     L.check(await page.evaluate(() => document.querySelectorAll('dialog[open] .mail-slot').length === 30), 'mailbox: 30 slots like the scene');
     await L.click(page, '404 우편함', { exact: true }); await commit(page); L.check((await status(page)).includes('이사 간 집'), 'mailbox: rumor decoy');
-    await L.click(page, '304 우편함', { exact: true }); await commit(page); L.check((await status(page)) === '전단지와 고지서뿐이다 이 집이 아니다', 'mailbox: mirror decoy neutral');
+    await L.click(page, '304 우편함', { exact: true }); await commit(page); L.check((await status(page)) === '전단지와 고지서뿐이다. 이 집이 아니다.', 'mailbox: mirror decoy neutral');
     await L.click(page, '401 우편함', { exact: true }); await L.click(page, '401 우편함', { exact: true }); L.check(await page.evaluate(() => !!document.querySelector('dialog[open] .mail-slot.picking')), 'mailbox: same slot twice keeps it picked');
-    await commit(page); L.check((await status(page)) === '전단지와 고지서뿐이다 이 집이 아니다', 'mailbox: basement decoy neutral');
+    await commit(page); L.check((await status(page)) === '전단지와 고지서뿐이다. 이 집이 아니다.', 'mailbox: basement decoy neutral');
     // 세 번째 오답부터는 기다려야 한다 (마구 눌러 보기 막기)
     L.check(await page.evaluate(() => !!document.querySelector('dialog[open] .apt-wait')) && !(await L.buttons(page)).includes('이 우편함 열어 보기'), 'mailbox: third miss makes you wait (no commit)');
     await L.click(page, '301 우편함', { exact: true }); L.check(await waitCommit('이 우편함 열어 보기'), 'mailbox: commit comes back after the wait');
@@ -1104,7 +1104,7 @@ async function apartment({ mobile = false } = {}) {
     L.check((await L.mainText(page)).includes('랜턴'), 'moved to 301');
     const doBox = async () => {
       await tapSpot(page, '싱크대 밑');
-      await setDial([2, 4, 5]); await commit(page); L.check((await status(page)) === '안 열린다', 'box: mirror decoy neutral');
+      await setDial([2, 4, 5]); await commit(page); L.check((await status(page)) === '안 열린다.', 'box: mirror decoy neutral');
       await setDial([4, 2, 5]); await shot(page, 'a-box'); await commit(page); L.check(await dlgHas(page, '접힌 쪽지'), 'box solved');
     };
     if (!mobile) {
@@ -1166,7 +1166,7 @@ async function apartment({ mobile = false } = {}) {
     L.check((await cap()).includes('물 자국'), 'cellar: flashlight shows the water line on the 2nd door');
     { const p = await doorBtn(0); if (mobile) await page.touchscreen.tap(p.x, p.y); else await page.mouse.click(p.x, p.y); await L.sleep(250); }
     L.check((await cap()).includes('자물쇠'), 'cellar: 1st door shows the padlock');
-    await commit(page); L.check((await status(page)) === '열쇠가 반쯤 들어가다 턱 걸린다 이 문이 아니다', 'cellar: spray-paint 1 decoy neutral');
+    await commit(page); L.check((await status(page)) === '열쇠가 반쯤 들어가다 턱 걸린다. 이 문이 아니다.', 'cellar: spray-paint 1 decoy neutral');
     { const p = await doorBtn(3); if (mobile) await page.touchscreen.tap(p.x, p.y); else await page.mouse.click(p.x, p.y); await L.sleep(250); }
     await shot(page, 'a-cellar'); await commit(page); L.check(await dlgHas(page, '과자 상자'), 'cellar solved');
     await L.click(page, '창고의 2009년 가계부 보기'); L.check(await dlgHas(page, '숙제 봐 줌') && !(await dlgHas(page, '거실 불부터')), 'book09: rooms smudged'); await L.click(page, '← 돌아가기');

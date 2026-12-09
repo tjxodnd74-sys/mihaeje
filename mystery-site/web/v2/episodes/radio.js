@@ -286,7 +286,7 @@ export default {
     notes: {
       title: '모니터 스피커 받아쓰기',
       kind: '내 수첩 · 오늘 밤',
-      html: `<blockquote class="hand">23:30 순찰 2층부터 지하까지 23:55 데스크로<br>00:00 B실 문 위 ON AIR 불이 혼자 들어옴 꺼 둔 스피커에서 시그널 「새벽 두 시, 미루」 선배 목소리<br>사연 셋 다 예전에 읽었던 거 (제빵사 아저씨, 야간 병동 간호사, 만석이 형)<br>문장마다 목소리 결이 조금씩 다르다 녹음한 해가 다른 것처럼 숨 쉬는 자리가 어색하게 끊긴다<br>신청곡 둘<br>01:58 「오늘이 마지막」까지 하고 끊김<br>2년 전이랑 같은 자리<br>그 뒤로 ON AIR가 깜빡이기 시작</blockquote>`,
+      html: `<blockquote class="hand">23:30 순찰 2층부터 지하까지. 23:55 데스크로.<br>00:00 B실 문 위 ON AIR 불이 혼자 들어옴. 꺼 둔 스피커에서 시그널 「새벽 두 시, 미루」. 선배 목소리.<br>사연 셋 다 예전에 읽었던 거 (제빵사 아저씨, 야간 병동 간호사, 만석이 형).<br>문장마다 목소리 결이 조금씩 다르다. 녹음한 해가 다른 것처럼 숨 쉬는 자리가 어색하게 끊긴다.<br>신청곡 둘.<br>01:58 「오늘이 마지막」까지 하고 끊김.<br>2년 전이랑 같은 자리.<br>그 뒤로 ON AIR가 깜빡이기 시작.</blockquote>`,
     },
     blink: {
       title: '깜빡이는 ON AIR',
@@ -296,17 +296,17 @@ export default {
     zine: {
       title: '벽에 걸린 옛 사보',
       kind: '미루FM 사보 2015년 봄호',
-      html: `<div class="zine"><p class="zine-head">유리창 너머의 모스 부호</p><p>새벽 두 시 진행자 백은수 씨와 막내 기술 정하람 씨는 방송 중에 말을 주고받을 수 없다 둘은 부조정실 ON AIR 스위치로 모스 부호를 보낸다 「곡 2분 남음」 「커피」 같은 것들</p><p>은수 씨는 신호 하나를 다 보내면 꼭 한참 쉬었다가 처음부터 다시 보낸다 정하람 씨는 “선배는 쉼표가 길다”고 했다</p><p>둘이 처음부터 바꾸지 않은 게 하나 더 있다 마지막 곡 정윤재 트리오 「먼 불빛」 진행자 끝인사 밑에 깔아야 해서 노래가 없는 쪽만 쓴다</p><p>숫자는 다섯 칸짜리라 반만 외우면 된다고 한다 나머지 반은 거꾸로 가니까</p><div class="morse-torn"><table class="morse-table"><tr><th colspan="2">숫자 모스 부호 · 중계소 식별용</th></tr>${[0, 1, 2, 3, 4, 5].map(morseRow).join('')}</table><p class="torn-edge">아래는 찢겨 나갔다</p></div><p class="zine-foot">● 짧게 · ━ 길게 (짧은 것의 세 배)</p></div>`,
+      html: `<div class="zine"><p class="zine-head">유리창 너머의 모스 부호</p><p>새벽 두 시 진행자 백은수 씨와 막내 기술 정하람 씨는 방송 중에 말을 주고받을 수 없다. 둘은 부조정실 ON AIR 스위치로 모스 부호를 보낸다. 「곡 2분 남음」 「커피」 같은 것들.</p><p>은수 씨는 신호 하나를 다 보내면 꼭 한참 쉬었다가 처음부터 다시 보낸다. 정하람 씨는 “선배는 쉼표가 길다”고 했다.</p><p>둘이 처음부터 바꾸지 않은 게 하나 더 있다. 마지막 곡 정윤재 트리오 「먼 불빛」. 진행자 끝인사 밑에 깔아야 해서 노래가 없는 쪽만 쓴다.</p><p>숫자는 다섯 칸짜리라 반만 외우면 된다고 한다. 나머지 반은 거꾸로 가니까.</p><div class="morse-torn"><table class="morse-table"><tr><th colspan="2">숫자 모스 부호 · 중계소 식별용</th></tr>${[0, 1, 2, 3, 4, 5].map(morseRow).join('')}</table><p class="torn-edge">아래는 찢겨 나갔다</p></div><p class="zine-foot">● 짧게 · ━ 길게 (짧은 것의 세 배)</p></div>`,
     },
     guardlog: {
       title: '안내 데스크 관리 일지',
       kind: '낮 근무 박 씨',
-      html: `<div class="paper-table"><p class="pt-head">관리 일지</p><table><tr><th>10/3</th><td>B실 도어락 비번 누가 바꿈 관리실 비번으로 안 열림 업체에 문의 예정</td></tr><tr><th>10/17</th><td>보관실 테이프 11/10 일괄 폐기 그 전에 가져갈 사람은 연락</td></tr><tr><th>10/20</th><td>철거 11/15 시작 확정</td></tr><tr><th>10/29</th><td>새벽에 B실 쪽 불 켜져 있었다는 말 있음 출입 기록엔 폐국 때 못 걷은 옛 직원 카드 한 장 누군지 확인 못 함</td></tr></table></div>`,
+      html: `<div class="paper-table"><p class="pt-head">관리 일지</p><table><tr><th>10/3</th><td>B실 도어락 비번 누가 바꿈. 관리실 비번으로 안 열림. 업체에 문의 예정.</td></tr><tr><th>10/17</th><td>보관실 테이프 11/10 일괄 폐기. 그 전에 가져갈 사람은 연락.</td></tr><tr><th>10/20</th><td>철거 11/15 시작 확정.</td></tr><tr><th>10/29</th><td>새벽에 B실 쪽 불 켜져 있었다는 말 있음. 출입 기록엔 폐국 때 못 걷은 옛 직원 카드 한 장. 누군지 확인 못 함.</td></tr></table></div>`,
     },
     notice: {
       title: '유리문의 철거 공지',
       kind: '시공사',
-      html: `<div class="paper-table"><p class="pt-head">철거 안내</p><table><tr><th>대상</th><td>옛 미루FM 사옥 (2024년 10월 31일 폐국)</td></tr><tr><th>기간</th><td>2026년 11월 15일 (일)부터</td></tr><tr><th>야간</th><td>경비 1명 상주</td></tr></table><p class="pt-foot">남은 물품은 11월 10일 (화)까지 반출</p></div>`,
+      html: `<div class="paper-table"><p class="pt-head">철거 안내</p><table><tr><th>대상</th><td>옛 미루FM 사옥 (2024년 10월 31일 폐국)</td></tr><tr><th>기간</th><td>2026년 11월 15일 (일)부터</td></tr><tr><th>야간</th><td>경비 1명 상주</td></tr></table><p class="pt-foot">남은 물품은 11월 10일 (화)까지 반출.</p></div>`,
     },
     auto: {
       title: '자동 송출 PC 화면',
@@ -328,32 +328,32 @@ export default {
     enote: {
       title: '모니터에 붙은 쪽지',
       kind: '선배 글씨',
-      html: `<blockquote class="hand">하람아<br>목소리가 이제 잘 안 나와서 옛날 내 말을 오려 붙였다<br>마지막 인사만은 못 만들겠더라 방송에 나간 적이 없으니까<br>근데 한 번은 했지 네가 송신기 내리고 나서도 녹음기는 돌았잖아<br>보관실 버리기 전에 찾아서 내보내 줘 이번엔 녹음도 하고<br>이번엔 끝까지 들을게</blockquote>`,
+      html: `<blockquote class="hand">하람아<br>목소리가 이제 잘 안 나와서 옛날 내 말을 오려 붙였다.<br>마지막 인사만은 못 만들겠더라. 방송에 나간 적이 없으니까.<br>근데 한 번은 했지. 네가 송신기 내리고 나서도 녹음기는 돌았잖아.<br>보관실 버리기 전에 찾아서 내보내 줘. 이번엔 녹음도 하고.<br>이번엔 끝까지 들을게.</blockquote>`,
     },
     sched: {
       title: '벽의 편성 변경 알림',
       kind: '편성팀 · 2024년 10월',
-      html: `<div class="paper-table"><p class="pt-head">편성 변경 알림</p><table><tr><th class="nw">10월 28일 (월) 밤 방송부터</th><td>B실 콘솔 매각 반출 「새벽 두 시, 미루」는 콘솔 남은 방에서 진행</td></tr><tr><th>B실</th><td>자동 송출 PC만 남김 (새벽 2시~5시 재방송)</td></tr></table><p class="pt-foot">폐국까지 남은 사흘 협조 부탁드립니다</p></div>`,
+      html: `<div class="paper-table"><p class="pt-head">편성 변경 알림</p><table><tr><th class="nw">10월 28일 (월) 밤 방송부터</th><td>B실 콘솔 매각 반출. 「새벽 두 시, 미루」는 콘솔 남은 방에서 진행.</td></tr><tr><th>B실</th><td>자동 송출 PC만 남김 (새벽 2시~5시 재방송).</td></tr></table><p class="pt-foot">폐국까지 남은 사흘 협조 부탁드립니다.</p></div>`,
     },
     rules: {
       title: '책상 위 보관 규칙',
       kind: '보관실',
-      html: `<div class="paper-table"><p class="pt-head">녹음 테이프 보관 규칙</p><table><tr><th>1</th><td>라벨은 방송일 · 스튜디오 · 시작 시각 (예 241015 A 07)</td></tr><tr><th>2</th><td>방송일은 새벽 5시에 넘어간다</td></tr><tr><th>3</th><td>녹음은 정시 10초 전부터 한 시간에 한 통</td></tr><tr><th>4</th><td>데크 카운터는 테이프 맨 처음이 00:00</td></tr><tr><th>5</th><td>다음 방송일 상자는 전날 라벨을 미리 붙여 둔다</td></tr></table></div>`,
+      html: `<div class="paper-table"><p class="pt-head">녹음 테이프 보관 규칙</p><table><tr><th>1</th><td>라벨은 방송일 · 스튜디오 · 시작 시각 (예 241015 A 07).</td></tr><tr><th>2</th><td>방송일은 새벽 5시에 넘어간다.</td></tr><tr><th>3</th><td>녹음은 정시 10초 전부터 한 시간에 한 통.</td></tr><tr><th>4</th><td>데크 카운터는 테이프 맨 처음이 00:00.</td></tr><tr><th>5</th><td>다음 방송일 상자는 전날 라벨을 미리 붙여 둔다.</td></tr></table></div>`,
     },
     txlog: {
       title: '콘솔 위 송출 기록지',
       kind: 'A실 · 2024/10/31 (목)',
-      html: `<div class="paper-table"><p class="pt-head">송출 기록</p><table><tr><th>00:00:00</th><td>「새벽 두 시, 미루」</td></tr><tr><th>01:00:00</th><td>2부</td></tr><tr><th>01:58:12</th><td>TX OFF (수동) 지시 경영지원팀 <span class="hand-note">— 정하람</span></td></tr><tr><th>02:00:00</th><td>폐국</td></tr></table><p class="pt-foot"><span class="hand-note">REC는 못 껐다</span></p></div>`,
+      html: `<div class="paper-table"><p class="pt-head">송출 기록</p><table><tr><th>00:00:00</th><td>「새벽 두 시, 미루」</td></tr><tr><th>01:00:00</th><td>2부</td></tr><tr><th>01:58:12</th><td>TX OFF (수동) 지시 경영지원팀 <span class="hand-note">— 정하람</span></td></tr><tr><th>02:00:00</th><td>폐국</td></tr></table><p class="pt-foot"><span class="hand-note">REC는 못 껐다.</span></p></div>`,
     },
     wiring: {
       title: '랙 옆 배선표',
       kind: 'A실 패치베이 · 2019 개정',
-      html: `<div class="paper-table wiring"><p class="pt-head">패치베이 배선표</p><table><tr><th>윗줄 출력</th><td>${OUTS.map((o, i) => `<span class="nw jack-tag">${i + 1} ${o}</span>`).join(' ')}</td></tr><tr><th>아랫줄 입력</th><td>${INS.map((o, i) => `<span class="nw jack-tag">${i + 1} ${o}</span>`).join(' ')}</td></tr></table><p class="hand-note">10/28 A실 데크 고장 반출 B실 데크 들여옴 B실 쓰던 선째로 꽂아서 데크는 출력 4 (라벨 안 바꿈)</p><p class="hand-note">10/29 REC A 접촉 불량 녹음은 REC B로</p><p class="hand-note">10/31 02:10 TX MAIN 철거</p><p class="hand-note">예비 송신기 선 입력 1로 옮김 (예비는 철거 보류) — 하람</p></div>`,
+      html: `<div class="paper-table wiring"><p class="pt-head">패치베이 배선표</p><table><tr><th>윗줄 출력</th><td>${OUTS.map((o, i) => `<span class="nw jack-tag">${i + 1} ${o}</span>`).join(' ')}</td></tr><tr><th>아랫줄 입력</th><td>${INS.map((o, i) => `<span class="nw jack-tag">${i + 1} ${o}</span>`).join(' ')}</td></tr></table><p class="hand-note">10/28 A실 데크 고장 반출. B실 데크 들여옴. B실 쓰던 선째로 꽂아서 데크는 출력 4 (라벨 안 바꿈).</p><p class="hand-note">10/29 REC A 접촉 불량. 녹음은 REC B로.</p><p class="hand-note">10/31 02:10 TX MAIN 철거.</p><p class="hand-note">예비 송신기 선 입력 1로 옮김 (예비는 철거 보류). — 하람</p></div>`,
     },
     tape: {
       title: '테이프 58:22부터',
       kind: '내 수첩 · A실에서 들은 것',
-      html: `<blockquote class="hand">241030 A 01 · 카운터 58:22<br>「오늘이 마지막」<br>송신 끊긴 자리 2초 아무 소리 없음 테이프 잡음도 없음<br>그다음 숨소리<br>선배가 꺼진 마이크에 대고 40초 더 말함<br>받아 적으려다 말았다 손이 떨려서</blockquote>`,
+      html: `<blockquote class="hand">241030 A 01 · 카운터 58:22<br>「오늘이 마지막」<br>송신 끊긴 자리 2초 아무 소리 없음. 테이프 잡음도 없음.<br>그다음 숨소리.<br>선배가 꺼진 마이크에 대고 40초 더 말함.<br>받아 적으려다 말았다. 손이 떨려서.</blockquote>`,
     },
     cctvlog: {
       title: '녹화기 알림 네 장',
@@ -379,8 +379,8 @@ export default {
       docs: ['blink', 'zine', 'guardlog'],
       hintCode: 'R-S01',
       hints: [
-        '선배랑 나는 ON AIR 스위치로 말을 했다 사보 표는 반이 찢겼지만 남은 반에 규칙이 보인다',
-        '휴대폰은 중간부터 찍었다 선배가 한참 쉬는 데가 한 바퀴의 끝이다',
+        '선배랑 나는 ON AIR 스위치로 말을 했다. 사보 표는 반이 찢겼지만 남은 반에 규칙이 보인다.',
+        '휴대폰은 중간부터 찍었다. 선배가 한참 쉬는 데가 한 바퀴의 끝이다.',
       ],
       initial: () => ({ code: '' }),
       render(ctx) {
@@ -399,7 +399,7 @@ export default {
         });
         // 사진 속 손잡이를 눌러도 '손잡이 돌리기'와 같다
         const handle = el('button', 'kp-handle'); handle.type = 'button'; handle.setAttribute('aria-label', '도어락 손잡이');
-        handle.onclick = () => { if (solved) return; if (d.code) ctx.commit?.(); else ctx.status('번호부터 누른다'); };
+        handle.onclick = () => { if (solved) return; if (d.code) ctx.commit?.(); else ctx.status('번호부터 누른다.'); };
         frame.append(handle);
         const pad = el('div', 'mobile-only kp-pad');
         ['1', '2', '3', '4', '5', '6', '7', '8', '9', '*', '0'].forEach((k) => { const b = el('button', 'ctl' + (k === '*' ? ' kp-clear' : ''), k === '*' ? '지우기' : k); b.type = 'button'; b.setAttribute('aria-label', k === '*' ? '번호 지우기' : `${k} 버튼`); b.onclick = () => press(k); pad.append(b); });
@@ -416,7 +416,7 @@ export default {
       check(d) {
         const ok = d.code === '4719';
         d.code = '';
-        return ok ? { ok: true } : { ok: false, msg: '삑삑삑 손잡이가 돌지 않는다' };
+        return ok ? { ok: true } : { ok: false, msg: '삑삑삑. 손잡이가 돌지 않는다.' };
       },
       reveal: {
         title: '4719',
@@ -433,8 +433,8 @@ export default {
       docs: ['sleeve', 'auto', 'zine'],
       hintCode: 'R-S07',
       hints: [
-        '자동 송출 PC가 턴테이블에서 무엇을 기다리는지 화면 맨 아래 줄을 보자 그 곡이 무엇이었는지는 로비 사보에 있다',
-        '재킷에 같은 제목이 두 번 나온다 그 곡을 왜 골랐는지 사보에 적혀 있다 띠는 바깥부터 센다',
+        '자동 송출 PC가 턴테이블에서 무엇을 기다리는지 화면 맨 아래 줄을 보자. 그 곡이 무엇이었는지는 로비 사보에 있다.',
+        '재킷에 같은 제목이 두 번 나온다. 그 곡을 왜 골랐는지 사보에 적혀 있다. 띠는 바깥부터 센다.',
       ],
       initial: () => ({ side: 'B', pos: 0 }),
       render(ctx) {
@@ -474,7 +474,7 @@ export default {
       check(d) {
         if (d.side === LP_OK.side && d.pos === LP_OK.pos) return { ok: true };
         d.pos = 0;
-        return { ok: false, msg: '바늘을 내렸다 곡은 흐르는데 헤드폰은 조용하다 톤암을 도로 올렸다' };
+        return { ok: false, msg: '바늘을 내렸다. 곡은 흐르는데 헤드폰은 조용하다. 톤암을 도로 올렸다.' };
       },
       reveal: {
         title: '「먼 불빛」',
@@ -491,8 +491,8 @@ export default {
       docs: ['cue', 'auto', 'zine'],
       hintCode: 'R-S02',
       hints: [
-        '헤드폰 속 말은 마디마다 따로 오려 붙인 것이다 붙인 순서를 의심해 보자',
-        '곡 길이는 그 곡이 시작한 때부터 다음 것이 시작한 때까지 두드리는 법은 로비 사보에 있다',
+        '헤드폰 속 말은 마디마다 따로 오려 붙인 것이다. 붙인 순서를 의심해 보자.',
+        '곡 길이는 그 곡이 시작한 때부터 다음 것이 시작한 때까지. 두드리는 법은 로비 사보에 있다.',
       ],
       initial: () => ({ taps: '' }),
       render(ctx) {
@@ -514,19 +514,19 @@ export default {
         row.append(short, long);
         const row2 = el('div', 'pick-row buzz-row2'); row2.append(back, clear);
         box.append(row, row2);
-        const wrap = el('div', 'mail-wrap'); wrap.append(box, el('p', 'pick-label', solved ? '뒷문은 열려 있다' : d.taps ? `${d.taps.length}번 두드렸다 종이띠는 다섯 칸마다 끊어 찍힌다` : '버저를 누르면 종이띠에 점과 줄이 찍힌다'));
+        const wrap = el('div', 'mail-wrap'); wrap.append(box, el('p', 'pick-label', solved ? '뒷문은 열려 있다' : d.taps ? `${d.taps.length}번 두드렸다. 종이띠는 다섯 칸마다 끊어 찍힌다.` : '버저를 누르면 종이띠에 점과 줄이 찍힌다.'));
         return wrap;
       },
       commitLabel: '손잡이 당기기',
       canCommit: (d) => d.taps.length > 0,
       check(d) {
         if (TAP_OK.includes(d.taps)) return { ok: true };
-        return { ok: false, msg: '상자 안에서 딸깍 소리만 나고 손잡이는 그대로다' };
+        return { ok: false, msg: '상자 안에서 딸깍 소리만 나고 손잡이는 그대로다.' };
       },
       reveal: {
         title: '5분 14초',
         text: '마지막 칸을 길게 누르자 상자 속에서 계전기가 붙는 소리가 났다 뒷문이 안쪽으로 밀려 열렸다',
-        scene: ['종이띠 끝에 연필로 작게 「잘했어」 내가 두드리기 전부터 적혀 있던 글씨다'],
+        scene: ['종이띠 끝에 연필로 작게 「잘했어.」 내가 두드리기 전부터 적혀 있던 글씨다'],
         unlock: 'archive',
       },
     },
@@ -538,8 +538,8 @@ export default {
       docs: ['enote', 'sched', 'rules'],
       hintCode: 'R-S03',
       hints: [
-        '라벨 셋, 날짜와 방과 시각을 하나씩 따로 따진다 날짜는 보관 규칙에서 먼저',
-        '그 주에 B실에서 무엇이 빠져나갔는지, 1시 58분은 몇 시에 시작한 테이프 안인지',
+        '라벨 셋, 날짜와 방과 시각을 하나씩 따로 따진다. 날짜는 보관 규칙에서 먼저.',
+        '그 주에 B실에서 무엇이 빠져나갔는지, 1시 58분은 몇 시에 시작한 테이프 안인지.',
       ],
       initial: () => ({ pick: null, miss: null }),
       render(ctx) {
@@ -562,7 +562,7 @@ export default {
         const mob = el('div', 'mobile-only reel-chips');
         SHELF.forEach((row, r) => row.forEach((lb, c) => { const id = `${r}-${c}`; if (solved && id === REEL_OK) { mob.append(el('span', 'reel-chip empty', '빈 칸')); return; } const b = el('button', 'chip reel-chip' + (d.pick === id && !solved ? ' on' : ''), lb); b.type = 'button'; b.setAttribute('aria-label', `${lb} 상자 고르기`); b.onclick = () => { if (solved) return; d.pick = d.pick === id ? null : id; d.miss = null; save(); }; mob.append(b); }));
         const lab = d.pick ? SHELF[d.pick[0]][d.pick[2]] : null;
-        const line = solved ? '그 칸은 비었다 상자는 내 품에 있다' : d.miss ? `${d.miss} 상자는 아니었다 도로 꽂았다${lab ? ` · 지금 든 것 ${lab}` : ''}` : lab ? `${lab} 상자를 반쯤 빼 들었다` : '한 통을 골라 반쯤 빼 든다';
+        const line = solved ? '그 칸은 비었다 상자는 내 품에 있다' : d.miss ? `${d.miss} 상자는 아니었다. 도로 꽂았다${lab ? ` · 지금 든 것 ${lab}` : '.'}` : lab ? `${lab} 상자를 반쯤 빼 들었다` : '한 통을 골라 반쯤 빼 든다.';
         const box = el('div', 'mail-wrap'); box.append(wrap, mob, el('p', 'pick-label', line));
         return box;
       },
@@ -571,7 +571,7 @@ export default {
       check(d) {
         if (d.pick === REEL_OK) return { ok: true };
         d.miss = SHELF[d.pick[0]][d.pick[2]]; d.pick = null;
-        return { ok: false, msg: '상자를 열어 봤다 찾던 테이프가 아니다' };
+        return { ok: false, msg: '상자를 열어 봤다. 찾던 테이프가 아니다.' };
       },
       reveal: {
         title: '241030 A 01',
@@ -588,8 +588,8 @@ export default {
       docs: ['txlog', 'rules', 'enote'],
       hintCode: 'R-S04',
       hints: [
-        '카운터 00:00은 테이프 맨 처음이고, 테이프 맨 처음은 정시가 아니다',
-        '녹음기는 정시보다 먼저 돌기 시작한다 얼마나 먼저인지 적힌 종이가 있다 기록지의 시각을 테이프 안의 자리로 바꿔 보자',
+        '카운터 00:00은 테이프 맨 처음이고, 테이프 맨 처음은 정시가 아니다.',
+        '녹음기는 정시보다 먼저 돌기 시작한다. 얼마나 먼저인지 적힌 종이가 있다. 기록지의 시각을 테이프 안의 자리로 바꿔 보자.',
       ],
       initial: () => ({ v: [0, 0, 0, 0] }),
       render(ctx) {
@@ -621,7 +621,7 @@ export default {
       check(d) {
         const t = (d.v[0] * 10 + d.v[1]) * 60 + d.v[2] * 10 + d.v[3];
         const ok = t <= DECK_CUT && t >= DECK_CUT - DECK_WINDOW;
-        return ok ? { ok: true } : { ok: false, msg: '감고 재생했다 그 순간이 아니다 다시 감는다' };
+        return ok ? { ok: true } : { ok: false, msg: '감고 재생했다. 그 순간이 아니다. 다시 감는다.' };
       },
       reveal: {
         title: '58:22',
@@ -638,8 +638,8 @@ export default {
       docs: ['notes', 'mchat', 'guardlog'],
       hintCode: 'R-S05',
       hints: [
-        '알림 시각만 믿으면 밤이 거꾸로 흐른다 사진 속 불빛을 보자',
-        '열두 시에 무슨 불이 켜졌는지 내 수첩에 있다 그 불이 꺼져 있는 칸은 열두 시 전이다',
+        '알림 시각만 믿으면 밤이 거꾸로 흐른다. 사진 속 불빛을 보자.',
+        '열두 시에 무슨 불이 켜졌는지 내 수첩에 있다. 그 불이 꺼져 있는 칸은 열두 시 전이다.',
       ],
       initial: () => ({ order: [] }),
       render(ctx) {
@@ -662,7 +662,7 @@ export default {
         });
         const wrap = el('div', 'mail-wrap cctv-wrap'); wrap.append(el('p', 'cctv-head', 'MIRU 녹화기 · 움직임 감지 4건'), grid);
         const foot = el('div', 'cctv-foot');
-        foot.append(el('p', 'pick-label', solved ? 'CAM4 대기실 01:59:30 뒤로 움직임 알림 없음' : d.order.length ? `${d.order.length}장에 번호를 붙였다` : '알림을 눌러 번호를 붙인다'));
+        foot.append(el('p', 'pick-label', solved ? 'CAM4 대기실 01:59:30 뒤로 움직임 알림 없음' : d.order.length ? `${d.order.length}장에 번호를 붙였다` : '알림을 눌러 번호를 붙인다.'));
         if (!solved && d.order.length) { const clr = el('button', 'chip', '번호 다 떼기'); clr.type = 'button'; clr.onclick = () => { d.order = []; save(); }; foot.append(clr); }
         wrap.append(foot);
         return wrap;
@@ -671,7 +671,7 @@ export default {
       canCommit: (d) => d.order.length === 4,
       check(d) {
         if (d.order.every((k, i) => k === CAM_OK[i])) return { ok: true };
-        return { ok: false, msg: '화면이 지직거린다 이 순서로는 앞뒤가 이어지지 않는다' };
+        return { ok: false, msg: '화면이 지직거린다. 이 순서로는 앞뒤가 이어지지 않는다.' };
       },
       reveal: {
         title: '대기실 01:59 뒤로 움직임 없음',
@@ -688,8 +688,8 @@ export default {
       docs: ['wiring', 'enote', 'cctvlog'],
       hintCode: 'R-S06',
       hints: [
-        '라벨은 2019년 그대로다 배선표 손글씨가 나중이다',
-        '데크 소리가 닿아야 할 곳은 셋 송신, 녹음, 그리고 선배가 지금 듣고 있는 자리',
+        '라벨은 2019년 그대로다. 배선표 손글씨가 나중이다.',
+        '데크 소리가 닿아야 할 곳은 셋. 송신, 녹음, 그리고 선배가 지금 듣고 있는 자리.',
       ],
       initial: () => ({ cables: { 1: 7, 3: 7 }, sel: null }),
       render(ctx) {
@@ -714,11 +714,11 @@ export default {
         const pressIn = (n) => {
           if (solved) return;
           if (d.sel) {
-            if (d.cables[n] !== d.sel && Object.values(d.cables).filter((o) => o === d.sel).length >= PER_OUT) { ctx.status(`출력 ${d.sel}에서는 세 가닥을 다 뽑았다 하나를 먼저 뽑는다`); return; }
+            if (d.cables[n] !== d.sel && Object.values(d.cables).filter((o) => o === d.sel).length >= PER_OUT) { ctx.status(`출력 ${d.sel}에서는 세 가닥을 다 뽑았다. 하나를 먼저 뽑는다.`); return; }
             d.cables[n] = d.sel; d.sel = null; save(); return;
           }
           if (d.cables[n]) { delete d.cables[n]; save(); return; }
-          ctx.status('먼저 윗줄 출력을 하나 고른다');
+          ctx.status('먼저 윗줄 출력을 하나 고른다.');
         };
         OUTS.forEach((o, i) => {
           const b = el('button', 'jack' + (d.sel === i + 1 ? ' picking' : '')); b.type = 'button'; b.style.left = JX[i] + '%'; b.style.top = JY_OUT + '%';
@@ -742,7 +742,7 @@ export default {
         mob.append(rowO, rowI);
         // 지금 꽂힌 케이블: 색 점 + 출력 → 입력 (화살표는 글꼴마다 모양이 달라 그림으로)
         const now = el('div', 'pb-now');
-        if (d.sel) now.append(el('p', 'pb-sel', `출력 ${d.sel} ${OUTS[d.sel - 1]}에 케이블을 꽂았다 이을 입력을 누른다`));
+        if (d.sel) now.append(el('p', 'pb-sel', `출력 ${d.sel} ${OUTS[d.sel - 1]}에 케이블을 꽂았다. 이을 입력을 누른다.`));
         const cl = Object.entries(d.cables).sort((a, b) => a[0] - b[0]);
         const ul = el('p', 'pb-list');
         ul.append(el('span', 'pb-list-lab', cl.length ? '꽂힌 케이블' : '꽂힌 케이블 없음'));
@@ -753,7 +753,7 @@ export default {
       },
       commitLabel: '송출 시작',
       check(d) {
-        return patchOk(d.cables) ? { ok: true } : { ok: false, msg: '송출 버튼을 눌렀다가 바로 뗐다 이대로는 아니다' };
+        return patchOk(d.cables) ? { ok: true } : { ok: false, msg: '송출 버튼을 눌렀다가 바로 뗐다. 이대로는 아니다.' };
       },
       reveal: {
         title: '송출',
