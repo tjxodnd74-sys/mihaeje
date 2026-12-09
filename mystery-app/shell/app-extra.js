@@ -47,7 +47,9 @@
 
   // ── 재수사 기록 (사건 파일용) ──
   function rvRecGet() { var v = load('mihaeje-revisit-v1', {}); v.done = v.done || {}; return v; }
-  function rvOpenGet() { var R = DATA.REVISITS || [], w = Math.floor((new Date(today() + 'T12:00:00') - new Date('2026-11-30T12:00:00')) / (7 * 864e5)); return R.filter(function (r, k) { return k <= w; }); }
+  // 재수사가 열리는 주: 기본은 목록 차례(2026-11-30 주가 0번), opens('YYYY-MM-DD' 월요일)가 있으면 그 주
+  function rvWkOf(r, k) { return r.opens ? Math.floor((new Date(r.opens + 'T12:00:00') - new Date('2026-11-30T12:00:00')) / (7 * 864e5)) : k; }
+  function rvOpenGet() { var R = DATA.REVISITS || [], w = Math.floor((new Date(today() + 'T12:00:00') - new Date('2026-11-30T12:00:00')) / (7 * 864e5)); return R.filter(function (r, k) { return rvWkOf(r, k) <= w; }); }
 
   // ── 증거품 ──
   function evFound() { var v = load(EKEY, {}); v.found = v.found || {}; return v; }
@@ -730,7 +732,7 @@
       // 재수사
       var rvl = box.querySelector('.rv-list');
       if (rvl) rvOpenGet().forEach(function (rr) {
-        var cc = cs.filter(function (x) { return x.id === rr.id; })[0]; if (!cc) return;
+        var cc = cs.filter(function (x) { return x.id === (rr.ep || rr.id); })[0]; if (!cc) return;
         var dn = rvRecGet().done[rr.id], fn = finished(cc);
         var b = el('button', 'rv-li' + (dn ? ' done' : fn ? '' : ' lock')); b.type = 'button';
         var bd = rvRecGet().done[rr.id + '#b'];
@@ -795,12 +797,15 @@
     // ===== 5. 재수사: 끝낸 이야기 방에 매주 하나씩 다시 가 볼 일이 생긴다 =====
     var RKEY = 'mihaeje-revisit-v1', RV = DATA.REVISITS || [], RV_EPOCH = '2026-11-30'; // 월요일
     function rvWeek(day) { return Math.floor((new Date((day || today()) + 'T12:00:00') - new Date(RV_EPOCH + 'T12:00:00')) / (7 * 864e5)); }
-    function rvOpen() { var w = rvWeek(); return RV.filter(function (r, k) { return k <= w; }); }
-    function rvCur() { var w = rvWeek(); return w >= 0 && w < RV.length ? RV[w] : null; }
+    function rvWk(r) { return rvWkOf(r, RV.indexOf(r)); }
+    function rvAt(w) { var hit = null; RV.forEach(function (r) { if (rvWk(r) === w) hit = r; }); return hit; } // 그 주에 열린 재수사
+    function rvOpen() { var w = rvWeek(); return RV.filter(function (r) { return rvWk(r) <= w; }); }
+    function rvCur() { var w = rvWeek(); return w >= 0 ? rvAt(w) : null; }
     function rvRec() { var v = load(RKEY, {}); v.done = v.done || {}; v.seen = v.seen || {}; return v; }
-    function rvCase(r) { return (A.cases || []).filter(function (c) { return c.id === r.id; })[0]; }
-    function rvMore() { return rvWeek() + 1 < RV.length; }
-    function rvDaysToNext() { var t = new Date(today() + 'T12:00:00'); return 7 - ((t.getDay() + 6) % 7); }
+    function rvCase(r) { var ep = r.ep || r.id; return (A.cases || []).filter(function (c) { return c.id === ep; })[0]; }
+    function rvNextWk() { var w = rvWeek(), n = null; RV.forEach(function (r) { var k = rvWk(r); if (k > w && (n === null || k < n)) n = k; }); return n; }
+    function rvMore() { return rvNextWk() !== null; }
+    function rvDaysToNext() { var n = rvNextWk(); if (n === null) return 0; return Math.round((new Date(addDays(RV_EPOCH, n * 7) + 'T12:00:00') - new Date(today() + 'T12:00:00')) / 864e5); }
     var rvSlot = el('div', 'rv-slot'); slot && slot.after(rvSlot);
     function drawRvCard() {
       if (!RV.length) { rvSlot.innerHTML = ''; return; }
@@ -811,7 +816,7 @@
         var lb = RV.filter(function (x) { var cx = rvCase(x); return x.bonus && rec.done[x.id] && !rec.done[x.id + '#b'] && cx; })[0];
         var cx = lb && rvCase(lb);
         rvSlot.innerHTML = '<button type="button" class="rv-card' + (lb ? '' : ' done') + '">' + (cx ? '<span class="rv-img"><img src="' + A.cover(cx, 480) + '" alt="" loading="lazy"></span>' : '') +
-          '<span class="rv-txt"><span class="rv-k">재수사</span><b>' + (lb ? esc(cx.title) + ' · 숨은 자물쇠' : '새 재수사를 준비하고 있어요') + '</b><small>' + (lb ? '아직 열리지 않은 게 하나 남았어요' : '끝낸 재수사는 사건 파일에서 다시 볼 수 있어요') + '</small></span></button>';
+          '<span class="rv-txt"><span class="rv-k">재수사</span><b>' + (lb ? esc(cx.title) + ' · 숨은 자물쇠' : rvMore() ? '다음 재수사까지 ' + rvDaysToNext() + '일' : '새 재수사를 준비하고 있어요') + '</b><small>' + (lb ? '아직 열리지 않은 게 하나 남았어요' : '끝낸 재수사는 사건 파일에서 다시 볼 수 있어요') + '</small></span></button>';
         rvSlot.firstChild.addEventListener('click', function () { buzz(); if (lb) openRevisit(rvBonusCase(lb)); else { var tb = app.querySelector('.ah-tabs [data-tab="record"]'); if (tb) tb.click(); } });
         drawMo(rec); return;
       }
@@ -884,7 +889,7 @@
     function rvLayer(r, si, inZoom) {
       // 숨은 글씨가 있는 장면은 글씨를 사진에 합성해 둔 그림을 쓴다 (app-rv/, 화면 위에 글자를 얹지 않는다)
       var baked = rvBakedImg(r);
-      var out = '<img src="' + (baked ? baked + (inZoom ? '' : '-960') : 'assets/v2/' + r.id + '/' + r.scene + (inZoom ? '' : '-960')) + '.webp" alt="">';
+      var out = '<img src="' + (baked ? baked + (inZoom ? '' : '-960') : 'assets/v2/' + (r.ep || r.id) + '/' + r.scene + (inZoom ? '' : '-960')) + '.webp" alt="">';
       if (!baked) (r.micro || []).forEach(function (m) { if ((m.stage || 0) > si) return; if (m.tag) { out += rvTag(m); return; } if (m.fog) { out += rvFog(m); return; } out += '<span class="rv-micro" aria-hidden="true" data-t="' + esc(m.t) + '" style="left:' + m.x + '%;top:' + m.y + '%;font-size:' + ((m.size || 0.9) * 8) + 'cqw;transform:translate(-50%,-50%) rotate(' + (m.rot || 0) + 'deg) scale(.125)' + (m.mirror ? ' scaleX(-1)' : '') + ';color:' + (m.color || '#2b2620') + (m.sans ? ';font-family:AppSans,sans-serif;text-shadow:0 0 .25em rgba(0,0,0,.75),0 0 .08em rgba(0,0,0,.9)' : '') + '"' + (m.osd ? ' data-osd="1"' : '') + '></span>'; });
       if (inZoom) r.props.forEach(function (pr, k) { if ((pr.stage || 0) <= si) out += '<button type="button" class="rv-zp k-' + pr.kind + '" data-zp="' + k + '" style="left:' + pr.x + '%;top:' + pr.y + '%" aria-label="' + esc(pr.label) + '"></button>'; });
       if (inZoom && inZoom.mark) { var zw = inZoom.w || 0.28; out += '<span class="rv-zmark" style="left:' + (inZoom.mark[0] * 100).toFixed(2) + '%;top:' + (inZoom.mark[1] * 100).toFixed(2) + '%;width:' + (zw * 9).toFixed(2) + 'cqw;height:' + (zw * 9).toFixed(2) + 'cqw;border-width:' + (zw * 0.6).toFixed(3) + 'cqw;box-shadow:0 0 0 ' + (zw * 0.35).toFixed(3) + 'cqw rgba(0,0,0,.45)"></span>'; }
@@ -897,14 +902,14 @@
     // 숨은 자물쇠: 같은 방, 본편 물건은 그대로 두고 숨은 단서가 더해진다 (기록은 id#b)
     function rvBonusCase(r) {
       var b = r.bonus;
-      return { id: r.id, key: r.id + '#b', isBonus: true, base: r, scene: r.scene, title: b.title, from: b.intro.from, intro: b.intro.lines,
+      return { id: r.id, ep: r.ep, key: r.id + '#b', isBonus: true, base: r, scene: r.scene, title: b.title, from: b.intro.from, intro: b.intro.lines,
         props: r.props.map(function (pr) { var o = {}; for (var k in pr) o[k] = pr[k]; o.stage = 0; return o; }).concat(b.props || []),
         micro: (r.micro || []).map(function (m) { var o = {}; for (var k in m) o[k] = m[k]; o.stage = 0; return o; }).concat(b.micro || []),
         spots: (r.spots || []).concat(b.spots || []), stages: [{ lock: b.lock, hints: [b.hint] }], done: b.done };
     }
     window.__openBonus = function (id) { var r = RV.filter(function (x) { return x.id === id; })[0]; if (r && r.bonus) openRevisit(rvBonusCase(r)); };
     function openRevisit(r) {
-      try { (new Image()).src = (rvBakedImg(r) || 'assets/v2/' + r.id + '/' + r.scene) + '.webp'; } catch (e) {} // 확대용 큰 그림을 미리 받아 둔다 (첫 확대 때 까만 화면 방지)
+      try { (new Image()).src = (rvBakedImg(r) || 'assets/v2/' + (r.ep || r.id) + '/' + r.scene) + '.webp'; } catch (e) {} // 확대용 큰 그림을 미리 받아 둔다 (첫 확대 때 까만 화면 방지)
       var c = rvCase(r), rec = rvRec(); if (!c) return;
       rec.seen[r.id] = 1; rec.prog = rec.prog || {}; store(RKEY, rec); if (!r.isBonus) drawRvCard();
       var KEY = r.key || r.id, my = rec.done[KEY], found = {}, ST = r.stages || [{ lock: r.lock, hints: r.hints }];
@@ -920,8 +925,9 @@
       var intro = rvWrap.querySelector('.rv-intro'), play = rvWrap.querySelector('.rv-play'), doneEl = rvWrap.querySelector('.rv-done'), lockEl = rvWrap.querySelector('.rv-lock');
       var cardW = rvWrap.querySelector('.rv-card-w'), cardIn = rvWrap.querySelector('.rv-card-in'), foundEl = rvWrap.querySelector('.rv-found'), panEl = rvWrap.querySelector('.rv-pan');
       var msg = null, tries = 0, wrong = 0, coolUntil = 0, hintN = 0, pickAt = null;
-      function showCard(html) { cardIn.innerHTML = html; cardW.hidden = false; requestAnimationFrame(function () { cardW.classList.add('on'); }); }
-      function hideCard() { cardW.classList.remove('on'); setTimeout(function () { cardW.hidden = true; rvWrap.style.pointerEvents = 'none'; setTimeout(function () { rvWrap.style.pointerEvents = ''; }, 250); }, 180); } // 닫자마자 같은 자리를 또 눌러도 밑의 자물쇠가 안 눌리게
+      var hideT = null; // 고르기 자물쇠 뒤에 자물쇠가 더 있으면 닫히는 카드 대신 '열렸어요' 카드가 바로 뜬다 — 늦게 도는 닫기가 그 카드를 지우지 않게
+      function showCard(html) { clearTimeout(hideT); cardIn.innerHTML = html; cardW.hidden = false; requestAnimationFrame(function () { cardW.classList.add('on'); }); }
+      function hideCard() { cardW.classList.remove('on'); clearTimeout(hideT); hideT = setTimeout(function () { cardW.hidden = true; rvWrap.style.pointerEvents = 'none'; setTimeout(function () { rvWrap.style.pointerEvents = ''; }, 250); }, 180); } // 닫자마자 같은 자리를 또 눌러도 밑의 자물쇠가 안 눌리게
       cardW.querySelector('.rv-card-x').onclick = hideCard; cardW.querySelector('.rv-card-dim').onclick = hideCard;
       cardIn.addEventListener('click', function (e) {
         var z = e.target.closest('[data-zp]');
@@ -1044,7 +1050,7 @@
     }
     // ===== 고수 사건: 재수사 넷의 엔딩 조각을 모아 푸는 한 달짜리 메타 =====
     var MO = DATA.MONTHLY || [];
-    function moOpenNow(m) { var w = rvWeek(), last = Math.max.apply(null, m.uses.map(function (id) { var k = -1; RV.forEach(function (r, i) { if (r.id === id) k = i; }); return k; })); return last >= 0 && last <= w; }
+    function moOpenNow(m) { var w = rvWeek(), ks = m.uses.map(function (id) { var k = -1; RV.forEach(function (r) { if (r.id === id) k = rvWk(r); }); return k; }); return ks.indexOf(-1) < 0 && Math.max.apply(null, ks) <= w; }
     function moFrags(m) { var d = rvRec().done; return m.uses.map(function (id) { var r = RV.filter(function (x) { return x.id === id; })[0]; return { id: id, r: r, got: !!(r && d[id]), frag: r && r.frag }; }); }
     function openMonthly(m) {
       var key = 'm#' + m.id, rec = rvRec(), my = rec.done[key], fr = moFrags(m), all = fr.every(function (f) { return f.got; });
@@ -1125,7 +1131,7 @@
         var day = addDays(t, i), at = new Date(day + 'T' + pad(NOTI_H) + ':00:00');
         if (at <= now) continue;
         if (i === 0 && v.days[t] && v.days[t].solved) continue;
-        var dow = (at.getDay() + 6) % 7, wk = rvWeek(day), rv = dow === 0 && wk >= 0 && wk < RV.length ? RV[wk] : null, rc = rv && rvCase(rv);
+        var dow = (at.getDay() + 6) % 7, wk = rvWeek(day), rv = dow === 0 && wk >= 0 ? rvAt(wk) : null, rc = rv && rvCase(rv);
         var title, body;
         if (rc && finished(rc) && !rvRec().done[rv.id]) { title = '다시 가 볼 일이 생겼어요'; body = rc.title + ' · ' + rv.title + ' 재수사가 열렸어요'; }
         else {

@@ -6,6 +6,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 from fontTools.ttLib import TTFont
 import baker
 import props_bake
+import scene_prep  # 2027-03: 장면 손보기 · 별 스티커 · 다이얼 숫자
 A = '/home/claude/mihaeje-src/mystery-site/web/assets/v2/'
 OUT = '/home/claude/mihaeje-src/mystery-app/shell/rv-scenes/'
 HANDP = 'hand.ttf'; HCM = TTFont(HANDP).getBestCmap()
@@ -62,7 +63,7 @@ def put_ink(img, m):
         out = reg + al * 0.88 * (lit - reg)
     out = np.clip(out + np.random.normal(0, 0.012, out.shape) * (al > 0.02), 0, 1)
     o = Image.fromarray((out * 255).astype('uint8'))
-    o = o.filter(ImageFilter.GaussianBlur(0.4))
+    o = o.filter(ImageFilter.GaussianBlur(m.get('blur', 0.4)))  # blur: 원본 글씨가 흐린 자리(화이트보드 등)에 맞춤
     mask = Image.fromarray(((al[..., 0] > 0.01) * 255).astype('uint8')).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(1))
     img.paste(o, (x0, y0), mask)
 PAPER = {None: ((236, 232, 220), 'hand'), 'kraft': ((196, 172, 128), 'hand'), 'white': ((246, 243, 238), 'hand'), 'brass': ((196, 160, 86), 'serif')}
@@ -130,13 +131,16 @@ def put_tag(img, m, seed):
     scale = target_em / em * (1.0 if m.get('lines') else 0.75 if m.get('paper') == 'brass' else 1)
     width = lab.width * scale
     baker.bake(img, lab, (m['x'] / 100 * W, m['y'] / 100 * H), width, angle=m.get('rot', 0) + m.get('skew', 0), lean=m.get('lean', 0),
-               near_left=m.get('nearL', 1), near_right=m.get('nearR', 1), light=(0.3, 0.78), tint=0.25, blur=0.6 * SC / 2, shadow=0.3)
-def render(rid, scene, micros, suffix, props=()):
-    src = Image.open(A + rid + '/' + scene + '.webp').convert('RGB')
+               near_left=m.get('nearL', 1), near_right=m.get('nearR', 1), light=tuple(m.get('light', (0.3, 0.78))), tint=0.25, blur=0.6 * SC / 2, shadow=0.3)
+def render(rid, scene, micros, suffix, props=(), ep=None):
+    src = Image.open(A + (ep or rid) + '/' + scene + '.webp').convert('RGB')  # ep: 재수사 id 와 이야기 id 가 다를 때 (2027-03~)
     img = src.resize((src.width * SC, src.height * SC), Image.LANCZOS)
+    img = scene_prep.prep(img, rid)
     props_bake.bake_props(img, rid, props)
     for i, m in enumerate(micros):
-        if m.get('tag'): put_tag(img, m, i * 7 + 3)
+        if m.get('star'): scene_prep.put_star(img, m, i * 13 + 5)
+        elif m.get('dial'): scene_prep.put_dial(img, m)
+        elif m.get('tag'): put_tag(img, m, i * 7 + 3)
         else: put_ink(img, m)
     import os; od = OUT + rid + '/'; os.makedirs(od, exist_ok=True)
     img.save(od + scene + suffix + '.webp', quality=84, method=6)
@@ -146,6 +150,6 @@ only = sys.argv[1:]
 for rid, v in D.items():
     if only and rid not in only: continue
     PR = json.load(open('props.json'))[rid]
-    render(rid, v['scene'], v['micro'], '-rv', PR['props'])
-    render(rid, v['scene'], v['micro'] + v['bmicro'], '-rvb', PR['props'] + PR['bprops'])
+    render(rid, v['scene'], v['micro'], '-rv', PR['props'], v.get('ep'))
+    render(rid, v['scene'], v['micro'] + v['bmicro'], '-rvb', PR['props'] + PR['bprops'], v.get('ep'))
     print('baked', rid)

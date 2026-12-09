@@ -16,6 +16,11 @@ LOOK = {
  'apartment': ['skip', ('wall', 2.2, 3), 'skip', ('table', 2.6, -5), 'skip'],
  'garage': [('wall', 2.2, -4, 'sticky'), ('hang', 1.3, 8), ('hang', 1.3, -6), ('hang', 1.3, 5), 'skip'],
  'radio': ['skip', ('table', 3.0, 4, None, 1.5, 6), ('shelf', 2.6, -3, 'post'), 'skip', ('table', 2.4, -9, None, -6, -2), ('shelf', 2.2, 4)],
+ # 2027-03 재수사 (본편 쪽지 + 숨은 자물쇠 쪽지 차례)
+ 'laundry-store': ['skip', ('table', 2.8, -6)],
+ 'station-surim': ['skip', ('wall', 1.9, -4), ('wall', 1.7, 3), ('table', 2.4, 8), ('table', 2.8, -5), ('wall', 2.4, 1), ('wall', 1.7, -2)],
+ 'letter-alley': [('wall', 1.4, -4, 'post'), ('table', 3.4, 7), ('wall', 1.7, 2), ('wall', 1.6, -2), ('wall', 1.6, 3), ('wall', 1.5, 3)],
+ 'studio-front': ['skip', ('table', 2.6, 6), ('table', 2.6, -8)],
 }
 PAPERC = {'note': (238, 234, 222), 'post': (232, 224, 205), 'env': (226, 214, 186), 'sticky': (238, 214, 98), 'tag': (205, 182, 136)}
 def scrawl(d, box, rnd, ink, lines):
