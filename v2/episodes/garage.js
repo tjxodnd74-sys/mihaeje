@@ -133,16 +133,7 @@ function videoFrame(sec) {
   const shown = frozen ? GAP[0] : sec;
   const tilt = Math.round(Math.sin(shown / 7) * 3), nod = Math.round(Math.cos(shown / 5) * 1.5);
   const say = [...SAYS].reverse().find(([t]) => sec >= t)?.[1] || '';
-  return `<div class="vid-screen${frozen ? ' frozen' : ''}"><svg viewBox="0 0 160 90" role="img" aria-label="${frozen ? '멈춘 화면' : '차 안의 강민호'}">
-    <defs><linearGradient id="vg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d2630"/><stop offset="1" stop-color="#0c1014"/></linearGradient></defs>
-    <rect width="160" height="90" fill="url(#vg)"/>
-    <path d="M0 8 L46 4 L44 46 L0 52 Z" fill="#2b3a48" opacity=".75"/><path d="M160 6 L118 4 L120 44 L160 50 Z" fill="#2b3a48" opacity=".6"/>
-    <circle cx="30" cy="20" r="2.2" fill="#e0b46a" opacity=".7"/><circle cx="140" cy="18" r="1.6" fill="#e0b46a" opacity=".5"/>
-    <rect x="58" y="20" width="44" height="70" rx="10" fill="#141a20"/>
-    <g transform="translate(${tilt} ${nod})"><ellipse cx="80" cy="40" rx="12" ry="14" fill="#c99a78"/><path d="M68 36 q12 -16 24 0 q-2 -10 -12 -11 q-10 1 -12 11 z" fill="#1b1b1b"/>
-    <path d="M52 90 q2 -28 28 -30 q26 2 28 30 z" fill="#3c4650"/><path d="M74 62 l6 8 l6 -8" fill="none" stroke="#d9dde0" stroke-width="1.4"/></g>
-    <path d="M10 90 q20 -26 50 -22" fill="none" stroke="#0a0d10" stroke-width="5"/>
-    </svg><span class="vid-osd">● REC · 본사 영상 면담 · ${fmt(sec)}</span>${frozen ? '<span class="vid-freeze">영상 끊김 · 음성 연결됨</span>' : ''}<span class="vid-sub">${say}</span></div>`;
+  return `<div class="vid-screen${frozen ? ' frozen' : ''}"><img class="vid-img" src="${P}props/interview.webp" alt="${frozen ? '멈춘 화면' : '차 안의 강민호'}" decoding="async" style="transform:translate(${tilt * 0.5}px, ${nod * 0.5}px) scale(1.05)"><span class="vid-osd">● REC · 본사 영상 면담 · ${fmt(sec)}</span>${frozen ? '<span class="vid-freeze">영상 끊김 · 음성 연결됨</span>' : ''}<span class="vid-sub">${say}</span></div>`;
 }
 
 const JACKETS = [
@@ -288,14 +279,14 @@ export default {
     people: {
       title: '조사 수첩 · 세 사람 진술',
       kind: '오늘 새벽 휴게실에서 받아 적음',
-      html: `<div class="paper-table"><table><tr><th>한지수 · 07<br><small>정비사</small></th><td>“21:35에 측문으로 퇴근했어요 그 뒤엔 안 왔어요 카드요? 그제 잃어버려서 어제 아침에 새로 받았어요 07-B”<br><small>21:35 이후 함께 있던 사람 없음</small></td></tr>
-<tr><th>강민호 · 04<br><small>인수 담당</small></th><td>“21:30에 사무실 문으로 나가서 길가에 세운 제 차 안에서 본사 면담했습니다 21:44부터 21:50까지 기록 있어요”<br><small>면담 기록은 사무실 서류함에</small></td></tr>
-<tr><th>박정호 · 09<br><small>사장</small></th><td>“21:40에 재고 점검 끝내고 측문으로 나갔다가 22:00에 최종 점검하러 들어왔어요 그때 카드가 없더라고 지수가 그 사진 때문에 불안해했으니까”<br><small>나갔다 들어온 사이엔 자기 차에 있었다고 함</small></td></tr></table></div><p>셋 다 새벽에 불려 와서 겉옷 재킷은 사무실에 걸어 두고 작업복 차림이다</p>`,
+      html: `<div class="paper-table"><table><tr><th>한지수 · 07<br><small>정비사</small></th><td>“21:35에 측문으로 퇴근했어요. 그 뒤엔 안 왔어요. 카드요? 그제 잃어버려서 어제 아침에 새로 받았어요. 07-B.”<br><small>21:35 이후 함께 있던 사람 없음.</small></td></tr>
+<tr><th>강민호 · 04<br><small>인수 담당</small></th><td>“21:30에 사무실 문으로 나가서 길가에 세운 제 차 안에서 본사 면담했습니다. 21:44부터 21:50까지 기록 있어요.”<br><small>면담 기록은 사무실 서류함에.</small></td></tr>
+<tr><th>박정호 · 09<br><small>사장</small></th><td>“21:40에 재고 점검 끝내고 측문으로 나갔다가 22:00에 최종 점검하러 들어왔어요. 그때 카드가 없더라고. 지수가 그 사진 때문에 불안해했으니까.”<br><small>나갔다 들어온 사이엔 자기 차에 있었다고 함.</small></td></tr></table></div><p>셋 다 새벽에 불려 와서 겉옷 재킷은 사무실에 걸어 두고 작업복 차림이다.</p>`,
     },
     receipt: {
       title: '차 안의 점검 영수증',
       kind: '미루정비소 장비 점검 · 2026/9/18',
-      html: `<div class="paper-table"><p class="pt-head">장비 점검 영수증 · 2026/9/18 20:00</p><table><tr><th>항목</th><td>주차 차량 블랙박스 시각 점검 (고객 차량 37마 4182 · 앞유리 회전형)</td></tr><tr><th>점검 결과</th><td>블랙박스 시계가 서버 시각과 맞지 않음 (빠름)</td></tr><tr><th>조치</th><td>시계 수정 미실시 폐업 일정으로 보류</td></tr><tr><th>비고</th><td>오차는 하루 종일 일정함 (수정 전 기록은 표시 시각 그대로 남음)</td></tr></table></div>`,
+      html: `<div class="paper-table"><p class="pt-head">장비 점검 영수증 · 2026/9/18 20:00</p><table><tr><th>항목</th><td>주차 차량 블랙박스 시각 점검 (고객 차량 37마 4182 · 앞유리 회전형)</td></tr><tr><th>점검 결과</th><td>블랙박스 시계가 서버 시각과 맞지 않음 (빠름).</td></tr><tr><th>조치</th><td>시계 수정 미실시. 폐업 일정으로 보류.</td></tr><tr><th>비고</th><td>오차는 하루 종일 일정함 (수정 전 기록은 표시 시각 그대로 남음).</td></tr></table></div>`,
     },
     server: {
       title: '출입 서버 화면',
@@ -305,18 +296,18 @@ export default {
         const locked = open
           ? '<tr class="restored"><td>21:46:20</td><td>07-A</td><td>측문</td><td>입장</td></tr><tr class="restored"><td>21:48:20</td><td>07-A</td><td>측문</td><td>퇴장 · 실내 0</td></tr>'
           : '<tr><td class="enc">██:██:██</td><td class="enc">██-█</td><td>측문</td><td>입장 <small>(잠김)</small></td></tr><tr><td class="enc">██:██:██</td><td class="enc">██-█</td><td>측문</td><td>퇴장 · 실내 0 <small>(잠김)</small></td></tr>';
-        return `<div class="term-screen"><p class="term-line">MIRU-GARAGE ACCESS LOG 2026-09-18</p><table class="term-table log-srv"><tr><th>시각</th><th>카드</th><th>문</th><th>이벤트</th></tr><tr><td>21:30:40</td><td>04</td><td>사무실 문</td><td>퇴장</td></tr><tr><td>21:35:10</td><td>07-B</td><td>측문</td><td>퇴장</td></tr><tr><td>21:40:00</td><td>09</td><td>측문</td><td>퇴장 · 실내 0</td></tr>${locked}<tr><td>22:00:05</td><td>09</td><td>측문</td><td>입장 · 최종 점검</td></tr><tr><td>22:12:30</td><td>09</td><td>사무실 문</td><td>퇴장 · 실내 0</td></tr></table><p class="term-line">※ 셔터 밑 감지선 21:00 이후 감지 없음</p><p class="term-line">${open ? '※ 백업 단말 동기화로 잠긴 두 줄 복원됨' : '※ 폐업 이관 작업 21:45~22:00 이 구간 기록 잠김 (작업 확인 박정호) 작업장 백업 단말에 영상 기록을 물려 두 시계를 맞추면 원본이 열림'}</p></div>`;
+        return `<div class="term-screen"><p class="term-line">MIRU-GARAGE ACCESS LOG 2026-09-18</p><table class="term-table log-srv"><tr><th>시각</th><th>카드</th><th>문</th><th>이벤트</th></tr><tr><td>21:30:40</td><td>04</td><td>사무실 문</td><td>퇴장</td></tr><tr><td>21:35:10</td><td>07-B</td><td>측문</td><td>퇴장</td></tr><tr><td>21:40:00</td><td>09</td><td>측문</td><td>퇴장 · 실내 0</td></tr>${locked}<tr><td>22:00:05</td><td>09</td><td>측문</td><td>입장 · 최종 점검</td></tr><tr><td>22:12:30</td><td>09</td><td>사무실 문</td><td>퇴장 · 실내 0</td></tr></table><p class="term-line">※ 셔터 밑 감지선 21:00 이후 감지 없음.</p><p class="term-line">${open ? '※ 백업 단말 동기화로 잠긴 두 줄 복원됨.' : '※ 폐업 이관 작업 21:45~22:00 이 구간 기록 잠김 (작업 확인 박정호). 작업장 백업 단말에 영상 기록을 물려 두 시계를 맞추면 원본이 열림.'}</p></div>`;
       },
     },
     handover: {
       title: '폐업 인계 문서',
       kind: '작성 강민호 · 폐업 전날 오전',
-      html: `<div class="paper-table"><p class="pt-head">미루정비소 폐업 인계 (초안)</p><table><tr><th>사업자등록</th><td class="nw">2009/3/30</td></tr><tr><th>금고</th><td>비밀번호는 정비소가 처음 문을 연 날 네 자리 (월일) 사장 외 공유 금지</td></tr><tr><th>분실 카드</th><td>회수된 출입 카드는 금고 봉투에 보관 폐업 시 일괄 폐기</td></tr><tr><th>고객 저장물</th><td>고객 SD카드는 본인 동의 후 반환 복사본은 동의 없이 삭제 금지</td></tr></table><p class="pt-foot hand-note">인수 담당 메모: 고객 카드에 지수가 고객 동의 없이 부품을 교체한 전후 사진이 있다고 들었다 내일 인계 전에 확인 필요 — 민호</p></div>`,
+      html: `<div class="paper-table"><p class="pt-head">미루정비소 폐업 인계 (초안)</p><table><tr><th>사업자등록</th><td class="nw">2009/3/30</td></tr><tr><th>금고</th><td>비밀번호는 정비소가 처음 문을 연 날 네 자리 (월일). 사장 외 공유 금지.</td></tr><tr><th>분실 카드</th><td>회수된 출입 카드는 금고 봉투에 보관. 폐업 시 일괄 폐기.</td></tr><tr><th>고객 저장물</th><td>고객 SD카드는 본인 동의 후 반환. 복사본은 동의 없이 삭제 금지.</td></tr></table><p class="pt-foot hand-note">인수 담당 메모: 고객 카드에 지수가 고객 동의 없이 부품을 교체한 전후 사진이 있다고 들었다. 내일 인계 전에 확인 필요. — 민호</p></div>`,
     },
     lost: {
       title: '서류함의 분실 신고서',
       kind: '출입 카드 분실 · 2026/9/17',
-      html: `<div class="paper-table"><p class="pt-head">출입 카드 분실 신고 · 재발급</p><table><tr><th>신고</th><td>9/17 14:00 한지수 07-A 분실 (작업장에서 잃어버린 듯)</td></tr><tr><th>재발급</th><td>9/18 09:00 07-B 발급 (서명 한지수)</td></tr><tr><th>07-A 처리</th><td>9/18 09:10 작업장 바닥에서 발견 → 사무실 금고 봉투에 보관 (서명 박정호) <b>정지 처리 안 함</b></td></tr></table><p class="pt-foot">※ 폐업 일정으로 카드 정지는 보류 서버에는 07-A, 07-B가 따로 찍힘</p></div>`,
+      html: `<div class="paper-table"><p class="pt-head">출입 카드 분실 신고 · 재발급</p><table><tr><th>신고</th><td>9/17 14:00 한지수 07-A 분실 (작업장에서 잃어버린 듯).</td></tr><tr><th>재발급</th><td>9/18 09:00 07-B 발급 (서명 한지수).</td></tr><tr><th>07-A 처리</th><td>9/18 09:10 작업장 바닥에서 발견 → 사무실 금고 봉투에 보관 (서명 박정호). <b>정지 처리 안 함.</b></td></tr></table><p class="pt-foot">※ 폐업 일정으로 카드 정지는 보류. 서버에는 07-A, 07-B가 따로 찍힘.</p></div>`,
     },
     alibi: {
       title: '강민호의 면담 기록',
@@ -326,7 +317,7 @@ export default {
     plaque: {
       title: '벽의 기념패',
       kind: '미루동 상인회',
-      html: `<figure class="prop plaque"><img src="${P}props/plaque.webp" alt="기념패" decoding="async"></figure><p class="plaque-text">미루정비소<br>2009년 4월 7일 처음 문을 열고<br>2018년 10월 3일 불탄 자리에 다시 열다<br>미루동 상인회</p>`,
+      html: `<figure class="prop plaque"><img src="${P}props/plaque.webp" alt="기념패" decoding="async"></figure><p class="plaque-text">미루정비소<br>2009년 4월 7일 처음 문을 열고<br>2018년 10월 3일 불탄 자리에 다시 열다.<br>미루동 상인회</p>`,
     },
     locker: {
       title: '직원 보관함과 SD 슬롯',
@@ -351,13 +342,13 @@ export default {
     disc: {
       title: '회수한 앞 디스크',
       kind: '작업장 폐부품 카트 · 꼬리표째',
-      html: `<div class="paper-table"><p class="pt-head">갈아 낸 앞 브레이크 디스크</p><table><tr><th>꼬리표</th><td>37마 4182 · 9/12 앞</td></tr><tr><th>찍힌 글자</th><td>MIN TH 25 (이보다 얇으면 교체)</td></tr><tr><th>잰 두께</th><td>26.4mm</td></tr><tr><th>꼬리표 뒤</th><td class="hand-note">버리지 말 것 — 지수</td></tr></table></div>`,
+      html: `<div class="paper-table"><p class="pt-head">갈아 낸 앞 브레이크 디스크</p><table><tr><th>꼬리표</th><td>37마 4182 · 9/12 앞</td></tr><tr><th>찍힌 글자</th><td>MIN TH 25 (이보다 얇으면 교체)</td></tr><tr><th>잰 두께</th><td>26.4mm</td></tr><tr><th>꼬리표 뒤</th><td class="hand-note">버리지 말 것. — 지수</td></tr></table></div>`,
     },
     final: {
       title: '서연에게 보낸 보고',
       kind: '조사 결과',
       locked: true,
-      html: `<blockquote>서연 씨께<br><br>카드를 꺼낸 사람은 사장 박정호입니다<br>블랙박스는 7분 빠릅니다 표시 21:53:20 입장은 서버 21:46:20이고, 그 시각에 쓰인 카드는 지수 씨가 잃어버려 금고 봉투에 들어 있던 07-A입니다 금고 번호 정하는 법은 인계 문서에 적혀 있어서 사장만 열 수 있었다고는 못 합니다 그래서 재킷을 봤습니다<br>들어간 사람은 소매에 반사띠가 있는 회색 재킷을 입었고, 같은 재킷이 서버 21:40 퇴장과 22:00 입장 때도 찍혔습니다 두 줄 다 09 카드, 사장 본인입니다<br>민호 씨는 영상이 끊겼다 돌아온 21:47:34 뒤로 차 안 화면에 있었고, 그때 07-A는 아직 정비소 안에 있었습니다<br>휴지통에서 나온 작업 지시서에 교체 지시 박정호라고 적혀 있습니다 지수 씨가 버리지 않고 둔 앞 디스크는 26.4mm로, 한계 25mm까지 남아 있었습니다 갈 필요가 없던 부품입니다 사진이 인수 쪽에 넘어가면 그 지시가 드러납니다<br>— 조사원</blockquote>`,
+      html: `<blockquote>서연 씨께<br><br>카드를 꺼낸 사람은 사장 박정호입니다.<br>블랙박스는 7분 빠릅니다. 표시 21:53:20 입장은 서버 21:46:20이고, 그 시각에 쓰인 카드는 지수 씨가 잃어버려 금고 봉투에 들어 있던 07-A입니다. 금고 번호 정하는 법은 인계 문서에 적혀 있어서 사장만 열 수 있었다고는 못 합니다. 그래서 재킷을 봤습니다.<br>들어간 사람은 소매에 반사띠가 있는 회색 재킷을 입었고, 같은 재킷이 서버 21:40 퇴장과 22:00 입장 때도 찍혔습니다. 두 줄 다 09 카드, 사장 본인입니다.<br>민호 씨는 영상이 끊겼다 돌아온 21:47:34 뒤로 차 안 화면에 있었고, 그때 07-A는 아직 정비소 안에 있었습니다.<br>휴지통에서 나온 작업 지시서에 교체 지시 박정호라고 적혀 있습니다. 지수 씨가 버리지 않고 둔 앞 디스크는 26.4mm로, 한계 25mm까지 남아 있었습니다. 갈 필요가 없던 부품입니다. 사진이 인수 쪽에 넘어가면 그 지시가 드러납니다.<br>— 조사원</blockquote>`,
     },
   },
 
@@ -369,8 +360,8 @@ export default {
       docs: ['receipt'],
       hintCode: 'G-S01',
       hints: [
-        '차 안 영수증 다시 보세요 블박 시계 얘기가 있어요 그리고 같은 옷이 몇 번 나오는지도요',
-        '서버로 21:40~22:00이면 블박 표시로는 그보다 늦은 시각이에요 그 사이에 들어갔다 나온 한 사람을 찾아요',
+        '차 안 영수증 다시 보세요. 블박 시계 얘기가 있어요. 그리고 같은 옷이 몇 번 나오는지도요.',
+        '서버로 21:40~22:00이면 블박 표시로는 그보다 늦은 시각이에요. 그 사이에 들어갔다 나온 한 사람을 찾아요.',
       ],
       initial: () => ({ cur: 0, pick: [] }),
       render(ctx) {
@@ -408,7 +399,7 @@ export default {
       check(d) {
         const p = [...d.pick].sort((a, b) => FRAMES.findIndex((x) => x.id === a) - FRAMES.findIndex((x) => x.id === b));
         if (p.join() === CAM_ANSWER.join()) return { ok: true };
-        return { ok: false, msg: '이 두 장면으로는 카드가 사라진 사이를 설명할 수 없다' };
+        return { ok: false, msg: '이 두 장면으로는 카드가 사라진 사이를 설명할 수 없다.' };
       },
       reveal: {
         title: '21:53:20 → 21:55:20',
@@ -425,8 +416,8 @@ export default {
       docs: ['receipt', 'server'],
       hintCode: 'G-S02',
       hints: [
-        '블박 시각이 서버랑 다르다고 했죠 둘 다 찍힌 출입이 있을 거예요 ▼▲ 방향도 같아야 같은 출입이에요',
-        '시각이 남은 서버 줄 가운데 들어간 줄은 하나뿐이에요 그 줄에 맞는 블박 장면부터 겹쳐 봐요',
+        '블박 시각이 서버랑 다르다고 했죠. 둘 다 찍힌 출입이 있을 거예요. ▼▲ 방향도 같아야 같은 출입이에요.',
+        '시각이 남은 서버 줄 가운데 들어간 줄은 하나뿐이에요. 그 줄에 맞는 블박 장면부터 겹쳐 봐요.',
       ],
       initial: () => ({ off: 0, fails: 0, until: 0 }),
       render(ctx) {
@@ -437,7 +428,7 @@ export default {
         if (!d.ready) {
           // 블랙박스에서 장면을 표시해 오기 전: 화면은 잠겨 있고 무엇이 필요한지만 보인다
           const idle = el('div', 'term-screen sync-screen'); idle.innerHTML = '<p class="term-line">BACKUP TERMINAL · LOCKED</p><p class="term-line">NO VIDEO SOURCE</p>';
-          wrap.append(idle, el('p', 'pick-label', '물릴 영상이 아직 없다 블랙박스에서 측문 장면을 골라 표시해 와야 한다'));
+          wrap.append(idle, el('p', 'pick-label', '물릴 영상이 아직 없다. 블랙박스에서 측문 장면을 골라 표시해 와야 한다.'));
           return wrap;
         }
         const done = S.solved.includes('terminal');
@@ -455,8 +446,8 @@ export default {
           const left = Math.ceil(((d.until || 0) - Date.now()) / 1000);
           if (left > 0) {
             // 잠긴 동안 남은 초가 실제로 줄어들고, 풀리면 화면이 저절로 돌아온다
-            const lock = el('p', 'pick-label sync-lock', `SYNC LOCK · ${left}초 뒤에 다시 맞출 수 있다`); wrap.append(lock);
-            const tick = setInterval(() => { if (!lock.isConnected) { clearInterval(tick); return; } const l = Math.ceil(((d.until || 0) - Date.now()) / 1000); if (l > 0) lock.textContent = `SYNC LOCK · ${l}초 뒤에 다시 맞출 수 있다`; else { clearInterval(tick); save(); } }, 1000);
+            const lock = el('p', 'pick-label sync-lock', `SYNC LOCK · ${left}초 뒤에 다시 맞출 수 있다.`); wrap.append(lock);
+            const tick = setInterval(() => { if (!lock.isConnected) { clearInterval(tick); return; } const l = Math.ceil(((d.until || 0) - Date.now()) / 1000); if (l > 0) lock.textContent = `SYNC LOCK · ${l}초 뒤에 다시 맞출 수 있다.`; else { clearInterval(tick); save(); } }, 1000);
           } else if (d.fails) wrap.append(el('p', 'pick-label sync-tries', `남은 시도 ${3 - d.fails}번`));
         }
         return wrap;
@@ -465,10 +456,10 @@ export default {
       canCommit: (d) => d.ready !== false,
       check(d) {
         if (!d.ready) return { ok: false, msg: 'NO VIDEO SOURCE' };
-        if (Date.now() < (d.until || 0)) return { ok: false, msg: 'SYNC LOCK 잠시 뒤에 다시' };
+        if (Date.now() < (d.until || 0)) return { ok: false, msg: 'SYNC LOCK. 잠시 뒤에 다시.' };
         if (d.off === SYNC_ANSWER) { d.fails = 0; return { ok: true }; }
         d.fails = (d.fails || 0) + 1;
-        if (d.fails >= 3) { d.fails = 0; d.until = Date.now() + 60000; return { ok: false, msg: 'SYNC FAIL · 단말이 1분 동안 잠긴다' }; }
+        if (d.fails >= 3) { d.fails = 0; d.until = Date.now() + 60000; return { ok: false, msg: 'SYNC FAIL · 단말이 1분 동안 잠긴다.' }; }
         return { ok: false, msg: 'SYNC FAIL' };
       },
       reveal: {
@@ -487,8 +478,8 @@ export default {
       docs: ['handover', 'lost'],
       hintCode: 'G-S03',
       hints: [
-        '인계 문서에 금고 규칙이 있어요 어떤 날짜를 말하는지 정확히 읽어요',
-        '정비소에 날짜가 여럿 있어요 등록한 날, 다시 연 날, 처음 연 날 문서가 말하는 건 그중 하나예요',
+        '인계 문서에 금고 규칙이 있어요. 어떤 날짜를 말하는지 정확히 읽어요.',
+        '정비소에 날짜가 여럿 있어요. 등록한 날, 다시 연 날, 처음 연 날. 문서가 말하는 건 그중 하나예요.',
       ],
       initial: () => ({ dial: [0, 0, 0, 0] }),
       render(ctx) {
@@ -504,7 +495,7 @@ export default {
       check(d) {
         const s = d.dial.join('');
         if (s === SAFE_CODE.join('')) return { ok: true };
-        return { ok: false, msg: '손잡이가 안 내려간다' };
+        return { ok: false, msg: '손잡이가 안 내려간다.' };
       },
       reveal: {
         title: '0407',
@@ -522,8 +513,8 @@ export default {
       docs: ['handover'],
       hintCode: 'G-S04',
       hints: [
-        '조각마다 다섯 줄씩 글자가 있어요 옆 조각과 붙였을 때 줄마다 말이 되어야 해요',
-        '다섯 조각이 다 한 장에서 나온 건 아니에요 종이에 묻은 얼룩도 이어지는지 봐요',
+        '조각마다 다섯 줄씩 글자가 있어요. 옆 조각과 붙였을 때 줄마다 말이 되어야 해요.',
+        '다섯 조각이 다 한 장에서 나온 건 아니에요. 종이에 묻은 얼룩도 이어지는지 봐요.',
       ],
       initial: () => ({ slots: [null, null, null, null] }),
       render(ctx) {
@@ -545,7 +536,7 @@ export default {
           b.setAttribute('aria-label', `조각 ${'가나다라마'[k]}${used ? ' (붙였음)' : ' 붙이기'}`);
           b.style.setProperty('--tilt', [-3, 2, -1.5, 3, -2][k] + 'deg');
           b.append(stripNode(el, STRIPS.find((s) => s.id === sid)), el('small', '', '가나다라마'[k]));
-          b.onclick = () => { const i = d.slots.indexOf(null); if (i < 0) { ctx.status('네 자리가 다 찼다 붙인 조각을 하나 떼어 낸다'); return; } d.slots[i] = sid; save(); };
+          b.onclick = () => { const i = d.slots.indexOf(null); if (i < 0) { ctx.status('네 자리가 다 찼다. 붙인 조각을 하나 떼어 낸다.'); return; } d.slots[i] = sid; save(); };
           tray.append(b);
         });
         wrap.append(el('p', 'pick-label', '휴지통에서 꺼낸 조각'), tray);
@@ -555,7 +546,7 @@ export default {
       canCommit: (d) => !d.slots.includes(null),
       check(d) {
         if (d.slots.join() === STRIP_ORDER.join()) return { ok: true };
-        return { ok: false, msg: '붙여 놓고 읽어 보니 말이 이어지지 않는다' };
+        return { ok: false, msg: '붙여 놓고 읽어 보니 말이 이어지지 않는다.' };
       },
       reveal: {
         title: '작업 지시서 · 9/12',
@@ -573,8 +564,8 @@ export default {
       docs: ['receipt', 'workorder'],
       hintCode: 'G-S08',
       hints: [
-        '서연 차를 언제 무슨 부품을 갈았는지는 지시서에, 차 번호는 앞마당 영수증에 있어요 꼬리표는 한 글자씩 맞춰 봐요',
-        '큰 눈금에서 아래 0이 막 지난 숫자가 mm, 작은 눈금 가운데 위 줄과 딱 이어지는 줄 번호가 소수점 아래예요 디스크에 찍힌 MIN 숫자는 잰 값이 아니에요',
+        '서연 차를 언제 무슨 부품을 갈았는지는 지시서에, 차 번호는 앞마당 영수증에 있어요. 꼬리표는 한 글자씩 맞춰 봐요.',
+        '큰 눈금에서 아래 0이 막 지난 숫자가 mm, 작은 눈금 가운데 위 줄과 딱 이어지는 줄 번호가 소수점 아래예요. 디스크에 찍힌 MIN 숫자는 잰 값이 아니에요.',
       ],
       initial: () => ({ pick: null, val: '' }),
       render(ctx) {
@@ -598,7 +589,7 @@ export default {
           box.classList.add('has-scale');
           // 휴대폰에선 눈금이 상자보다 넓다: 처음엔 아들자 0 조금 앞부터 보이게
           requestAnimationFrame(() => { const sv = box.querySelector('.vern-svg'); if (sv && sv.getBoundingClientRect().width > box.clientWidth + 2) box.scrollLeft = Math.max(0, ((12 + (cur.mm - 2 - 22) * 24) / 360) * sv.getBoundingClientRect().width); });
-        } else box.append(el('p', 'vern-cap empty', '디스크를 하나 골라 캘리퍼스를 물린다'));
+        } else box.append(el('p', 'vern-cap empty', '디스크를 하나 골라 캘리퍼스를 물린다.'));
         wrap.append(box);
         // 휴대폰: 눈금 상자는 옆으로 밀린다는 표시
         if (cur) wrap.append(el('p', 'vern-swipe mobile-only', '← 눈금은 옆으로 밀어 볼 수 있다 →'));
@@ -627,12 +618,12 @@ export default {
       check(d) {
         const v = Number(d.val);
         if (d.pick === DISC_ANSWER.id && Number.isFinite(v) && Math.abs(v - Number(DISC_ANSWER.mm)) < 1e-9) return { ok: true };
-        return { ok: false, msg: '꼬리표에 적고 보니 서연 차 기록과 맞지 않는다' };
+        return { ok: false, msg: '꼬리표에 적고 보니 서연 차 기록과 맞지 않는다.' };
       },
       reveal: {
         title: '26.4mm',
         text: '서연 차에서 떼어 낸 앞 디스크 한계 두께 25mm까지 아직 1.4mm 남아 있었다 갈 때가 안 된 디스크다',
-        scene: ['꼬리표 뒤에 다른 글씨가 있었다 「버리지 말 것 — 지수」 사진만 남겨 둔 게 아니었다'],
+        scene: ['꼬리표 뒤에 다른 글씨가 있었다 「버리지 말 것. — 지수」 사진만 남겨 둔 게 아니었다'],
         get unlock() { return toReport(); },
         unlockDoc: 'disc',
       },
@@ -645,8 +636,8 @@ export default {
       docs: ['alibi', 'lockerlog'],
       hintCode: 'G-S05',
       hints: [
-        '서연이 민호 씨를 의심하는 건 영상이 끊긴 구간 때문이에요 그 구간 앞뒤를 다 봐요',
-        '07-A가 정비소 안에 있던 시각은 단말 기록에 있어요 그 시각과 민호 씨가 화면에 보이는 시각을 겹쳐 봐요',
+        '서연이 민호 씨를 의심하는 건 영상이 끊긴 구간 때문이에요. 그 구간 앞뒤를 다 봐요.',
+        '07-A가 정비소 안에 있던 시각은 단말 기록에 있어요. 그 시각과 민호 씨가 화면에 보이는 시각을 겹쳐 봐요.',
       ],
       initial: () => ({ k: 0 }),
       render(ctx) {
@@ -668,7 +659,7 @@ export default {
       check(d) {
         const t = vAt(d.k);
         if (t >= GAP[1] && t > IN07[0] && t < IN07[1]) return { ok: true };
-        return { ok: false, msg: '서연: "이 장면으로는 민호 씨가 아니라고 못 하겠어요"' };
+        return { ok: false, msg: '서연: "이 장면으로는 민호 씨가 아니라고 못 하겠어요."' };
       },
       reveal: {
         title: '차 안의 강민호',
@@ -685,8 +676,8 @@ export default {
       docs: ['people'],
       hintCode: 'G-S06',
       hints: [
-        '블박 화면에서 그 재킷만의 특징이 있었어요 프레임을 확대해 봐요',
-        '걸린 재킷 셋의 소매를 하나씩 봐요 칼라 이름표는 누구 옷인지만 알려 줘요',
+        '블박 화면에서 그 재킷만의 특징이 있었어요. 프레임을 확대해 봐요.',
+        '걸린 재킷 셋의 소매를 하나씩 봐요. 칼라 이름표는 누구 옷인지만 알려 줘요.',
       ],
       initial: () => ({ open: null }),
       render(ctx) {
@@ -706,7 +697,7 @@ export default {
         wrap.append(chips);
         const info = el('div', 'collar-info');
         if (d.open) { const j = JACKETS.find((x) => x.id === d.open); info.append(el('div', 'collar-tag', `칼라 이름표: ${j.tag}`), el('p', 'pick-label', j.note)); }
-        else info.append(el('p', 'pick-label', '재킷을 누르면 칼라 안쪽이 보인다'));
+        else info.append(el('p', 'pick-label', '재킷을 누르면 칼라 안쪽이 보인다.'));
         wrap.append(info);
         return wrap;
       },
@@ -714,7 +705,7 @@ export default {
       canCommit: (d) => !!d.open,
       check(d) {
         if (d.open === 'stripe') return { ok: true };
-        return { ok: false, msg: '블랙박스의 재킷과 다르다' };
+        return { ok: false, msg: '블랙박스의 재킷과 다르다.' };
       },
       reveal: {
         title: '소매의 반사띠',
@@ -731,8 +722,8 @@ export default {
       docs: ['lockerlog', 'safedoc', 'server', 'workorder', 'disc'],
       hintCode: 'G-S07',
       hints: [
-        '카드는 단말 기록과 분실 신고서, 금고 봉투를 이어서 봐요 이유는 휴지통에서 나왔죠',
-        '띠 두른 재킷이 나온 블박 장면을 전부 서버 시각으로 옮겨 봐요 잠기지 않은 줄에 찍힌 카드가 있어요',
+        '카드는 단말 기록과 분실 신고서, 금고 봉투를 이어서 봐요. 이유는 휴지통에서 나왔죠.',
+        '띠 두른 재킷이 나온 블박 장면을 전부 서버 시각으로 옮겨 봐요. 잠기지 않은 줄에 찍힌 카드가 있어요.',
       ],
       initial: () => ({ pick: {} }),
       render(ctx) {
@@ -754,10 +745,10 @@ export default {
       commitLabel: '보고 보내기',
       check(d) {
         const empty = REPORT.filter((q) => (q.multi ? !(d.pick[q.id] || []).length : !d.pick[q.id]));
-        if (empty.length) return { ok: false, msg: '보고서에 빈 칸이 있다' };
+        if (empty.length) return { ok: false, msg: '보고서에 빈 칸이 있다.' };
         const same = (q) => (q.multi ? [...(d.pick[q.id] || [])].sort().join() === [...q.ans].sort().join() : d.pick[q.id] === q.ans);
         if (REPORT.every(same)) return { ok: true };
-        return { ok: false, msg: '서연: "확실해요? 하나라도 틀리면 경찰 못 불러요 다시 봐 주세요"' };
+        return { ok: false, msg: '서연: "확실해요? 하나라도 틀리면 경찰 못 불러요. 다시 봐 주세요."' };
       },
       reveal: {
         title: '보고 완료',
@@ -778,7 +769,7 @@ export default {
       '경찰은 사장 차 글로브박스에서 SD카드와 07-A 출입 카드를 같이 꺼냈다 사장은 21:40에 나가기 전 금고에서 07-A를 꺼내 주머니에 넣었다 이관 작업으로 기록이 잠기는 21:45를 넘겨 측문으로 들어가 슬롯에서 카드를 빼고 나왔다 혹시 잠긴 줄이 풀려도 거기 찍히는 건 지수가 잃어버린 카드였다 22:00에 09로 다시 들어가 "없어졌다"고 했다',
       '"교체는 내가 시켰어요 아직 쓸 만한 디스크였는데" 사장이 말했다 "인수 쪽에 그 사진이 지시서랑 같이 넘어가면 계약이 깨져요 지수한테 뒤집어씌울 생각까진 없었는데 말이 그렇게 나가더라고" 내가 작업장 단말을 보는 사이 사무실에 들어가 재킷을 만진 것도 사장이었다 띠가 안 보이게 돌려 걸려다 단말 우는 소리에 그만뒀다고 했다 새벽에 지시서를 찢어 휴지통에 넣은 것도 사장이었다',
       '지수가 사장 앞에 섰다 "그 사진 저도 찍기 싫었어요 근데 안 찍어 두면 나중에 제가 한 걸로 될 것 같았어요"',
-      '민호는 인계 문서 메모 줄에 두 줄을 긋고 다시 썼다 「교체 지시 박정호 사진은 고객에게 반환」',
+      '민호는 인계 문서 메모 줄에 두 줄을 긋고 다시 썼다 「교체 지시 박정호. 사진은 고객에게 반환.」',
       '서연은 경찰이 증거 봉투에 넣는 SD카드를 한참 봤다 "이 정비소, 내일부터는 없는 거죠"',
       '열 시에 셔터가 끝까지 내려갔다 블랙박스는 그때도 7분 빠른 시각을 찍고 있었다',
     ],

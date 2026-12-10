@@ -1776,6 +1776,8 @@ html[data-case="garage"] .vid-wrap{max-width:560px;margin:0 auto}
 html[data-case="garage"] .vid-screen{position:relative;border-radius:6px;overflow:hidden;background:#000;box-shadow:0 0 0 3px #1c2a22}
 html[data-case="garage"] .vid-screen svg{display:block;width:100%;height:auto}
 html[data-case="garage"] .vid-screen.frozen svg{filter:grayscale(.7) blur(1.2px) brightness(.7)}
+html[data-case="garage"] .vid-screen .vid-img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;transition:transform .5s ease}
+html[data-case="garage"] .vid-screen.frozen .vid-img{filter:grayscale(.7) blur(1.2px) brightness(.7);transition:none}
 html[data-case="garage"] .vid-osd{position:absolute;left:8px;top:6px;font:13px ui-monospace,Menlo,monospace;color:#fff;text-shadow:0 0 4px #000}
 html[data-case="garage"] .vid-freeze{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);background:rgba(0,0,0,.72);color:#ffe08a;font:700 14px var(--sans);padding:6px 12px;border-radius:4px;white-space:nowrap}
 html[data-case="garage"] .vid-sub{position:absolute;left:0;right:0;bottom:0;padding:6px 10px;background:rgba(0,0,0,.66);color:#f4f4f4;font:13px/1.4 var(--sans)}
@@ -2908,3 +2910,25 @@ html[data-case="studio"] .st-ledger p.hand-cell{font-family:var(--hand);color:#2
 @media (max-width:640px),(orientation:landscape) and (max-height:500px){html[data-case="studio"] .frame-btn{min-width:40px;min-height:40px}}
 html[data-case="laundry"] .v2-doc-body blockquote.me{margin-left:16%;text-align:right;border-left:0;border-right:3px solid #6f8fb8;background:rgba(111,143,184,.12)}
 html[data-case="pet-home"] .rub-read .nw{white-space:nowrap}
+/* 12-09: 편지 우표·깡통을 실사 사진으로 (CSS 그림 대신) */
+html[data-case="letter"] .stamp{width:70px;height:68px;padding:0;-webkit-mask:none;mask:none;background:transparent center/contain no-repeat;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.35))}
+html[data-case="letter"] .stamp>.st-art,html[data-case="letter"] .stamp>.st-v,html[data-case="letter"] .stamp>.st-k,html[data-case="letter"] .stamp>.st-pm{display:none}
+html[data-case="letter"] .stamp.st-s380{background-image:url('../assets/v2/letter/props/stamp-s380.webp')}
+html[data-case="letter"] .stamp.st-s100{background-image:url('../assets/v2/letter/props/stamp-s100.webp')}
+html[data-case="letter"] .stamp.st-s430{background-image:url('../assets/v2/letter/props/stamp-s430.webp')}
+html[data-case="letter"] .stamp.st-s300{background-image:url('../assets/v2/letter/props/stamp-s300.webp')}
+html[data-case="letter"] .stamp.st-s10{background-image:url('../assets/v2/letter/props/stamp-s10.webp')}
+html[data-case="letter"] .stamp.st-s330{background-image:url('../assets/v2/letter/props/stamp-s330.webp')}
+html[data-case="letter"] .st-corner .stamp{width:max(10cqw,46px);height:max(9.8cqw,45px);padding:0}
+html[data-case="letter"] .st-tin{grid-template-columns:190px 1fr;background:url('../assets/v2/letter/props/tin-red.webp') center/cover;box-shadow:inset 0 0 0 3px rgba(60,10,8,.35),inset 0 0 40px rgba(0,0,0,.45),0 6px 16px rgba(0,0,0,.35)}
+html[data-case="letter"] .st-lid{background:url('../assets/v2/letter/props/tin-lid.webp') center/cover;box-shadow:0 3px 10px rgba(0,0,0,.45)}
+html[data-case="letter"] .st-lid{position:relative}html[data-case="letter"] .st-lid span{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;box-shadow:none;background:none}
+@media (max-width:640px){html[data-case="letter"] .st-tin{grid-template-columns:1fr}html[data-case="letter"] .st-lid{width:min(220px,70vw);justify-self:center}}
+/* 12-09: 버저 상자를 실사 철제 상자 사진으로 (빨간 알약 버튼 대신) — 누름 자리는 사진 속 버튼 위 투명 */
+html[data-case="radio"] .buzz-row{position:relative;display:block;aspect-ratio:620/490;background:url('../assets/v2/radio/props/buzzbox.webp') center/100% 100% no-repeat;border-radius:8px;box-shadow:0 6px 16px rgba(0,0,0,.45)}
+html[data-case="radio"] .buzz-key{position:absolute;min-height:0;padding:0;border-radius:50%!important;background:transparent;box-shadow:none;color:transparent;font-size:0}
+html[data-case="radio"] .buzz-key.short{left:23.7%;top:42.2%;width:15.5%;height:19.6%}
+html[data-case="radio"] .buzz-key.long{left:56.1%;top:37.3%;width:23.2%;height:29.4%}
+html[data-case="radio"] .buzz-key:active{transform:none;box-shadow:inset 0 0 0 999px rgba(0,0,0,.28),0 0 14px rgba(255,170,60,.35)}
+html[data-case="radio"] .buzz-key:focus-visible{outline:2px solid #ffd27a;outline-offset:2px}
+html[data-case="radio"] .buzzbox{background:#1d1b1a}

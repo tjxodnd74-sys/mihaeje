@@ -10,7 +10,7 @@ const stemNames='갑을병정무기경신임계'.split(''),branchNames='자축�
 const stemElements=[0,0,1,1,2,2,3,3,4,4],branchElements=[4,2,0,0,2,1,1,2,3,3,2,4];
 export function birthProfile(input,Solar){
  const {year,month,day}=input,hour=input.hour,minute=input.minute??0,unknown=hour===null;
- if(![year,month,day].every(Number.isInteger)||year<1901||year>2026||month<1||month>12||day<1||day>31)throw Error('1901~2026년의 양력 생일을 입력해주세요');
+ if(![year,month,day].every(Number.isInteger)||year<1900||year>2027||month<1||month>12||day<1||day>31)throw Error('1900~2027년의 양력 생일을 입력해주세요');
  const d=new Date(Date.UTC(year,month-1,day));if(d.getUTCFullYear()!==year||d.getUTCMonth()+1!==month||d.getUTCDate()!==day)throw Error('실제 달력에 있는 날짜를 입력해주세요');
  if(!unknown&&(!Number.isInteger(hour)||hour<0||hour>23||!Number.isInteger(minute)||minute<0||minute>59))throw Error('태어난 시각을 확인해주세요');
  // Solar terms in this library use UTC+8; only year/month boundary comparisons shift.

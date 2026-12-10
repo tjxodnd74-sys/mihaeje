@@ -150,9 +150,9 @@ function ductSvg() {
 // 길게 누르기(시작 버튼) — 짧은 탭이 click으로 새어 들어가 풀리지 않게 pointer/keydown만 쓴다
 // v126: 짧게 누르면 일반 운전 → 동전이 없으니 액정을 지우고 그렇다고 알려 준다 (지워지지 않은 입력 뒤에 정답이 붙어 ERR이 나던 문제)
 function holdable(ctx, b, d) {
-  const SHORT = '삑 짧게 누르면 일반 운전인데 동전이 없다 액정이 지워졌다 관리자 확인은 시작을 꾹 누르고 있어야 한다';
+  const SHORT = '삑. 짧게 누르면 일반 운전인데 동전이 없다. 액정이 지워졌다. 관리자 확인은 시작을 꾹 누르고 있어야 한다.';
   let timer = null;
-  const begin = () => { if (!d.seq.length) { ctx.status('아직 아무 버튼도 안 눌렀다'); return false; } b.classList.add('holding'); timer = setTimeout(() => { timer = null; b.classList.remove('holding'); ctx.commit?.(); }, 900); return true; };
+  const begin = () => { if (!d.seq.length) { ctx.status('아직 아무 버튼도 안 눌렀다.'); return false; } b.classList.add('holding'); timer = setTimeout(() => { timer = null; b.classList.remove('holding'); ctx.commit?.(); }, 900); return true; };
   const end = () => { if (!timer) return; clearTimeout(timer); timer = null; b.classList.remove('holding'); d.seq = []; d.err = false; ctx.save(); ctx.status(SHORT); };
   b.addEventListener('pointerdown', (e) => { e.preventDefault(); begin(); });
   b.addEventListener('pointerup', end); b.addEventListener('pointerleave', end); b.addEventListener('pointercancel', end);
@@ -274,7 +274,7 @@ export default {
     note6: {
       title: '6번 위 쪽지',
       kind: '엄마 글씨',
-      html: `<blockquote class="hand">6번 자정에 도는 거 손대지 말 것<br>예약 걸린 거 취소하지 말 것<br>6번은 저온만 쓸 것 뜨거우면 냄새 난다고 싫어들 한다<br>빈 통 오래 돌리지 말 것 전기 아깝다</blockquote><p class="aside">쪽지 맨 아래, 볼펜 색이 다른 글씨</p><blockquote class="hand admin-note">관리자 → 간판대로 누르고 시작 꾹<br><small>(자꾸 까먹어서 적어 둠)</small></blockquote>`,
+      html: `<blockquote class="hand">6번 자정에 도는 거 손대지 말 것.<br>예약 걸린 거 취소하지 말 것.<br>6번은 저온만 쓸 것. 뜨거우면 냄새 난다고 싫어들 한다.<br>빈 통 오래 돌리지 말 것. 전기 아깝다.</blockquote><p class="aside">쪽지 맨 아래, 볼펜 색이 다른 글씨</p><blockquote class="hand admin-note">관리자 → 간판대로 누르고 시작 꾹.<br><small>(자꾸 까먹어서 적어 둠.)</small></blockquote>`,
     },
     drum6: {
       title: '6번 문 유리',
@@ -304,7 +304,7 @@ export default {
     posnote: {
       title: '포스 옆 꽂이의 메모',
       kind: '편의점 계산대',
-      html: `<blockquote class="hand">교대 07시 / 15시 / 22시<br>POS 2는 출근하는 사람이 켜고 로그인<br>자기 물건은 자기 POS로 계산!!</blockquote>`,
+      html: `<blockquote class="hand">교대 07시 / 15시 / 22시<br>POS 2는 출근하는 사람이 켜고 로그인.<br>자기 물건은 자기 POS로 계산!!</blockquote>`,
     },
     talk: {
       title: '포스 앞에서 도현과 한 얘기',
@@ -337,9 +337,9 @@ export default {
       docs: ['note6', 'sign', 'guide', 'log6'],
       hintCode: 'W-S01',
       hints: [
-        '관리자 모드는 쪽지에 적어 놨다 버튼 이름 말고 그림을 봐',
-        '간판은 손님 보라고 단 거다 나는 그걸 늘 어디서 봤겠니',
-        '☀ ☾ 2 4 그리고 시작 꾹',
+        '관리자 모드는 쪽지에 적어 놨다. 버튼 이름 말고 그림을 봐.',
+        '간판은 손님 보라고 단 거다. 나는 그걸 늘 어디서 봤겠니.',
+        '☀ ☾ 2 4 그리고 시작 꾹.',
       ],
       initial: () => ({ seq: [], err: false }),
       render(ctx) {
@@ -348,7 +348,7 @@ export default {
         // 액정은 네 칸 다 차면 더 받지 않는다 — 조용히 버리지 않고 삑 소리와 함께 알려 준다
         const press = (b) => {
           if (d.err) { d.seq = []; d.err = false; }
-          if (d.seq.length >= 4) { ctx.status('삑 액정 네 칸이 다 찼다 더 누른 건 찍히지 않는다 지우려면 「입력 지우기」를 누른다'); const l = wrap.querySelector('.lcd'); if (l) { l.classList.remove('full'); void l.offsetWidth; l.classList.add('full'); } return; }
+          if (d.seq.length >= 4) { ctx.status('삑. 액정 네 칸이 다 찼다. 더 누른 건 찍히지 않는다. 지우려면 「입력 지우기」를 누른다.'); const l = wrap.querySelector('.lcd'); if (l) { l.classList.remove('full'); void l.offsetWidth; l.classList.add('full'); } return; }
           d.seq.push(b.id); save();
         };
         const wrap = el('div', 'prop dpanel');
@@ -378,7 +378,7 @@ export default {
       check(d) {
         if (d.seq.join(',') === ADMIN.join(',')) return { ok: true };
         d.err = true;
-        return { ok: false, msg: '삑삑 액정에 ERR 관리자 모드가 안 열린다 다음 버튼을 누르면 처음부터 다시 찍힌다' };
+        return { ok: false, msg: '삑삑. 액정에 ERR. 관리자 모드가 안 열린다. 다음 버튼을 누르면 처음부터 다시 찍힌다.' };
       },
       reveal: {
         title: '관리자 모드',
@@ -396,9 +396,9 @@ export default {
       docs: ['log6', 'coins', 'posnote'],
       hintCode: 'W-S02',
       hints: [
-        '기록에서 동전이 들어간 시각하고 빠진 날을 같이 봐라',
-        '빠진 날마다 그 전날 밤 야간 칸에 누가 있었는지 보드 구석 글씨까지 날짜로 하나씩 맞춰 봐',
-        '김도현',
+        '기록에서 동전이 들어간 시각하고 빠진 날을 같이 봐라.',
+        '빠진 날마다 그 전날 밤 야간 칸에 누가 있었는지 보드 구석 글씨까지 날짜로 하나씩 맞춰 봐.',
+        '김도현.',
       ],
       initial: () => ({ pick: null }),
       render(ctx) {
@@ -429,14 +429,14 @@ export default {
           MAGNETS.forEach((m) => { const b = el('button', 'mag-big ' + m.color + (d.pick === m.id ? ' on' : '')); b.type = 'button'; b.setAttribute('aria-label', `${m.name} 자석`); b.setAttribute('aria-pressed', d.pick === m.id ? 'true' : 'false'); b.innerHTML = `<i></i>${m.name}`; b.onclick = () => toggle(m); row.append(b); });
           box.append(tbl, row);
         }
-        box.append(el('p', 'pick-label', picked ? `${picked.name} 자석을 「6번?」 옆으로 옮겼다` : '자석을 하나 누르면 「6번?」 옆으로 옮긴다'));
+        box.append(el('p', 'pick-label', picked ? `${picked.name} 자석을 「6번?」 옆으로 옮겼다` : '자석을 하나 누르면 「6번?」 옆으로 옮긴다.'));
         return box;
       },
       commitLabel: '이 사람이다',
       canCommit: (d) => !!d.pick,
       check(d) {
         if (d.pick === 'dohyun') return { ok: true };
-        return { ok: false, msg: '자석을 옮겨 놓고 기록을 다시 훑었다 이 사람으로는 기록이 설명되지 않는다' };
+        return { ok: false, msg: '자석을 옮겨 놓고 기록을 다시 훑었다. 이 사람으로는 기록이 설명되지 않는다.' };
       },
       reveal: {
         title: '김도현',
@@ -453,15 +453,15 @@ export default {
       docs: ['log6', 'talk', 'coins'],
       hintCode: 'W-S06',
       hints: [
-        '도현이 6번에 넣은 오백 원 개수만큼 넣어라 기록에 다 남아 있다',
-        '기록에서 무엇으로 돌렸는지 칸을 봐라 오늘 밤 돌고 있는 것도 누가 넣었는지 따져 보고',
-        '오백 원 29개 14,500원',
+        '도현이 6번에 넣은 오백 원 개수만큼 넣어라. 기록에 다 남아 있다.',
+        '기록에서 무엇으로 돌렸는지 칸을 봐라. 오늘 밤 돌고 있는 것도 누가 넣었는지 따져 보고.',
+        '오백 원 29개 14,500원.',
       ],
       initial: () => ({ n: 0 }),
       render(ctx) {
         const { d, el, save } = ctx;
         const MAX = 60;
-        const add = (k) => { if (k === -10 && d.n < 10) { ctx.status('아직 말린 줄이 없다'); return; } const v = Math.max(0, Math.min(MAX, d.n + k)); if (v === d.n) { ctx.status(k > 0 ? '바꿔 받은 동전이 바닥났다' : '봉투가 비어 있다'); return; } d.n = v; save(); };
+        const add = (k) => { if (k === -10 && d.n < 10) { ctx.status('아직 말린 줄이 없다.'); return; } const v = Math.max(0, Math.min(MAX, d.n + k)); if (v === d.n) { ctx.status(k > 0 ? '바꿔 받은 동전이 바닥났다.' : '봉투가 비어 있다.'); return; } d.n = v; save(); };
         const wrap = el('div', 'coin-wrap');
         const env = el('div', 'coin-env');
         const rolls = Math.floor(d.n / 10), loose = d.n % 10;
@@ -474,8 +474,8 @@ export default {
         const row = el('div', 'coin-keys');
         [['열 개 한 줄 넣기', 10], ['한 개 꺼내기', -1], ['한 줄 꺼내기', -10]].forEach(([t, k]) => { const b = el('button', 'chip', t); b.type = 'button'; b.onclick = () => add(k); row.append(b); });
         const empty = el('button', 'chip', '봉투 비우기'); empty.type = 'button'; empty.onclick = () => { d.n = 0; save(); }; row.append(empty);
-        const w = waitLine(ctx, '도현이 봉투를 다시 처음부터 세는 중 기다린다');
-        wrap.append(env, el('p', 'pick-label coin-count', d.n ? `봉투에 ${rolls ? `${rolls}줄 ` : ''}${loose ? `${loose}개` : ''} · ${(d.n * 500).toLocaleString('ko-KR')}원` : '아직 봉투가 비었다'), pile, row);
+        const w = waitLine(ctx, '도현이 봉투를 다시 처음부터 세는 중. 기다린다');
+        wrap.append(env, el('p', 'pick-label coin-count', d.n ? `봉투에 ${rolls ? `${rolls}줄 ` : ''}${loose ? `${loose}개` : ''} · ${(d.n * 500).toLocaleString('ko-KR')}원` : '아직 봉투가 비었다.'), pile, row);
         if (w) wrap.append(w);
         return wrap;
       },
@@ -484,7 +484,7 @@ export default {
       check(d) {
         if (d.n === 29) return { ok: true };
         miss(d);
-        return { ok: false, msg: '도현이 봉투를 열어 한 줄씩 세어 보더니 도로 내민다 「이건 제가 넣은 만큼이 아니에요」' };
+        return { ok: false, msg: '도현이 봉투를 열어 한 줄씩 세어 보더니 도로 내민다. 「이건 제가 넣은 만큼이 아니에요」' };
       },
       reveal: {
         title: '딱 넣은 만큼',
@@ -501,9 +501,9 @@ export default {
       docs: ['duct', 'bus', 'talk'],
       hintCode: 'W-S03',
       hints: [
-        '배관도는 위아래 두 칸이야 아래 칸 건조기 번호에서 출발해',
-        '줄을 따라 천장 끝 글자까지 간 다음 그 글자를 위 칸 벽에서 찾아봐, 김 나는 데는 지금 누구 빨래가 도는지도 생각하고',
-        '윗줄 왼쪽부터 3 1 4 아랫줄 5 2 6',
+        '배관도는 위아래 두 칸이야. 아래 칸 건조기 번호에서 출발해.',
+        '줄을 따라 천장 끝 글자까지 간 다음 그 글자를 위 칸 벽에서 찾아봐, 김 나는 데는 지금 누구 빨래가 도는지도 생각하고.',
+        '윗줄 왼쪽부터 3 1 4. 아랫줄 5 2 6.',
       ],
       initial: () => ({ map: {}, hold: null }),
       render(ctx) {
@@ -524,7 +524,7 @@ export default {
           b.onclick = () => {
             const had = d.map[v];
             if (had) { delete d.map[v]; if (d.hold) d.map[v] = d.hold; d.hold = had; save(); return; } // 든 스티커가 있으면 바꿔 붙이고, 떼어 낸 건 손에 든다
-            if (!d.hold) { ctx.status('먼저 아래에서 번호 스티커를 하나 집는다'); return; }
+            if (!d.hold) { ctx.status('먼저 아래에서 번호 스티커를 하나 집는다.'); return; }
             d.map[v] = d.hold; d.hold = null; save();
           };
           wall.append(b);
@@ -537,14 +537,14 @@ export default {
           t.onclick = () => { d.hold = d.hold === n ? null : n; save(); };
           tray.append(t);
         });
-        box.append(wall, tray, el('p', 'pick-label', d.hold ? `${d.hold}번 스티커를 들었다 붙일 배기구를 누른다` : used.length === 6 ? '여섯 장을 다 붙였다 붙인 스티커를 누르면 떼어 손에 든다' : '스티커를 하나 집어 배기구에 붙인다'));
+        box.append(wall, tray, el('p', 'pick-label', d.hold ? `${d.hold}번 스티커를 들었다. 붙일 배기구를 누른다.` : used.length === 6 ? '여섯 장을 다 붙였다. 붙인 스티커를 누르면 떼어 손에 든다.' : '스티커를 하나 집어 배기구에 붙인다.'));
         return box;
       },
       commitLabel: '도면이랑 맞춰 보기',
       canCommit: (d) => Object.keys(d.map).length === 6,
       check(d) {
         if (VENT_IDS.every((v) => d.map[v] === ANSWER_VENTS[v])) return { ok: true };
-        return { ok: false, msg: '도면을 벽에 대 보니 맞지 않는다 줄을 처음부터 다시 따라간다' };
+        return { ok: false, msg: '도면을 벽에 대 보니 맞지 않는다. 줄을 처음부터 다시 따라간다.' };
       },
       reveal: {
         title: '정류장 지붕 위',
@@ -561,18 +561,19 @@ export default {
       docs: ['bus', 'log6', 'talk'],
       hintCode: 'W-S04',
       hints: [
-        '앉아 있는 사람만이다 지나가는 사람이나 사람 아닌 건 빼라',
-        '한 장씩 넘기면서 머리 높이와 무릎을 봐 무릎이 벤치 높이에서 앞으로 나와 있으면 앉은 거다 버스가 온 화면에서 벤치에 남은 사람이 있는지도',
-        '00:10 하고 00:20 두 장',
+        '앉아 있는 사람만이다. 지나가는 사람이나 사람 아닌 건 빼라.',
+        '한 장씩 넘기면서 머리 높이와 무릎을 봐. 무릎이 벤치 높이에서 앞으로 나와 있으면 앉은 거다. 버스가 온 화면에서 벤치에 남은 사람이 있는지도.',
+        '00:10 하고 00:20 두 장.',
       ],
       initial: () => ({ f: 0, marks: [] }),
       render(ctx) {
         const { d, el, save } = ctx;
         const wrap = el('div', 'cctv-wrap');
         const mon = el('figure', 'prop cctv');
+        FRAMES.forEach((_, i) => { const pre = new Image(); pre.src = `${P}props/cctv-${i}.webp`; }); // 프레임 사진 미리 받아 두기 (넘길 때 깜빡임 방지)
         const paint = (i) => {
           const fr = FRAMES[i];
-          mon.innerHTML = `<img src="${P}props/cctv.webp" alt="" decoding="async"><svg class="cctv-fig" viewBox="0 0 640 480" preserveAspectRatio="none" aria-hidden="true"><defs><filter id="cctvblur"><feGaussianBlur stdDeviation="1.4"/></filter></defs><g filter="url(#cctvblur)">${figSvg(fr.fig)}</g></svg><span class="osd tl">CH4 뒷골목</span><span class="osd tr">● REC</span><span class="osd bl">${fr.day} ${fr.t}:00</span>${d.marks.includes(fr.t) ? '<span class="osd mark">★ 표시함</span>' : ''}`;
+          mon.innerHTML = `<img src="${P}props/cctv-${i}.webp" alt="" decoding="async"><span class="osd tl">CH4 뒷골목</span><span class="osd tr">● REC</span><span class="osd bl">${fr.day} ${fr.t}:00</span>${d.marks.includes(fr.t) ? '<span class="osd mark">★ 표시함</span>' : ''}`;
           mon.setAttribute('aria-label', `뒷골목 카메라 ${fr.day} ${fr.t} 화면`);
         };
         mon.setAttribute('role', 'img');
@@ -596,7 +597,7 @@ export default {
         mark.setAttribute('aria-pressed', on ? 'true' : 'false');
         mark.onclick = () => { d.marks = on ? d.marks.filter((t) => t !== cur.t) : [...d.marks, cur.t]; save(); };
         // 표시 버튼과 '표시한 화면' 줄은 한 줄로 (확인 버튼이 화면 아래로 밀려나지 않게)
-        const foot = el('div', 'cctv-foot'); foot.append(mark, el('p', 'pick-label', d.marks.length ? `표시한 화면 ${d.marks.slice().sort().join(' · ')}` : '아직 표시한 화면이 없다'));
+        const foot = el('div', 'cctv-foot'); foot.append(mark, el('p', 'pick-label', d.marks.length ? `표시한 화면 ${d.marks.slice().sort().join(' · ')}` : '아직 표시한 화면이 없다.'));
         wrap.append(mon, range, strip, foot);
         return wrap;
       },
@@ -605,7 +606,7 @@ export default {
       check(d) {
         const m = d.marks.slice().sort();
         if (m.length === CCTV_ANSWER.length && m.every((t, i) => t === CCTV_ANSWER[i])) return { ok: true };
-        return { ok: false, msg: '표시한 화면을 처음부터 다시 돌려 보니 맞지 않는다' };
+        return { ok: false, msg: '표시한 화면을 처음부터 다시 돌려 보니 맞지 않는다.' };
       },
       reveal: {
         title: '월요일 밤 벤치',
@@ -621,9 +622,9 @@ export default {
       docs: ['bus', 'note6', 'talk'],
       hintCode: 'W-S05',
       hints: [
-        '바람은 누가 벤치에 앉아 있을 때 나와야 쓸모가 있다',
-        '시작은 카메라에서, 끝은 정류장 시간표에서 찾아라 온도하고 길이 욕심은 내 쪽지대로',
-        '00:10 20분 저온',
+        '바람은 누가 벤치에 앉아 있을 때 나와야 쓸모가 있다.',
+        '시작은 카메라에서, 끝은 정류장 시간표에서 찾아라. 온도하고 길이 욕심은 내 쪽지대로.',
+        '00:10 20분 저온.',
       ],
       initial: () => ({ start: '00:00', min: '10', temp: '저온' }),
       render(ctx) {
@@ -643,8 +644,8 @@ export default {
       commitLabel: '이대로 예약 걸기',
       check(d) {
         if (d.start === '00:10' && d.min === '20' && d.temp === '저온') return { ok: true };
-        if (d.start === '00:00' && d.min === '10' && d.temp === '저온') return { ok: false, msg: '엄마가 걸어 둔 그대로다 그대로 두면 오늘 같은 밤이 또 온다' };
-        return { ok: false, msg: '예약 화면을 벤치 쪽 사정에 대 보니 맞지 않는다 다시 고른다' };
+        if (d.start === '00:00' && d.min === '10' && d.temp === '저온') return { ok: false, msg: '엄마가 걸어 둔 그대로다. 그대로 두면 오늘 같은 밤이 또 온다.' };
+        return { ok: false, msg: '예약 화면을 벤치 쪽 사정에 대 보니 맞지 않는다. 다시 고른다.' };
       },
       reveal: {
         title: '00:10, 20분, 저온',
@@ -668,7 +669,7 @@ export default {
       '"엄마도 아직 모를 거야 막차 바뀐 거"',
       '열두 시 반, 막차가 왔다 배기구 바람이 딱 그때 멎었다 아저씨가 버스에 오르면서 빨래방 뒷벽을 한 번 올려다봤다',
     ],
-    afterword: '6번 위에 새 쪽지를 붙였다 「6번은 밤 12시 10분부터 20분 정류장 담당 월요일 포함 손대지 말 것」 엄마 쪽지는 떼지 않고 그 아래 나란히 붙였다',
+    afterword: '6번 위에 새 쪽지를 붙였다 「6번은 밤 12시 10분부터 20분 정류장 담당. 월요일 포함 손대지 말 것.」 엄마 쪽지는 떼지 않고 그 아래 나란히 붙였다',
     unlockDoc: 'final',
     next: { href: 'play.html?case=garage', title: '마지막 정비소', line: '다음은 폐업 전날 밤 정비소에서 사라진 SD카드 이야기입니다' },
   },

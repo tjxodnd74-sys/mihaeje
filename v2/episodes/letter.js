@@ -39,7 +39,7 @@ const ENVS = [
   { y: 2021, mark: '2021/3/15', day: '월', zip: SMEAR('35217'), addr: `수림군 산장면 ${SMEAR('산장길 31-2')}`, name: '오정민', note: '빗물에 보내는 사람 칸이 번졌다 이름만 겨우 읽힌다' },
   { y: 2022, mark: '2022/3/14', day: '월', zip: '', addr: '수림군 산장면 산장길 31-2, 1층', name: '정민', note: '우편번호 칸이 비어 있다' },
   { y: 2023, mark: '2023/3/14', day: '화', zip: '352<span class="inked" aria-hidden="true"></span>', addr: '수림군 산장면 산장길 31-2, 1층', name: '오정민', note: '소인 도장이 우편번호 끝 두 자리 위에 시커멓게 겹쳐 찍혔다', atZip: true },
-  { y: 2024, mark: '2024/3/14', day: '목', zip: '35<span class="torn"></span>', addr: `수림군 산장면 산장길 3${SMEAR('1-2')}, 2층`, name: '정민', note: '귀퉁이가 찢겨 우편번호 뒤 세 자리가 없다 보내는 사람 칸 옆에 작게 한 줄', extra: '2층으로 옮겼어요' },
+  { y: 2024, mark: '2024/3/14', day: '목', zip: '35<span class="torn"></span>', addr: `수림군 산장면 산장길 3${SMEAR('1-2')}, 2층`, name: '정민', note: '귀퉁이가 찢겨 우편번호 뒤 세 자리가 없다 보내는 사람 칸 옆에 작게 한 줄', extra: '2층으로 옮겼어요.' },
   { y: 2025, mark: '2025/3/14', day: '금', zip: '35271', addr: '수림군 산장면 산장길 31-2, 2층', name: '오정민', note: '' },
 ];
 
@@ -241,17 +241,17 @@ export default {
     bmemo: {
       title: '보관함 문에 붙은 쪽지',
       kind: '봉수 아저씨 글씨',
-      html: `<blockquote class="hand">재희야<br>맨 아래 칸 묶음 받는 사람은 미루동 17-4 정해린 할머니<br>번호는 그 묶음이 처음 돌아온 날 월일 넷 대장에 다 있다<br>편지는 뜯지 마라 남의 거다 겉봉만 봐라<br>— 봉수</blockquote><p>반송 대장에는 해마다 비슷한 주소가 수십 줄이다</p>`,
+      html: `<blockquote class="hand">재희야<br>맨 아래 칸 묶음 받는 사람은 미루동 17-4 정해린 할머니.<br>번호는 그 묶음이 처음 돌아온 날 월일 넷. 대장에 다 있다.<br>편지는 뜯지 마라. 남의 거다. 겉봉만 봐라.<br>— 봉수</blockquote><p>반송 대장에는 해마다 비슷한 주소가 수십 줄이다</p>`,
     },
     ledger: {
       title: '반송 대장',
       kind: '2020 ~ 2025 · 미루우체국',
-      html: `<figure class="prop ledgerphoto"><img src="${P}props/ledger.webp" alt="펼쳐진 반송 대장" decoding="async"></figure><div class="paper-table ledger-table"><p class="pt-head">반송 우편 처리 대장 (발췌) · 받는 사람 이름은 가려 적음</p><table class="pc-only"><tr><th>처리일</th><th>받는 곳</th><th>받는 사람</th><th>사유</th><th>처리</th></tr>${LEDGER.map((r) => `<tr>${r.map((c, i) => `<td class="${i === 0 || i === 1 ? 'hand-cell nw' : ''}">${c}</td>`).join('')}</tr>`).join('')}</table><table class="mobile-only ledger-compact"><tr><th>처리일</th><th>받는 곳 · 받는 사람</th><th>사유 · 처리</th></tr>${LEDGER.map((r) => `<tr><td class="nw"><b>${r[0]}</b></td><td>${r[1]}<br><small>${r[2]}</small></td><td>${r[3]}<br><small>${r[4]}</small></td></tr>`).join('')}</table><p class="pt-foot">처리 담당 김봉수 · 반송 불능 우편은 1년 보관 뒤 폐기</p></div>`,
+      html: `<figure class="prop ledgerphoto"><img src="${P}props/ledger.webp" alt="펼쳐진 반송 대장" decoding="async"></figure><div class="paper-table ledger-table"><p class="pt-head">반송 우편 처리 대장 (발췌) · 받는 사람 이름은 가려 적음</p><table class="pc-only"><tr><th>처리일</th><th>받는 곳</th><th>받는 사람</th><th>사유</th><th>처리</th></tr>${LEDGER.map((r) => `<tr>${r.map((c, i) => `<td class="${i === 0 || i === 1 ? 'hand-cell nw' : ''}">${c}</td>`).join('')}</tr>`).join('')}</table><table class="mobile-only ledger-compact"><tr><th>처리일</th><th>받는 곳 · 받는 사람</th><th>사유 · 처리</th></tr>${LEDGER.map((r) => `<tr><td class="nw"><b>${r[0]}</b></td><td>${r[1]}<br><small>${r[2]}</small></td><td>${r[3]}<br><small>${r[4]}</small></td></tr>`).join('')}</table><p class="pt-foot">처리 담당 김봉수 · 반송 불능 우편은 1년 보관 뒤 폐기.</p></div>`,
     },
     notice: {
       title: '게시판의 주소 안내',
       kind: '2020년 7월 게시 · 누렇게 바램',
-      html: `<div class="paper-table"><p class="pt-head">미루동 도로명 주소 바뀜 안내 (7구)</p><table><tr><th>옛 지번</th><th>도로명 주소</th></tr><tr><td>미루동 17-1 ~ 17-3</td><td>미루새길 1 ~ 7</td></tr><tr><td>미루동 17-4</td><td>미루새길 9</td></tr><tr><td>미루동 17-4-1</td><td>미루새길 9-1</td></tr><tr><td>미루동 17-14</td><td>미루새길 11</td></tr><tr><td>미루동 71-4</td><td>미루기록길 21</td></tr></table><p class="pt-foot">※ 미루동 17-4는 2020년 6월 앞뒤 두 필지로 나뉨 길가 쪽 새 빌라가 17-4, 안쪽 옛집이 17-4-1</p></div>`,
+      html: `<div class="paper-table"><p class="pt-head">미루동 도로명 주소 바뀜 안내 (7구)</p><table><tr><th>옛 지번</th><th>도로명 주소</th></tr><tr><td>미루동 17-1 ~ 17-3</td><td>미루새길 1 ~ 7</td></tr><tr><td>미루동 17-4</td><td>미루새길 9</td></tr><tr><td>미루동 17-4-1</td><td>미루새길 9-1</td></tr><tr><td>미루동 17-14</td><td>미루새길 11</td></tr><tr><td>미루동 71-4</td><td>미루기록길 21</td></tr></table><p class="pt-foot">※ 미루동 17-4는 2020년 6월 앞뒤 두 필지로 나뉨. 길가 쪽 새 빌라가 17-4, 안쪽 옛집이 17-4-1.</p></div>`,
     },
     envs: {
       title: '다섯 통의 겉봉',
@@ -261,17 +261,17 @@ export default {
     forward: {
       title: '묶음에 끼워진 신청서',
       kind: '우편물 전송 신청서 사본 · 2020년',
-      html: `<div class="paper-table"><p class="pt-head">우편물 전송 신청서 (사본)</p><table><tr><th>신청인</th><td>정해린</td></tr><tr><th>원래 주소</th><td>미루동 17-4</td></tr><tr><th>받을 곳</th><td class="hand-cell">같은 번지 뒤채 (앞집 헐고 빌라 들어섬)</td></tr><tr><th>전송 기간</th><td>2020/7/1 ~ 2021/6/30</td></tr></table><p class="pt-foot">접수 김봉수</p></div><p class="aside">사본 귀퉁이에 볼펜으로 「1년 지나면 끝」</p>`,
+      html: `<div class="paper-table"><p class="pt-head">우편물 전송 신청서 (사본)</p><table><tr><th>신청인</th><td>정해린</td></tr><tr><th>원래 주소</th><td>미루동 17-4</td></tr><tr><th>받을 곳</th><td class="hand-cell">같은 번지 뒤채 (앞집 헐고 빌라 들어섬)</td></tr><tr><th>전송 기간</th><td>2020/7/1 ~ 2021/6/30</td></tr></table><p class="pt-foot">접수 김봉수</p></div><p class="aside">사본 귀퉁이에 볼펜으로 「1년 지나면 끝.」</p>`,
     },
     hcard: {
       title: '9-1 칸의 쪽지',
       kind: '창구에 맡기고 간 것 · 2026/11/13',
-      html: `<blockquote class="hand">김봉수 씨께<br>그 편지 아직 가지고 계시면<br>갖다 주세요<br>이제는 받겠습니다<br>— 정해린 미루새길 9-1</blockquote><p class="aside">창구 직원이 「봉수 주무관님께 전달」이라고 적어 그 집 칸에 꽂아 둔 것 같다 아저씨는 이미 퇴임한 뒤였다</p>`,
+      html: `<blockquote class="hand">김봉수 씨께<br>그 편지 아직 가지고 계시면<br>갖다 주세요.<br>이제는 받겠습니다.<br>— 정해린 미루새길 9-1</blockquote><p class="aside">창구 직원이 「봉수 주무관님께 전달」이라고 적어 그 집 칸에 꽂아 둔 것 같다 아저씨는 이미 퇴임한 뒤였다</p>`,
     },
     route: {
       title: '못에 걸린 순로표',
       kind: '7구 배달 순서 · 뒷면에 볼펜 약도',
-      html: `<figure class="prop clipphoto head"><img src="${P}props/clipboard.webp" alt="못에 걸린 클립보드" decoding="async"></figure><p>종이를 뒤집으니 아저씨가 볼펜으로 그린 약도가 있었다 빨간 점선은 예전 길이다 아래에 작게 「할머니 집 가는 길 · 우체국 문 나서는 방향부터 · 길 하나에 한 번씩 · 위가 북쪽」</p><figure class="prop routemap">${routeMap()}</figure><p>앞면은 배달 순서다</p><div class="paper-table"><p class="pt-head">7구 순로표 (2026년 개정) · 미루새길 구간</p><table><tr><th>순번</th><th>주소</th><th>메모</th></tr>${ROUTE_NOW.map((r) => `<tr><td class="mono">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table><p class="pt-foot">우체통 수거 월~토 오후 3시 · 일요일·공휴일 수거 없음 그날 넣은 우편은 다음 수거 때 소인을 찍는다<br>규격 보통우편 25g까지 430원 (2023/10/1부터)</p></div>`,
+      html: `<figure class="prop clipphoto head"><img src="${P}props/clipboard.webp" alt="못에 걸린 클립보드" decoding="async"></figure><p>종이를 뒤집으니 아저씨가 볼펜으로 그린 약도가 있었다 빨간 점선은 예전 길이다 아래에 작게 「할머니 집 가는 길 · 우체국 문 나서는 방향부터 · 길 하나에 한 번씩 · 위가 북쪽」</p><figure class="prop routemap">${routeMap()}</figure><p>앞면은 배달 순서다</p><div class="paper-table"><p class="pt-head">7구 순로표 (2026년 개정) · 미루새길 구간</p><table><tr><th>순번</th><th>주소</th><th>메모</th></tr>${ROUTE_NOW.map((r) => `<tr><td class="mono">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table><p class="pt-foot">우체통 수거 월~토 오후 3시 · 일요일·공휴일 수거 없음. 그날 넣은 우편은 다음 수거 때 소인을 찍는다.<br>규격 보통우편 25g까지 430원 (2023/10/1부터).</p></div>`,
     },
     photo: {
       title: '벽의 단체 사진',
@@ -281,17 +281,17 @@ export default {
     notebook: {
       title: '봉수 아저씨의 수첩',
       kind: '맨 끝 사물함 · 업무 수첩 마지막 장들',
-      html: `<blockquote class="hand small">2018/4/2 정 할머니 대문 우편함 자물쇠 고장 둥근 다이얼짜리로 새로 달아 드림 번호는 할머니가 정하심 「내 생일로 해 오른쪽으로 달, 왼쪽으로 날 그래야 그 애도 안 잊지」<br><br>2020/6/20 정 할머니 앞집 헐고 빌라 들어섬 할머니는 뒤채로 전송 신청 받아 줌 대문 우편함은 뒤채 대문 기둥으로 옮겨 달아 드림 우편은 대문 틈으로 넣기로<br><br>2021/3/19 수림에서 정 할머니 앞 편지 보낸 사람 아드님 오정민 씨<br>할머니가 안 받으신다 함 「그 애 편지 받으면 내가 지는 거다」<br>거절 도장을 찍으면 언젠가 이게 돌아갔을 때 아드님이 볼 거다 17-4는 이제 빌라 번지라 불명이 틀린 말도 아니고<br>근데 보내는 사람 칸이 번져서 돌려보낼 데도 없다 그럼 그 도장은 누구 보라고 찍었나<br>솔직히는 내가 거절을 못 찍었다 찍으면 정말 끝나는 것 같아서 보관<br><br>2022/3/18 또 옴 할머니 겉봉만 한참 보시다 그래도 돌려보내라 하심 우편번호만 빠졌지 주소는 다 있다 돌려보낼 수 있었다 또 보관 찍었다<br><br>2023/3/17 또 옴 아드님은 해마다 3월 똑같은 날에 우체통에 넣는다 도착하는 날은 해마다 다르지만 부치는 날은 안 바뀐다 무슨 날인지는 안 여쭸다<br><br>2024/3/19 2층으로 옮겼다고 겉봉에 써 있다 네 통 겉봉 합치면 주소가 거의 다 나오는데<br>그건 내 일이 아니라고 생각했다<br><br>2025/3/18 다섯 통째 이번엔 우편번호를 잘못 썼다 아드님도 급했나 보다 나는 그걸 핑계로 또 보관 찍었다<br><br><b class="pressed">2026년 3월 올해는 안 옴</b><br><br>2026/10/30 퇴임 묶음은 못 버렸다<br><br>2026/11/14 국장님 전화 할머니가 쪽지 두고 가셨단다 나는 이제 우체국 사람이 아니다 재희한테</blockquote><p class="aside">「올해는 안 옴」 줄만 볼펜으로 몇 번이나 덧그어 종이가 패였다</p>`,
+      html: `<blockquote class="hand small">2018/4/2 정 할머니 대문 우편함 자물쇠 고장. 둥근 다이얼짜리로 새로 달아 드림. 번호는 할머니가 정하심. 「내 생일로 해 오른쪽으로 달, 왼쪽으로 날 그래야 그 애도 안 잊지」<br><br>2020/6/20 정 할머니 앞집 헐고 빌라 들어섬. 할머니는 뒤채로 전송 신청 받아 줌. 대문 우편함은 뒤채 대문 기둥으로 옮겨 달아 드림. 우편은 대문 틈으로 넣기로.<br><br>2021/3/19 수림에서 정 할머니 앞 편지 보낸 사람 아드님 오정민 씨.<br>할머니가 안 받으신다 함. 「그 애 편지 받으면 내가 지는 거다」<br>거절 도장을 찍으면 언젠가 이게 돌아갔을 때 아드님이 볼 거다. 17-4는 이제 빌라 번지라 불명이 틀린 말도 아니고.<br>근데 보내는 사람 칸이 번져서 돌려보낼 데도 없다. 그럼 그 도장은 누구 보라고 찍었나.<br>솔직히는 내가 거절을 못 찍었다. 찍으면 정말 끝나는 것 같아서 보관.<br><br>2022/3/18 또 옴. 할머니 겉봉만 한참 보시다 그래도 돌려보내라 하심. 우편번호만 빠졌지 주소는 다 있다. 돌려보낼 수 있었다. 또 보관 찍었다.<br><br>2023/3/17 또 옴. 아드님은 해마다 3월 똑같은 날에 우체통에 넣는다. 도착하는 날은 해마다 다르지만 부치는 날은 안 바뀐다. 무슨 날인지는 안 여쭸다.<br><br>2024/3/19 2층으로 옮겼다고 겉봉에 써 있다. 네 통 겉봉 합치면 주소가 거의 다 나오는데<br>그건 내 일이 아니라고 생각했다.<br><br>2025/3/18 다섯 통째. 이번엔 우편번호를 잘못 썼다. 아드님도 급했나 보다. 나는 그걸 핑계로 또 보관 찍었다.<br><br><b class="pressed">2026년 3월 올해는 안 옴.</b><br><br>2026/10/30 퇴임. 묶음은 못 버렸다.<br><br>2026/11/14 국장님 전화. 할머니가 쪽지 두고 가셨단다. 나는 이제 우체국 사람이 아니다. 재희한테.</blockquote><p class="aside">「올해는 안 옴.」 줄만 볼펜으로 몇 번이나 덧그어 종이가 패였다</p>`,
     },
     mailboxes: {
       title: '빌라 우편함',
       kind: '미루새길 9',
-      html: `<div class="paper-table"><p class="pt-head">미루새길 9 우편함 · 열두 칸 중 이름표 붙은 칸</p><table><tr><td>101 김○○</td><td>102 (빈집)</td></tr><tr><td>201 박○○</td><td>202 이○○</td></tr><tr><td>301 최○○</td><td>302 박○○</td></tr></table></div><p>나머지 칸은 이름표 없이 광고지만 꽂혀 있다 정해린이라는 이름은 없다 우편함 옆 벽에 누가 화살표를 그려 놨다 「뒤채 우편은 골목 안 초록 대문 틈으로」</p>`,
+      html: `<div class="paper-table"><p class="pt-head">미루새길 9 우편함 · 열두 칸 중 이름표 붙은 칸</p><table><tr><td>101 김○○</td><td>102 (빈집)</td></tr><tr><td>201 박○○</td><td>202 이○○</td></tr><tr><td>301 최○○</td><td>302 박○○</td></tr></table></div><p>나머지 칸은 이름표 없이 광고지만 꽂혀 있다 정해린이라는 이름은 없다 우편함 옆 벽에 누가 화살표를 그려 놨다 「뒤채 우편은 골목 안 초록 대문 틈으로.」</p>`,
     },
     sixth: {
       title: '여섯 번째 봉투',
       kind: '대문 기둥의 옛 우편함 안 · 우표도 소인도 없음',
-      html: `<figure class="prop lenv sixth"><img src="${P}props/envelope-nostamp.webp" alt="우표도 소인도 없는 봉투 앞면" decoding="async"><span class="lenv-to">어머니께</span></figure><figure class="prop lenv sixth back"><img src="${P}props/envelope-back.webp" alt="같은 봉투 뒷면의 볼펜 글씨" decoding="async"><span class="lenv-back">2026/3/14<br>왔다 갑니다<br>문 앞에서 한참 있다가<br>그냥 갑니다<br>— 정민</span></figure><p>우표를 붙일 자리가 비어 있다 우체국을 거치지 않고 손으로 넣고 간 봉투다 겉봉 앞에 「어머니께」, 풀칠한 자리 옆에 볼펜으로 몇 줄</p><p class="aside">뜯지 않았다 남의 편지다 날짜를 다시 봤다 2026/3/14 올해 3월, 아무것도 안 왔다던 그달이다</p>`,
+      html: `<figure class="prop lenv sixth"><img src="${P}props/envelope-nostamp.webp" alt="우표도 소인도 없는 봉투 앞면" decoding="async"><span class="lenv-to">어머니께</span></figure><figure class="prop lenv sixth back"><img src="${P}props/envelope-back.webp" alt="같은 봉투 뒷면의 볼펜 글씨" decoding="async"><span class="lenv-back">2026/3/14<br>왔다 갑니다.<br>문 앞에서 한참 있다가<br>그냥 갑니다.<br>— 정민</span></figure><p>우표를 붙일 자리가 비어 있다 우체국을 거치지 않고 손으로 넣고 간 봉투다 겉봉 앞에 「어머니께」, 풀칠한 자리 옆에 볼펜으로 몇 줄</p><p class="aside">뜯지 않았다 남의 편지다 날짜를 다시 봤다 2026/3/14 올해 3월, 아무것도 안 왔다던 그달이다</p>`,
     },
     haerin: {
       title: '초록 대문',
@@ -302,7 +302,7 @@ export default {
       title: '열흘 뒤 온 봉투',
       kind: '미루새길 9-1 · 반송 스티커 없음',
       locked: true,
-      html: `<figure class="prop lenv"><img src="${P}props/envelope.webp" alt="열흘 뒤 수림에서 온 봉투" decoding="async"><span class="lenv-from full"><i>보내는 사람</i><b class="zip">35217</b><span>수림군 산장면 산장길 31-2, 2층</span><span>오정민</span></span><span class="lenv-mark"><em>수림</em><em>2026/12/1</em><em>화</em></span><span class="lenv-to">미루새길 9-1<br>정해린 님께</span></figure><p>보내는 사람 칸이 처음으로 꽉 차 있다 받는 곳도 새 주소다 봉투 뒷면, 풀칠한 자리 옆에 작은 글씨가 있었다</p><blockquote class="hand">내년 3월 14일엔 문 두드릴게요</blockquote><p class="aside">미루우체국은 그사이 문을 닫았다 중앙우체국 소속으로 이 구역을 처음 돈 날, 봉투는 뜯지 않고 9-1 대문 틈으로 밀어 넣었다</p>`,
+      html: `<figure class="prop lenv"><img src="${P}props/envelope.webp" alt="열흘 뒤 수림에서 온 봉투" decoding="async"><span class="lenv-from full"><i>보내는 사람</i><b class="zip">35217</b><span>수림군 산장면 산장길 31-2, 2층</span><span>오정민</span></span><span class="lenv-mark"><em>수림</em><em>2026/12/1</em><em>화</em></span><span class="lenv-to">미루새길 9-1<br>정해린 님께</span></figure><p>보내는 사람 칸이 처음으로 꽉 차 있다 받는 곳도 새 주소다 봉투 뒷면, 풀칠한 자리 옆에 작은 글씨가 있었다</p><blockquote class="hand">내년 3월 14일엔 문 두드릴게요.</blockquote><p class="aside">미루우체국은 그사이 문을 닫았다 중앙우체국 소속으로 이 구역을 처음 돈 날, 봉투는 뜯지 않고 9-1 대문 틈으로 밀어 넣었다</p>`,
     },
   },
 
@@ -314,9 +314,9 @@ export default {
       docs: ['bmemo', 'ledger'],
       hintCode: 'L-S01',
       hints: [
-        '대장에서 그 집 앞으로 온 줄만 골라라 번지 비슷한 게 많다 이름도 가려 놨고',
-        '번지 하나, 이름 한 글자까지 똑같은 줄만 남겨 봐라 그다음은 내 쪽지대로',
-        '2021/3/19 → 0319',
+        '대장에서 그 집 앞으로 온 줄만 골라라. 번지 비슷한 게 많다. 이름도 가려 놨고.',
+        '번지 하나, 이름 한 글자까지 똑같은 줄만 남겨 봐라. 그다음은 내 쪽지대로.',
+        '2021/3/19 → 0319.',
       ],
       initial: () => ({ dial: [0, 0, 0, 0] }),
       render(ctx) {
@@ -329,7 +329,7 @@ export default {
       check(d) {
         const s = d.dial.join('');
         if (s === LOCK_CODE.join('')) return { ok: true };
-        return { ok: false, msg: '안 열린다 대장에서 그 집 줄을 다시 본다' };
+        return { ok: false, msg: '안 열린다. 대장에서 그 집 줄을 다시 본다.' };
       },
       reveal: {
         title: '0319',
@@ -346,9 +346,9 @@ export default {
       docs: ['notice', 'forward', 'envs'],
       hintCode: 'L-S02',
       hints: [
-        '게시판 안내 밑에 작게 적힌 거 봐라 17-4가 2020년에 둘로 쪼개졌다',
-        '할머니가 길가 빌라 쪽인지 안쪽 옛집인지는 묶음에 끼워 둔 신청서에 있다',
-        '미루새길 9-1 칸',
+        '게시판 안내 밑에 작게 적힌 거 봐라. 17-4가 2020년에 둘로 쪼개졌다.',
+        '할머니가 길가 빌라 쪽인지 안쪽 옛집인지는 묶음에 끼워 둔 신청서에 있다.',
+        '미루새길 9-1 칸.',
       ],
       initial: () => ({ pick: null }),
       render(ctx) {
@@ -367,17 +367,17 @@ export default {
           b.onclick = () => { d.pick = lab; save(); };
           wrap.append(b);
         });
-        const box = el('div', 'rack-wrap'); const chips = el('div', 'pick-row mobile-only rack-chips'); RACK.forEach((lab) => { const c = el('button', 'chip' + (d.pick === lab ? ' on' : ''), lab); c.type = 'button'; c.setAttribute('aria-label', `${lab} 칸 이름표`); c.onclick = () => { d.pick = lab; save(); }; chips.append(c); }); box.append(wrap, chips, el('p', 'pick-label', d.pick ? `${d.pick} 칸을 골랐다` : '칸 위의 이름표를 누른다'));
+        const box = el('div', 'rack-wrap'); const chips = el('div', 'pick-row mobile-only rack-chips'); RACK.forEach((lab) => { const c = el('button', 'chip' + (d.pick === lab ? ' on' : ''), lab); c.type = 'button'; c.setAttribute('aria-label', `${lab} 칸 이름표`); c.onclick = () => { d.pick = lab; save(); }; chips.append(c); }); box.append(wrap, chips, el('p', 'pick-label', d.pick ? `${d.pick} 칸을 골랐다.` : '칸 위의 이름표를 누른다.'));
         return box;
       },
       commitLabel: '이 칸을 뒤져 보기',
       canCommit: (d) => !!d.pick,
       check(d) {
         if (d.pick === RACK_ANSWER) return { ok: true };
-        if (d.pick === '반송') return { ok: false, msg: '반송 칸은 이제 비어 있다 묶음은 이미 꺼냈다' };
+        if (d.pick === '반송') return { ok: false, msg: '반송 칸은 이제 비어 있다. 묶음은 이미 꺼냈다.' };
         // 사진(rack.webp)에서 우편 묶음이 꽂혀 있는 칸만 '뒤졌다', 빈 칸은 빈 칸이라고
-        if (!RACK_FILLED.includes(d.pick)) return { ok: false, msg: '빈 칸이다 꽂힌 우편이 하나도 없다' };
-        return { ok: false, msg: '칸을 다 뒤졌다 할머니 이름은 없다' };
+        if (!RACK_FILLED.includes(d.pick)) return { ok: false, msg: '빈 칸이다. 꽂힌 우편이 하나도 없다.' };
+        return { ok: false, msg: '칸을 다 뒤졌다. 할머니 이름은 없다.' };
       },
       reveal: {
         title: '미루새길 9-1',
@@ -395,9 +395,9 @@ export default {
       docs: ['route', 'hcard', 'notice'],
       hintCode: 'L-S03',
       hints: [
-        '순로표 뒤에 내가 그린 약도 있다 문 나서는 첫 방향도 한 번이다 그다음은 길이 바뀔 때마다 그 방향으로 한 번씩, 약도 위가 위',
-        '빨간 점선은 옛날 길이다 그 대문은 이제 빌라 현관이다 할머니 집 대문은 빌라 옆으로 돌아 뒤 골목에 들어가야 나온다',
-        '↑ 문 나서 위로 · → 미루새길 따라 오른쪽 · ↑ 빌라 옆 골목으로 위 · ← 빌라 뒤 골목 끝 초록 대문 쪽으로 왼쪽',
+        '순로표 뒤에 내가 그린 약도 있다. 문 나서는 첫 방향도 한 번이다. 그다음은 길이 바뀔 때마다 그 방향으로 한 번씩, 약도 위가 위.',
+        '빨간 점선은 옛날 길이다. 그 대문은 이제 빌라 현관이다. 할머니 집 대문은 빌라 옆으로 돌아 뒤 골목에 들어가야 나온다.',
+        '↑ 문 나서 위로 · → 미루새길 따라 오른쪽 · ↑ 빌라 옆 골목으로 위 · ← 빌라 뒤 골목 끝 초록 대문 쪽으로 왼쪽.',
       ],
       initial: () => ({ seq: [] }),
       resetOnOpen: true,
@@ -405,7 +405,7 @@ export default {
         const { d, el, save } = ctx;
         const wrap = el('div', 'prop staffphoto'); wrap.innerHTML = `<img src="${P}props/dirlock.webp" alt="이름표 없는 사물함과 방향 자물쇠" decoding="async">`;
         const box = el('div', 'letterlock-wrap');
-        const shown = el('p', 'dir-seq' + (d.seq.length ? '' : ' empty'), d.seq.length ? d.seq.map((k) => ARROW[k]).join(' ') : '아직 밀지 않았다');
+        const shown = el('p', 'dir-seq' + (d.seq.length ? '' : ' empty'), d.seq.length ? d.seq.map((k) => ARROW[k]).join(' ') : '아직 밀지 않았다.');
         const pad = el('div', 'dir-pad');
         [['U', '위로 밀기'], ['L', '왼쪽으로 밀기'], ['R', '오른쪽으로 밀기'], ['D', '아래로 밀기']].forEach(([k, lab]) => { const b = el('button', 'ctl dir-' + k, ARROW[k]); b.type = 'button'; b.setAttribute('aria-label', lab); b.onclick = () => { if (d.seq.length < 8) d.seq.push(k); save(); }; pad.append(b); });
         const reset = el('button', 'chip', '손 떼고 처음부터'); reset.type = 'button'; reset.onclick = () => { d.seq = []; save(); };
@@ -418,12 +418,12 @@ export default {
         const s = d.seq.join('');
         if (s === DIR_CODE.join('')) return { ok: true };
         d.seq = [];
-        return { ok: false, msg: '안 열린다 손잡이가 처음 자리로 돌아갔다 약도를 다시 따라가 본다' };
+        return { ok: false, msg: '안 열린다. 손잡이가 처음 자리로 돌아갔다. 약도를 다시 따라가 본다.' };
       },
       reveal: {
         title: '↑ → ↑ ←',
         text: '자물쇠가 빠졌다 사물함 안은 거의 비었고 업무 수첩 한 권만 세워져 있었다 마지막 장들에 정 할머니 얘기가 띄엄띄엄 적혀 있다',
-        scene: ['아저씨는 「수취 거절」 대신 「수취인 불명」을 찍었다 어차피 아무에게도 돌아가지 않을 편지였는데 그래도 거절은 못 찍었다고 적혀 있었다', '그중 한 줄만 볼펜 자국이 깊었다 「올해는 안 옴」', '할머니 집엔 내일 낮에 가 보기로 했다'],
+        scene: ['아저씨는 「수취 거절」 대신 「수취인 불명」을 찍었다 어차피 아무에게도 돌아가지 않을 편지였는데 그래도 거절은 못 찍었다고 적혀 있었다', '그중 한 줄만 볼펜 자국이 깊었다 「올해는 안 옴.」', '할머니 집엔 내일 낮에 가 보기로 했다'],
         unlock: 'alley',
         unlockDoc: 'notebook',
       },
@@ -436,9 +436,9 @@ export default {
       docs: ['notebook', 'envs', 'route', 'mailboxes'],
       hintCode: 'L-S04',
       hints: [
-        '이 다이얼은 숫자 두 개를 받는다 어느 쪽으로 먼저 돌리고 무엇을 넣는지는 내 수첩 2018년 줄에 있다',
-        '생일은 어디에도 그냥 적혀 있지 않다 수첩에서 그 애가 언제 부치는지 적은 줄을 찾고, 겉봉 소인과 순로표 아래 인쇄를 같이 봐라',
-        '소인은 3/14가 넷, 2021년만 3/15 월요일 2021/3/14는 일요일이라 수거가 없어 다음 날 소인 → 생일 3월 14일 → 오른쪽으로 3, 왼쪽으로 14',
+        '이 다이얼은 숫자 두 개를 받는다. 어느 쪽으로 먼저 돌리고 무엇을 넣는지는 내 수첩 2018년 줄에 있다.',
+        '생일은 어디에도 그냥 적혀 있지 않다. 수첩에서 그 애가 언제 부치는지 적은 줄을 찾고, 겉봉 소인과 순로표 아래 인쇄를 같이 봐라.',
+        '소인은 3/14가 넷, 2021년만 3/15 월요일. 2021/3/14는 일요일이라 수거가 없어 다음 날 소인 → 생일 3월 14일 → 오른쪽으로 3, 왼쪽으로 14.',
       ],
       initial: () => ({ pos: 0, dir: null, marks: [], dirs: [] }),
       render(ctx) {
@@ -449,7 +449,7 @@ export default {
         face.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="obg" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#d8c89a"/><stop offset=".7" stop-color="#9a8a5e"/><stop offset="1" stop-color="#5e5236"/></radialGradient></defs><circle cx="50" cy="50" r="47" fill="#3c3a32"/><g class="ob-ring" style="transform:rotate(${(d.pos * 360) / OB_N}deg);transform-origin:50px 50px">${`<circle cx="50" cy="50" r="42" fill="url(#obg)"/>`}${ticks}<circle cx="50" cy="50" r="13" fill="#6f6346" stroke="#2a241a" stroke-width=".8"/><rect x="47.5" y="33" width="5" height="34" rx="2" fill="#4d4430"/></g><path d="M50 1 l-3.4 6 h6.8 z" fill="#c23a2b"/></svg>`;
         wrap.append(face);
         wrap.append(el('p', 'ob-now', `지금 눈금 ${d.pos}`));
-        const trail = el('p', 'ob-trail', d.marks.length || d.dir ? `걸린 숫자 ${[...d.marks.map((m, i) => `${d.dirs[i] === 'R' ? '↻' : '↺'} ${m}`), d.dir ? `${d.dir === 'R' ? '↻' : '↺'} ${d.pos}…` : ''].filter(Boolean).join('  →  ')}` : '아직 돌리지 않았다');
+        const trail = el('p', 'ob-trail', d.marks.length || d.dir ? `걸린 숫자 ${[...d.marks.map((m, i) => `${d.dirs[i] === 'R' ? '↻' : '↺'} ${m}`), d.dir ? `${d.dir === 'R' ? '↻' : '↺'} ${d.pos}…` : ''].filter(Boolean).join('  →  ')}` : '아직 돌리지 않았다.');
         wrap.append(trail);
         const turn = (dir, n) => { if (d.dir && d.dir !== dir) { d.marks.push(d.pos); d.dirs.push(d.dir); } d.dir = dir; d.pos = (((d.pos + (dir === 'R' ? n : -n)) % OB_N) + OB_N) % OB_N; save(); };
         const row = el('div', 'ob-ctl');
@@ -466,12 +466,12 @@ export default {
         const ok = seq.length === 2 && dirs[0] === OB_ANSWER.firstDir && dirs[1] !== OB_ANSWER.firstDir && seq[0] === OB_ANSWER.first && seq[1] === OB_ANSWER.second;
         Object.assign(d, { pos: 0, dir: null, marks: [], dirs: [] });
         if (ok) return { ok: true };
-        return { ok: false, msg: '뚜껑이 덜컥하고 걸린다 다이얼이 0으로 돌아갔다' };
+        return { ok: false, msg: '뚜껑이 덜컥하고 걸린다. 다이얼이 0으로 돌아갔다.' };
       },
       reveal: {
         title: '3월 14일',
         text: '뚜껑이 끽 소리를 내며 열렸다 거미줄 사이에 우표도 소인도 없는 봉투 한 장이 누워 있었다 우체국을 거치지 않고, 누가 손으로 넣고 간 것이다',
-        scene: ['겉봉 앞엔 「어머니께」 뒷면 풀칠한 자리 옆에 볼펜 글씨 「2026/3/14 왔다 갑니다 문 앞에서 한참 있다가 그냥 갑니다」', '올해는 안 온 게 아니었다 아저씨한테 문자를 보내려다 말았다 이건 할머니가 먼저 알아야 했다'],
+        scene: ['겉봉 앞엔 「어머니께」 뒷면 풀칠한 자리 옆에 볼펜 글씨 「2026/3/14 왔다 갑니다. 문 앞에서 한참 있다가 그냥 갑니다.」', '올해는 안 온 게 아니었다 아저씨한테 문자를 보내려다 말았다 이건 할머니가 먼저 알아야 했다'],
         unlock: null,
         unlockDoc: 'sixth',
       },
@@ -484,9 +484,9 @@ export default {
       docs: ['envs', 'ledger', 'sixth', 'haerin'],
       hintCode: 'L-S05',
       hints: [
-        '한 통에 다 있는 게 아니다 보내는 사람 칸을 다섯 통에서 한 칸씩 모아라',
-        '작년 봉투 우편번호가 왜 안 갔는지는 대장 처리 칸에 있다 도장에 덮인 숫자는 종이 뒤에서 보면 남아 있다 뒤에서 본 글씨는 어떻게 보이는지 생각해라',
-        '35217 · 산장길 31-2 · 2층 · 오정민',
+        '한 통에 다 있는 게 아니다. 보내는 사람 칸을 다섯 통에서 한 칸씩 모아라.',
+        '작년 봉투 우편번호가 왜 안 갔는지는 대장 처리 칸에 있다. 도장에 덮인 숫자는 종이 뒤에서 보면 남아 있다. 뒤에서 본 글씨는 어떻게 보이는지 생각해라.',
+        '35217 · 산장길 31-2 · 2층 · 오정민.',
       ],
       initial: () => ({ f: {} }),
       render(ctx) {
@@ -572,9 +572,9 @@ export default {
       commitLabel: '봉투 다 썼다',
       check(d) {
         const empty = FIELDS.find((fd) => !norm[fd.id](d.f[fd.id]));
-        if (empty) return { ok: false, msg: `${empty.label} 칸이 아직 비어 있다` };
+        if (empty) return { ok: false, msg: `${empty.label} 칸이 아직 비어 있다.` };
         if (FIELDS.every((fd) => norm[fd.id](d.f[fd.id]) === REPLY_ANS[fd.id])) return { ok: true };
-        return { ok: false, msg: '이대로는 또 돌아온다 겉봉을 다시 본다' };
+        return { ok: false, msg: '이대로는 또 돌아온다. 겉봉을 다시 본다.' };
       },
       reveal: {
         title: '꽉 찬 봉투',
@@ -595,9 +595,9 @@ export default {
       docs: ['haerin', 'route', 'notebook'],
       hintCode: 'L-S06',
       hints: [
-        '할머니 깡통에서 쓸 수 있는 우표만 골라 편지 한 통 값에 딱 맞게 붙여라 모자라도 남아도 안 된다',
-        '깡통 뚜껑 값은 할머니가 마지막으로 편지 부치던 때 값이다 요즘 값은 내 순로표 아래 인쇄에 있다 한 번 쓴 우표는 다시 못 쓴다',
-        '430원 → 330원 한 장 + 100원 한 장 (뚜껑의 380원은 옛 값, 소인 찍힌 430원은 쓴 우표)',
+        '할머니 깡통에서 쓸 수 있는 우표만 골라 편지 한 통 값에 딱 맞게 붙여라. 모자라도 남아도 안 된다.',
+        '깡통 뚜껑 값은 할머니가 마지막으로 편지 부치던 때 값이다. 요즘 값은 내 순로표 아래 인쇄에 있다. 한 번 쓴 우표는 다시 못 쓴다.',
+        '430원 → 330원 한 장 + 100원 한 장 (뚜껑의 380원은 옛 값, 소인 찍힌 430원은 쓴 우표).',
       ],
       initial: () => ({ on: [] }),
       render(ctx) {
@@ -621,7 +621,7 @@ export default {
         });
         env.append(corner);
         wrap.append(env);
-        wrap.append(el('p', 'st-sum', d.on.length ? `붙인 우표 ${d.on.length}장 · ${d.on.reduce((a, id) => a + STAMPS.find((x) => x.id === id).v, 0)}원` : '아직 아무것도 안 붙였다'));
+        wrap.append(el('p', 'st-sum', d.on.length ? `붙인 우표 ${d.on.length}장 · ${d.on.reduce((a, id) => a + STAMPS.find((x) => x.id === id).v, 0)}원` : '아직 아무것도 안 붙였다.'));
         // 2) 깡통: 뚜껑 안쪽 글씨 + 남은 우표
         const tin = el('div', 'st-tin');
         tin.innerHTML = '<div class="st-lid" aria-label="깡통 뚜껑 안쪽에 붙은 종이"><span>편지 한 통 380원</span></div>';
@@ -631,7 +631,7 @@ export default {
           b.onclick = () => { if (d.on.length < 4) { d.on.push(s.id); save(); } };
           tray.append(b);
         });
-        if (!tray.children.length) tray.append(el('span', 'st-empty', '깡통이 비었다'));
+        if (!tray.children.length) tray.append(el('span', 'st-empty', '깡통이 비었다.'));
         tin.append(tray);
         wrap.append(tin);
         return wrap;
@@ -641,7 +641,7 @@ export default {
       check(d) {
         const got = [...d.on].sort().join(',');
         if (got === [...STAMP_ANSWER].sort().join(',')) return { ok: true };
-        return { ok: false, msg: '할머니가 내 얼굴을 보더니 고개를 젓는다 「자네 표정이 영 아니네 다시 봐」' };
+        return { ok: false, msg: '할머니가 내 얼굴을 보더니 고개를 젓는다. 「자네 표정이 영 아니네 다시 봐」' };
       },
       reveal: {
         title: '430원',

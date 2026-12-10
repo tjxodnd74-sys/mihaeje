@@ -354,7 +354,7 @@ export default {
     post: {
       title: '동네 커뮤니티 글',
       kind: '미루천 사람들 · 자유게시판',
-      html: (S) => `<div class="post"><p class="post-head"><b>미루연립 404호 귀신 진짜임</b><small>둑길산책 · 10/21</small></p><p>전기 끊긴 건물에 밤마다 불 들어옴 둑길에서 30분마다 찍어 봄 맨 아래부터 세면 네 번째 줄, 왼쪽에서 네 번째 집 = 404호</p>${FRAMES.map(rearPhoto).join('')}<p>같은 집 창이 30분마다 하나씩 늘어남 ㄷㄷ 10시 반 건 흔들려서 버림 11시 되면 한꺼번에 다 꺼짐</p><div class="post-comments"><p><b>미루토박이</b> 404 작년에 이사 간 집인데</p><p><b>산책러2</b> 거기 뒤쪽 땅 낮던데</p><p><b>둑길산책</b> ↑ 뭔 상관이에요 404 맞음</p>${ev(S, 'anbang') ? '<p class="post-new"><b>산책러2</b> 지금 3층에 누가 서 있음 손전등 든 사람 <small>방금</small></p><p class="post-new"><b>둑길산책</b> ↑ ㄷㄷㄷ 사진 좀 <small>방금</small></p>' : ''}</div></div>`,
+      html: (S) => `<div class="post"><p class="post-head"><b>미루연립 404호 귀신 진짜임</b><small>둑길산책 · 10/21</small></p><p>전기 끊긴 건물에 밤마다 불 들어옴. 둑길에서 30분마다 찍어 봄. 맨 아래부터 세면 네 번째 줄, 왼쪽에서 네 번째 집 = 404호.</p>${FRAMES.map(rearPhoto).join('')}<p>같은 집 창이 30분마다 하나씩 늘어남 ㄷㄷ. 10시 반 건 흔들려서 버림. 11시 되면 한꺼번에 다 꺼짐.</p><div class="post-comments"><p><b>미루토박이</b> 404 작년에 이사 간 집인데</p><p><b>산책러2</b> 거기 뒤쪽 땅 낮던데</p><p><b>둑길산책</b> ↑ 뭔 상관이에요 404 맞음</p>${ev(S, 'anbang') ? '<p class="post-new"><b>산책러2</b> 지금 3층에 누가 서 있음 손전등 든 사람 <small>방금</small></p><p class="post-new"><b>둑길산책</b> ↑ ㄷㄷㄷ 사진 좀 <small>방금</small></p>' : ''}</div></div>`,
     },
     section: {
       title: '둑길의 철거 안내판',
@@ -364,17 +364,17 @@ export default {
     plate: {
       title: '우편함 위 호수 안내',
       kind: 'A동 현관',
-      html: `<div class="paper-table"><p class="pt-head">A동 호수 안내</p><p>우편함 왼쪽 네 칸이 각 층 01 · 02 · 03 · 04호 (맨 위 줄 5층)</p><p>정문에서 보아 왼쪽 집부터 01 · 02 · 03 · 04호</p><p>반지하 창고 B01 ~ B04 출입은 건물 뒤편(둑길 쪽) 철문</p></div>`,
+      html: `<div class="paper-table"><p class="pt-head">A동 호수 안내</p><p>우편함 왼쪽 네 칸이 각 층 01 · 02 · 03 · 04호 (맨 위 줄 5층).</p><p>정문에서 보아 왼쪽 집부터 01 · 02 · 03 · 04호.</p><p>반지하 창고 B01 ~ B04 출입은 건물 뒤편(둑길 쪽) 철문.</p></div>`,
     },
     board: {
       title: '게시판의 이주 현황',
       kind: '9/30 게시',
-      html: `<div class="paper-table"><p class="pt-head">A동 이주 현황 (20세대)</p><table><tr><th>이주 완료</th><td>19세대</td></tr><tr><th>남은 세대</th><td>1세대 (입원 중 · 짐 정리는 보호자가 대신)</td></tr><tr><th>단전</th><td>10/1 한전</td></tr></table><p class="pt-foot">우편물은 관리실에서 모아 전달합니다 관리인 문철호</p></div>`,
+      html: `<div class="paper-table"><p class="pt-head">A동 이주 현황 (20세대)</p><table><tr><th>이주 완료</th><td>19세대</td></tr><tr><th>남은 세대</th><td>1세대 (입원 중 · 짐 정리는 보호자가 대신)</td></tr><tr><th>단전</th><td>10/1 한전</td></tr></table><p class="pt-foot">우편물은 관리실에서 모아 전달합니다. 관리인 문철호</p></div>`,
     },
     log: {
       title: '책상 위 근무일지',
       kind: '관리인 문철호 · 10월',
-      html: `<blockquote class="hand">10/1 단전 계단 비상등만<br>10/2 그 집 열쇠 할머니 창고 열쇠랑 한 고리에 같이 걸어 둠 자꾸 어디 뒀는지 잊어버려서<br>10/5 병원<br>10/9 철물점 (영수증 서랍)<br>10/11 상자 번호 또 잊어버려서 불 켜지는 순서로 바꿈<br>10/12 밤 9시 ☎<br>10/16 밤 9시 ☎<br>10/21 커뮤니티에 귀신 글 올라왔다고 302 아들이 알려 줌 가입도 시켜 줌 허허</blockquote>`,
+      html: `<blockquote class="hand">10/1 단전. 계단 비상등만.<br>10/2 그 집 열쇠 할머니 창고 열쇠랑 한 고리에 같이 걸어 둠. 자꾸 어디 뒀는지 잊어버려서.<br>10/5 병원<br>10/9 철물점 (영수증 서랍)<br>10/11 상자 번호 또 잊어버려서 불 켜지는 순서로 바꿈.<br>10/12 밤 9시 ☎<br>10/16 밤 9시 ☎<br>10/21 커뮤니티에 귀신 글 올라왔다고 302 아들이 알려 줌. 가입도 시켜 줌. 허허.</blockquote>`,
     },
     roster: {
       title: '입주자 명부',
@@ -384,7 +384,7 @@ export default {
     storage: {
       title: '벽에 붙은 창고 배정표',
       kind: '반지하 창고 · 2019년에 인쇄',
-      html: `<div class="paper-table"><p class="pt-head">반지하 창고 배정 (2019)</p><table><tr><th>B01</th><td>김순례</td></tr><tr><th>B02</th><td>최영길</td></tr><tr><th>B03</th><td>김순자</td></tr><tr><th>B04</th><td>(관리실 공구)</td></tr></table><p class="hand-cell big">23년 여름 장마 B03 바닥에 물 샘 → 3층 두 분 창고 맞바꿔 드림</p></div>`,
+      html: `<div class="paper-table"><p class="pt-head">반지하 창고 배정 (2019)</p><table><tr><th>B01</th><td>김순례</td></tr><tr><th>B02</th><td>최영길</td></tr><tr><th>B03</th><td>김순자</td></tr><tr><th>B04</th><td>(관리실 공구)</td></tr></table><p class="hand-cell big">23년 여름 장마 B03 바닥에 물 샘 → 3층 두 분 창고 맞바꿔 드림.</p></div>`,
     },
     calendar: {
       title: '벽 달력',
@@ -394,7 +394,7 @@ export default {
     phone: {
       title: '전화기 옆 통화 메모',
       kind: '관리인 문철호 · 메모지 두 장',
-      html: `<blockquote class="hand">10/12 9시 ☎ 할머니<br>불 보이신단다 근데 순서가 틀렸대<br>그 양반 들어오면 문 열자마자 켜던 데부터라고<br><br>10/16 9시 ☎ 할머니<br>안방이 너무 이르대 그땐 아직 이불 안 깔았대<br>몇 시에 뭐 켰는지 다 가계부에 적었다고 짐 어디 들었는지 찾아볼 것</blockquote>`,
+      html: `<blockquote class="hand">10/12 9시 ☎ 할머니<br>불 보이신단다. 근데 순서가 틀렸대.<br>그 양반 들어오면 문 열자마자 켜던 데부터라고.<br><br>10/16 9시 ☎ 할머니<br>안방이 너무 이르대. 그땐 아직 이불 안 깔았대.<br>몇 시에 뭐 켰는지 다 가계부에 적었다고. 짐 어디 들었는지 찾아볼 것.</blockquote>`,
     },
     receipt: {
       title: '책상 서랍의 영수증',
@@ -421,17 +421,17 @@ export default {
     mnote: {
       title: '상자 안 쪽지',
       kind: '관리인 문철호의 글씨',
-      html: `<blockquote class="hand">이걸 연 분께<br>전기 훔쳐 쓴 거 아닙니다 배터리입니다 불나지 않게 매일 낮에 와서 봅니다<br><br>301 김순자 할머니가 지금 햇살요양병원 3층에 계십니다 창가에서 둑 너머 이 집이 보입니다 자제분들은 다 외국이라 보호자 칸엔 제 이름을 적었습니다<br>사십 년 사신 집이 월요일에 헐립니다 그때까지만 밤마다 불 켜진 걸 보시게 하고 싶었습니다<br><br>근데 할머니가 전화로 순서가 틀렸다고 하십니다 영감님 계실 때는 그렇게 안 켰다고<br>나는 그 집 저녁을 모릅니다 짐에서 할머니 가계부를 한 권 찾아 상자 위에 올려 뒀는데 영감님 가신 뒤 것입니다 그 전 것은 할머니 말씀이 B01 창고 과자 상자에 있답니다 반지하 철문은 둑 아래 비탈로 내려가야 하는데 제 무릎으로는 비탈을 못 내려갑니다<br><br>월요일 아침에 제가 다 떼겠습니다<br>— 관리인 문철호</blockquote>`,
+      html: `<blockquote class="hand">이걸 연 분께<br>전기 훔쳐 쓴 거 아닙니다. 배터리입니다. 불나지 않게 매일 낮에 와서 봅니다.<br><br>301 김순자 할머니가 지금 햇살요양병원 3층에 계십니다. 창가에서 둑 너머 이 집이 보입니다. 자제분들은 다 외국이라 보호자 칸엔 제 이름을 적었습니다.<br>사십 년 사신 집이 월요일에 헐립니다. 그때까지만 밤마다 불 켜진 걸 보시게 하고 싶었습니다.<br><br>근데 할머니가 전화로 순서가 틀렸다고 하십니다. 영감님 계실 때는 그렇게 안 켰다고.<br>나는 그 집 저녁을 모릅니다. 짐에서 할머니 가계부를 한 권 찾아 상자 위에 올려 뒀는데 영감님 가신 뒤 것입니다. 그 전 것은 할머니 말씀이 B01 창고 과자 상자에 있답니다. 반지하 철문은 둑 아래 비탈로 내려가야 하는데 제 무릎으로는 비탈을 못 내려갑니다.<br><br>월요일 아침에 제가 다 떼겠습니다.<br>— 관리인 문철호</blockquote>`,
     },
     book: {
       title: '상자 위 가계부',
       kind: '김순자 · 2015년',
-      html: `<figure class="prop bookphoto"><img src="${P}props/book.webp" alt="상자 위에 펼쳐 둔 가계부 한 권과 돋보기안경" decoding="async"></figure><div class="paper-table old"><p class="pt-head">2015년 가계부 · 1월 첫 장 여백</p><p class="hand-cell big">그이 가고 나서는 안방만 아홉 시에 켰다가 열 시에 끈다<br>작은방은 애들 나가고 나서 안 켠다 숙제 봐 주던 방</p></div>`,
+      html: `<figure class="prop bookphoto"><img src="${P}props/book.webp" alt="상자 위에 펼쳐 둔 가계부 한 권과 돋보기안경" decoding="async"></figure><div class="paper-table old"><p class="pt-head">2015년 가계부 · 1월 첫 장 여백</p><p class="hand-cell big">그이 가고 나서는 안방만 아홉 시에 켰다가 열 시에 끈다.<br>작은방은 애들 나가고 나서 안 켠다. 숙제 봐 주던 방.</p></div>`,
     },
     book09: {
       title: '창고의 2009년 가계부',
       kind: '김순자 · 반지하 창고 과자 상자',
-      html: `<div class="paper-table torn"><p class="pt-head">2009년 가계부 · 3월 둘째 장 여백 (23년 장마 때 젖었다 마른 자국 줄 가운데 글씨가 번져 못 읽는다)</p><p class="hand-cell big">그이 아홉 시 퇴근 들어오면 <span class="rip">▒▒</span> 불부터<br>아홉 시 반 <span class="rip">▒▒▒</span> 켜 주고 숙제 봐 줌<br>열 시 반 <span class="rip">▒▒</span> 이불 깔고<br>열한 시 다 끄고 잔다 우리 집은 이게 저녁</p></div>`,
+      html: `<div class="paper-table torn"><p class="pt-head">2009년 가계부 · 3월 둘째 장 여백 (23년 장마 때 젖었다 마른 자국 줄 가운데 글씨가 번져 못 읽는다)</p><p class="hand-cell big">그이 아홉 시 퇴근 들어오면 <span class="rip">▒▒</span> 불부터.<br>아홉 시 반 <span class="rip">▒▒▒</span> 켜 주고 숙제 봐 줌.<br>열 시 반 <span class="rip">▒▒</span> 이불 깔고.<br>열한 시 다 끄고 잔다. 우리 집은 이게 저녁.</p></div>`,
     },
     final: {
       title: '할머니와의 통화',
@@ -449,9 +449,9 @@ export default {
       docs: ['post', 'section', 'plate', 'order'],
       hintCode: '',
       hints: [
-        '글쓴이는 404라는데, 그 사진을 어디서 찍었는지부터 다시 본다',
-        '둑길은 건물 뒤편이다 뒤에서 보면 좌우가 바뀌고, 안내판 단면도로 맨 아랫줄이 무엇인지 다시 센다',
-        '3층 01호 301',
+        '글쓴이는 404라는데, 그 사진을 어디서 찍었는지부터 다시 본다.',
+        '둑길은 건물 뒤편이다. 뒤에서 보면 좌우가 바뀌고, 안내판 단면도로 맨 아랫줄이 무엇인지 다시 센다.',
+        '3층 01호 301.',
       ],
       initial: () => ({ pick: null }),
       render(ctx) {
@@ -465,8 +465,8 @@ export default {
           // 호수 이름표는 사진(mailwall.webp)에 붙어 있다 — 누르는 자리는 문짝 전체
           wrap.append(b);
         }));
-        const box = el('div', 'mail-wrap'); box.append(wrap, el('p', 'pick-label', d.pick ? `손을 댄 칸 · ${d.pick}` : '우편함을 하나 고른다'));
-        const w = waitLine(ctx, '철문 소리가 계단을 타고 울렸다 위층이 조용해질 때까지 숨죽이고 기다린다'); if (w) box.append(w);
+        const box = el('div', 'mail-wrap'); box.append(wrap, el('p', 'pick-label', d.pick ? `손을 댄 칸 · ${d.pick}` : '우편함을 하나 고른다.'));
+        const w = waitLine(ctx, '철문 소리가 계단을 타고 울렸다. 위층이 조용해질 때까지 숨죽이고 기다린다'); if (w) box.append(w);
         return box;
       },
       commitLabel: '이 우편함 열어 보기',
@@ -474,12 +474,12 @@ export default {
       check(d) {
         if (d.pick === MAIL_ANSWER) return { ok: true };
         miss(d);
-        if (d.pick === '404') return { ok: false, msg: '전단지만 꽉 찼다 작년에 이사 간 집이다' };
-        return { ok: false, msg: '전단지와 고지서뿐이다 이 집이 아니다' };
+        if (d.pick === '404') return { ok: false, msg: '전단지만 꽉 찼다. 작년에 이사 간 집이다.' };
+        return { ok: false, msg: '전단지와 고지서뿐이다. 이 집이 아니다.' };
       },
       reveal: {
         title: '301',
-        text: '우편함 안에 고지서 한 장 「햇살요양병원 10월 입원비 · 301 김순자 님」 그 위에 메모지 「301 우편물 관리실에서 모아 둡니다」',
+        text: '우편함 안에 고지서 한 장 「햇살요양병원 10월 입원비 · 301 김순자 님」 그 위에 메모지 「301 우편물 관리실에서 모아 둡니다.」',
         scene: ['고지서 봉투가 아직 빳빳하다 다른 칸과 달리 전단지가 한 장도 없다 누가 이 칸만 챙기고 있다 관리실 스탠드는 아직 켜져 있다'],
         unlock: 'office',
       },
@@ -492,9 +492,9 @@ export default {
       docs: ['log', 'roster', 'storage', 'calendar', 'phone', 'receipt'],
       hintCode: '',
       hints: [
-        '301 고리가 비었다 근무일지에 그 집 열쇠를 어디 뒀는지 적혀 있다',
-        '할머니 창고가 몇 번인지는 배정표 인쇄 글씨만 믿으면 안 된다 아래 손글씨의 두 분이 누군지 명부에서 찾는다',
-        'B01 고리 (2023년에 김순자 할머니와 김순례 할머니 창고를 맞바꿔서 할머니 창고는 B01)',
+        '301 고리가 비었다. 근무일지에 그 집 열쇠를 어디 뒀는지 적혀 있다.',
+        '할머니 창고가 몇 번인지는 배정표 인쇄 글씨만 믿으면 안 된다. 아래 손글씨의 두 분이 누군지 명부에서 찾는다.',
+        'B01 고리 (2023년에 김순자 할머니와 김순례 할머니 창고를 맞바꿔서 할머니 창고는 B01).',
       ],
       initial: () => ({ hand: null }),
       render(ctx) {
@@ -508,7 +508,7 @@ export default {
           b.style.left = HOOK_X[c] + '%'; b.style.top = HOOK_Y[r] + '%';
           b.setAttribute('aria-label', d.hand === lab ? `${lab} 고리에 도로 걸기` : `${lab} 고리에서 꺼내기`);
           b.onclick = () => {
-            if (lab === '301') { ctx.status('빈 고리다 열쇠가 없다'); return; }
+            if (lab === '301') { ctx.status('빈 고리다. 열쇠가 없다.'); return; }
             d.hand = d.hand === lab ? null : lab; save();
           };
           wrap.append(b);
@@ -516,7 +516,7 @@ export default {
         // 열쇠판을 크게 잘라 보여서 휴대폰에서도 고리 하나가 손가락 크기(50px 남짓)다 — 따로 단추 표를 두지 않는다
         const box = el('div', 'mail-wrap apt-keys'); box.append(clip);
         const hand = el('div', 'key-hand');
-        if (!d.hand) hand.append(el('p', 'pick-label', '손은 비어 있다'));
+        if (!d.hand) hand.append(el('p', 'pick-label', '손은 비어 있다.'));
         else {
           const ring = el('div', 'ring-keys'); ring.innerHTML = keySvg(1); // 사진처럼 고리마다 보이는 열쇠는 하나 (B01 뒤에 겹친 하나는 들고 올라가서야 안다)
           const tag = el('div', 'tag-big', d.hand);
@@ -524,7 +524,7 @@ export default {
           hand.append(el('p', 'pick-label', '손에 든 것'), tag, ring, back);
         }
         box.append(hand);
-        const w = waitLine(ctx, '3층에서 다시 내려오는 중 숨이 차다'); if (w) box.append(w);
+        const w = waitLine(ctx, '3층에서 다시 내려오는 중. 숨이 차다'); if (w) box.append(w);
         return box;
       },
       commitLabel: '이 열쇠 들고 3층으로',
@@ -532,7 +532,7 @@ export default {
       check(d, S) {
         if (d.hand === HOOK_ANSWER) { if (S) fire(S, 'cctv'); return { ok: true }; }
         d.hand = null; miss(d);
-        return { ok: false, msg: '3층까지 올라가 꽂아 봤지만 301 문이 안 열린다 열쇠를 도로 걸었다' };
+        return { ok: false, msg: '3층까지 올라가 꽂아 봤지만 301 문이 안 열린다. 열쇠를 도로 걸었다.' };
       },
       reveal: {
         title: 'B01',
@@ -553,16 +553,16 @@ export default {
       docs: ['switches', 'plan', 'post', 'log'],
       hintCode: '',
       hints: [
-        '커뮤니티 사진은 30분마다 찍은 거다 301 창 셋 중 새로 켜진 게 어느 건지 시간 순서대로',
-        '사진은 밖에서 찍었다 안에서 북쪽 벽을 보고 그린 대피 안내도와는 좌우가 반대다 스위치 여섯 중 둑길에서 보이는 창이 있는 방만 센다',
-        '작은방 → 안방 → 거실 스위치 번호로 425',
+        '커뮤니티 사진은 30분마다 찍은 거다. 301 창 셋 중 새로 켜진 게 어느 건지 시간 순서대로.',
+        '사진은 밖에서 찍었다. 안에서 북쪽 벽을 보고 그린 대피 안내도와는 좌우가 반대다. 스위치 여섯 중 둑길에서 보이는 창이 있는 방만 센다.',
+        '작은방 → 안방 → 거실 스위치 번호로 425.',
       ],
       initial: () => ({ dial: [0, 0, 0] }),
       render(ctx) {
         const { d, el, save } = ctx;
         const wrap = el('div', 'prop boxphoto'); wrap.innerHTML = `<img src="${P}props/box.webp" alt="싱크대 밑 공구 상자와 세 자리 자물쇠" decoding="async">`;
         const box = el('div', 'letterlock-wrap apt-boxlock'); box.append(wrap, dialRow(el, save, d, 3));
-        const w = waitLine(ctx, '다이얼이 헛돈다 한참 흔들어야 다시 맞물린다'); if (w) box.append(w);
+        const w = waitLine(ctx, '다이얼이 헛돈다. 한참 흔들어야 다시 맞물린다'); if (w) box.append(w);
         return box;
       },
       commitLabel: '뚜껑 열기',
@@ -570,7 +570,7 @@ export default {
       check(d, S) {
         if (d.dial.join('') === BOX_CODE.join('')) { if (S) fire(S, 'anbang'); return { ok: true }; }
         miss(d);
-        return { ok: false, msg: '안 열린다' };
+        return { ok: false, msg: '안 열린다.' };
       },
       reveal: {
         title: '425',
@@ -592,9 +592,9 @@ export default {
       docs: ['switches', 'receipt', 'mnote'],
       hintCode: '',
       hints: [
-        '타이머 소켓에서 나간 선 하나를 골라 끝까지 손가락으로 따라가 본다',
-        '선이 겹치는 자리에서는 위에 올라간 선이 밝은 테두리를 두르고 있다 그걸로 어느 선이 계속 가는지 가린다',
-        '왼쪽 타이머 5 · 가운데 2 · 오른쪽 4',
+        '타이머 소켓에서 나간 선 하나를 골라 끝까지 손가락으로 따라가 본다.',
+        '선이 겹치는 자리에서는 위에 올라간 선이 밝은 테두리를 두르고 있다. 그걸로 어느 선이 계속 가는지 가린다.',
+        '왼쪽 타이머 5 · 가운데 2 · 오른쪽 4.',
       ],
       initial: () => ({ hold: null, tape: { L: null, M: null, R: null } }),
       render(ctx) {
@@ -607,7 +607,7 @@ export default {
           b.textContent = d.tape[k] || '';
           b.onclick = () => {
             if (d.tape[k]) { d.tape[k] = null; save(); return; }
-            if (!d.hold) { ctx.status('아래 테이프 숫자를 먼저 집는다'); return; }
+            if (!d.hold) { ctx.status('아래 테이프 숫자를 먼저 집는다.'); return; }
             Object.keys(d.tape).forEach((o) => { if (d.tape[o] === d.hold) d.tape[o] = null; });
             d.tape[k] = d.hold; d.hold = null; save();
           };
@@ -622,7 +622,7 @@ export default {
           c.onclick = () => { d.hold = d.hold === n ? null : n; save(); };
           tray.append(c);
         });
-        wrap.append(top, svg, el('p', 'pick-label', d.hold ? `테이프 ${d.hold}를 집었다 붙일 타이머 위 테이프를 누른다` : '종이테이프 숫자'), tray);
+        wrap.append(top, svg, el('p', 'pick-label', d.hold ? `테이프 ${d.hold}를 집었다. 붙일 타이머 위 테이프를 누른다.` : '종이테이프 숫자'), tray);
         const w = waitLine(ctx, '테이프를 다 떼고 선을 처음부터 다시 따라가는 중'); if (w) wrap.append(w);
         return wrap;
       },
@@ -632,7 +632,7 @@ export default {
         d.hold = null;
         if (['L', 'M', 'R'].every((k) => d.tape[k] === WIRE_ANSWER[k])) return { ok: true };
         miss(d);
-        return { ok: false, msg: '선 하나를 손으로 짚어 다시 따라가 보니 붙인 숫자와 끝이 맞지 않는다' };
+        return { ok: false, msg: '선 하나를 손으로 짚어 다시 따라가 보니 붙인 숫자와 끝이 맞지 않는다.' };
       },
       reveal: {
         title: '5 · 2 · 4',
@@ -652,9 +652,9 @@ export default {
       docs: ['storage', 'plate', 'mnote', 'section'],
       hintCode: '',
       hints: [
-        '손전등으로 철문 넷을 하나씩 다 비춰 본다 락카 숫자 말고 문에 남은 흔적도 본다',
-        '락카 숫자는 철거 업체가 뒤에서 보고 쓴 거다 창고 배정표에서 물이 샌 창고를 찾아 그 자국이 어느 문에 남았는지 본다 자물쇠를 따로 채운 문이 누구 창고일지도',
-        '맨 오른쪽 철문 (왼쪽부터 B04 관리실 공구 자물쇠 · B03 물 자국 · B02 · B01)',
+        '손전등으로 철문 넷을 하나씩 다 비춰 본다. 락카 숫자 말고 문에 남은 흔적도 본다.',
+        '락카 숫자는 철거 업체가 뒤에서 보고 쓴 거다. 창고 배정표에서 물이 샌 창고를 찾아 그 자국이 어느 문에 남았는지 본다. 자물쇠를 따로 채운 문이 누구 창고일지도.',
+        '맨 오른쪽 철문 (왼쪽부터 B04 관리실 공구 자물쇠 · B03 물 자국 · B02 · B01).',
       ],
       initial: () => ({ pick: null, fx: 12 }),
       render(ctx) {
@@ -681,8 +681,8 @@ export default {
           wall.append(b);
         });
         aim(d.pick != null ? CELLAR_X[d.pick] : d.fx);
-        wrap.append(wall, cap, el('p', 'pick-label', d.pick != null ? `열쇠를 댈 문 · ${CELLAR_NAME[d.pick]}` : '열쇠를 댈 문을 아직 안 골랐다'));
-        const w = waitLine(ctx, '손전등을 끄고 숨을 죽인다 둑 위로 누가 지나간다'); if (w) wrap.append(w);
+        wrap.append(wall, cap, el('p', 'pick-label', d.pick != null ? `열쇠를 댈 문 · ${CELLAR_NAME[d.pick]}` : '열쇠를 댈 문을 아직 안 골랐다.'));
+        const w = waitLine(ctx, '손전등을 끄고 숨을 죽인다. 둑 위로 누가 지나간다'); if (w) wrap.append(w);
         return wrap;
       },
       commitLabel: '창고 열쇠 꽂아 돌리기',
@@ -690,7 +690,7 @@ export default {
       check(d) {
         if (d.pick === CELLAR_ANSWER) return { ok: true };
         miss(d);
-        return { ok: false, msg: '열쇠가 반쯤 들어가다 턱 걸린다 이 문이 아니다' };
+        return { ok: false, msg: '열쇠가 반쯤 들어가다 턱 걸린다. 이 문이 아니다.' };
       },
       reveal: {
         title: 'B01',
@@ -708,9 +708,9 @@ export default {
       docs: ['book09', 'book', 'phone', 'switches', 'plan', 'mnote'],
       hintCode: '',
       hints: [
-        '할머니가 원하는 건 영감님 계실 때 저녁이다 상자 위 가계부는 그 뒤의 것이고, 창고에서 꺼낸 그해 장은 방 이름이 번져 있다',
-        '번지지 않은 말로 방을 맞힌다 숙제 봐 주던 방은 다른 해 가계부에, 문 열자마자 켜던 데는 통화 메모와 대피 안내도에 있다 타이머가 어느 방인지는 붙인 테이프 숫자를 스위치 테이프와 맞춰 본다',
-        '왼쪽(5 거실) 21:00~22:30 핀 넷 · 오른쪽(4 작은방) 21:30~22:30 핀 셋 · 가운데(2 안방) 22:30 핀 하나 · 23:00부터는 다 올림',
+        '할머니가 원하는 건 영감님 계실 때 저녁이다. 상자 위 가계부는 그 뒤의 것이고, 창고에서 꺼낸 그해 장은 방 이름이 번져 있다.',
+        '번지지 않은 말로 방을 맞힌다. 숙제 봐 주던 방은 다른 해 가계부에, 문 열자마자 켜던 데는 통화 메모와 대피 안내도에 있다. 타이머가 어느 방인지는 붙인 테이프 숫자를 스위치 테이프와 맞춰 본다.',
+        '왼쪽(5 거실) 21:00~22:30 핀 넷 · 오른쪽(4 작은방) 21:30~22:30 핀 셋 · 가운데(2 안방) 22:30 핀 하나 · 23:00부터는 다 올림.',
       ],
       initial: () => ({ pins: JSON.parse(JSON.stringify(PIN_START)) }),
       render(ctx) {
@@ -738,14 +738,14 @@ export default {
       check(d) {
         const k = pinKey(d.pins);
         if (k === pinKey(PIN_ANSWER)) return { ok: true };
-        if (k === pinKey(PIN_START)) return { ok: false, msg: '지금 맞춰진 그대로다 할머니가 틀렸다고 한 저녁' };
-        if (k === pinKey(PIN_2015)) return { ok: false, msg: '그건 혼자 되신 뒤의 저녁이다' };
-        return { ok: false, msg: '이대로면 또 틀렸다고 하실 거다' };
+        if (k === pinKey(PIN_START)) return { ok: false, msg: '지금 맞춰진 그대로다. 할머니가 틀렸다고 한 저녁.' };
+        if (k === pinKey(PIN_2015)) return { ok: false, msg: '그건 혼자 되신 뒤의 저녁이다.' };
+        return { ok: false, msg: '이대로면 또 틀렸다고 하실 거다.' };
       },
       reveal: {
         title: '그 집의 저녁',
         text: '거실 아홉 시, 작은방 아홉 시 반, 안방 열 시 반 열한 시에 셋이 같이 꺼진다 2009년 3월 어느 저녁의 순서다',
-        scene: ['쪽지 뒷면에 적어 상자 뚜껑 안쪽에 붙였다 「순서 고쳐 놨습니다 월요일 아침 같이 떼요 — 점검 한도윤」 관리실 책상에도 같은 말을 남겼다', '팀장한테는 「원인 확인 배터리 조명 월요일 철거 전 제거 예정」이라고만 보냈다'],
+        scene: ['쪽지 뒷면에 적어 상자 뚜껑 안쪽에 붙였다 「순서 고쳐 놨습니다. 월요일 아침 같이 떼요. — 점검 한도윤」 관리실 책상에도 같은 말을 남겼다', '팀장한테는 「원인 확인 배터리 조명 월요일 철거 전 제거 예정」이라고만 보냈다'],
         ending: true,
         endingLabel: '다음 날 밤 아홉 시, 둑길',
       },

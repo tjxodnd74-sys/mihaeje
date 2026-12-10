@@ -224,14 +224,14 @@ export default {
     jnote: {
       title: '뚜껑 안쪽 정우의 쪽지',
       kind: '정우의 글씨',
-      html: `<blockquote class="hand">유나 씨께<br>상자 속 물건 넷은 루미(그때 이름은 콩이)를 거쳐 간 사람들이 남긴 거예요<br>뒷면에 날짜나 도장이 있어요 센터 기록 사본하고 맞춰 보면 누가 뭘 남겼는지 나와요<br>그중 파란 끈만 주인을 몰라요 처음 데려온 아이 거라는데 센터 서류에 이름이 없었어요 병원에 물어볼 생각은 그땐 못 했고요<br>저는 못 찾았어요 유나 씨가 찾아 주시면 좋겠어요<br>— 정우</blockquote>`,
+      html: `<blockquote class="hand">유나 씨께<br>상자 속 물건 넷은 루미(그때 이름은 콩이)를 거쳐 간 사람들이 남긴 거예요.<br>뒷면에 날짜나 도장이 있어요. 센터 기록 사본하고 맞춰 보면 누가 뭘 남겼는지 나와요.<br>그중 파란 끈만 주인을 몰라요. 처음 데려온 아이 거라는데 센터 서류에 이름이 없었어요. 병원에 물어볼 생각은 그땐 못 했고요.<br>저는 못 찾았어요. 유나 씨가 찾아 주시면 좋겠어요.<br>— 정우</blockquote>`,
     },
     center: {
       title: '상자 맨 밑의 기록 사본',
       kind: '보호센터 접수 27번 · 2016년',
       html: `<div class="paper-table"><p class="pt-head">햇살구 동물보호센터 · 접수번호 27</p><table><tr><th>날짜</th><th>도장</th><th>처리</th><th>담당</th></tr>
 ${STAGES.map((s) => `<tr><td class="nw ${s.shown.includes('▒') ? 'torn' : ''}">${s.shown}</td><td class="nw">${stampSvg(s.stamp, 'ink')} <span class="stamp-name">${STAMP[s.stamp].name}</span></td><td>${s.name.replace(/ 날$/, '\u00a0날')}</td><td>${s.who}</td></tr>`).join('')}
-</table><p class="pt-foot">※ 원본에는 신고자가 「보호자 동반 학생」으로만 적혀 있음 · 진료 연계는 담담동물병원 · 줄은 센터 서식 순서</p></div><p>네 줄 다 접수번호 27이다 줄은 센터 서식 순서대로라 일어난 차례와는 다르다 복사가 잘못돼서 날짜 뒤쪽이 세 줄이나 뭉개졌다 처음 발견한 사람 칸만 이름이 없다</p><p class="aside">사본 밑에 자물쇠 달린 양철통이 하나 더 있었다 정우 씨 글씨로 「통 번호는 네 날의 끝자리, 이 사본 줄 순서대로 위에서부터」</p>`,
+</table><p class="pt-foot">※ 원본에는 신고자가 「보호자 동반 학생」으로만 적혀 있음 · 진료 연계는 담담동물병원 · 줄은 센터 서식 순서</p></div><p>네 줄 다 접수번호 27이다 줄은 센터 서식 순서대로라 일어난 차례와는 다르다 복사가 잘못돼서 날짜 뒤쪽이 세 줄이나 뭉개졌다 처음 발견한 사람 칸만 이름이 없다</p><p class="aside">사본 밑에 자물쇠 달린 양철통이 하나 더 있었다 정우 씨 글씨로 「통 번호는 네 날의 끝자리, 이 사본 줄 순서대로 위에서부터.」</p>`,
     },
     contract: {
       title: '입양 계약서 봉투',
@@ -251,7 +251,7 @@ ${STAGES.map((s) => `<tr><td class="nw ${s.shown.includes('▒') ? 'torn' : ''}"
     rule: {
       title: '게시판의 카드 보관 안내',
       kind: '오래된 안내문',
-      html: `<div class="paper-table"><p class="pt-head">진료 카드 보관 안내 (2014~2018 전산 전 기록 · 벽 서랍장 오른쪽 위 열두 칸)</p><table><tr><th>서랍</th><th>번호</th></tr>${DRAWERS.map(([id, r]) => `<tr><td>${id}</td><td class="mono">${r}</td></tr>`).join('')}</table><p class="pt-foot hand-note">※ 2017년 정리 — 7-2가 꽉 차서 V-6350 이후는 7-3 앞쪽으로 옮겨 꽂음 (손글씨 추가)</p></div><p>카드 앞면에는 V 번호, 이름, 첫 진료일, 동물등록번호, 연락처, 뒷면에는 메모</p>`,
+      html: `<div class="paper-table"><p class="pt-head">진료 카드 보관 안내 (2014~2018 전산 전 기록 · 벽 서랍장 오른쪽 위 열두 칸)</p><table><tr><th>서랍</th><th>번호</th></tr>${DRAWERS.map(([id, r]) => `<tr><td>${id}</td><td class="mono">${r}</td></tr>`).join('')}</table><p class="pt-foot hand-note">※ 2017년 정리 — 7-2가 꽉 차서 V-6350 이후는 7-3 앞쪽으로 옮겨 꽂음. (손글씨 추가)</p></div><p>카드 앞면에는 V 번호, 이름, 첫 진료일, 동물등록번호, 연락처, 뒷면에는 메모</p>`,
     },
     cardshot: {
       title: '휴대폰으로 찍어 둔 카드 다섯 장',
@@ -276,18 +276,18 @@ ${STAGES.map((s) => `<tr><td class="nw ${s.shown.includes('▒') ? 'torn' : ''}"
     guide: {
       title: '햇살중 생활 안내',
       kind: '장식장 위 납작한 상자 · 2016학년도',
-      html: `<div class="paper-table"><p class="pt-head">2016학년도 햇살중학교 생활 안내 (가정통신문)</p><table><tr><th>교복</th><td>하복 6월 ~ 9월</td></tr><tr><th>명찰</th><td>학년마다 새로 나눠 줌 학교 안에서는 늘 목에 걸 것</td></tr><tr><th>명찰 끈 색</th><td class="nw">1학년 빨강 · 2학년 파랑 · 3학년 초록</td></tr><tr><th>분실</th><td>교무실에서 같은 색으로 다시 받음</td></tr></table><p class="pt-foot">햇살중학교장</p></div><p>엄마는 가정통신문을 한 장도 안 버렸다 2015년 것과 2017년 것도 같은 상자에 순서대로 포개져 있다</p>`,
+      html: `<div class="paper-table"><p class="pt-head">2016학년도 햇살중학교 생활 안내 (가정통신문)</p><table><tr><th>교복</th><td>하복 6월 ~ 9월</td></tr><tr><th>명찰</th><td>학년마다 새로 나눠 줌. 학교 안에서는 늘 목에 걸 것.</td></tr><tr><th>명찰 끈 색</th><td class="nw">1학년 빨강 · 2학년 파랑 · 3학년 초록</td></tr><tr><th>분실</th><td>교무실에서 같은 색으로 다시 받음.</td></tr></table><p class="pt-foot">햇살중학교장</p></div><p>엄마는 가정통신문을 한 장도 안 버렸다 2015년 것과 2017년 것도 같은 상자에 순서대로 포개져 있다</p>`,
     },
     diary: {
       title: '사진 상자 밑의 일기 한 장',
       kind: '2016년 7월 16일 · 내 글씨',
-      html: `<figure class="prop oldphoto"><img src="${P}props/photo2016.webp" alt="2016년 정류장에서 강아지를 안은 중학생 유나, 강아지 목에 파란 끈" decoding="async"></figure><p>일기 사이에 사진 한 장이 끼워져 있었다 정류장 벤치 앞에 쪼그려 앉은 중학생이 손바닥만 한 강아지를 안고 있다 강아지 목엔 파란 끈 사진 뒷면엔 엄마 글씨로 「2016/7/16 햇살동 정류장 유나 콩이」</p><blockquote class="hand">7월 16일 토 맑음 너무 더움<br>토요 방과후 끝나고 오는 길에 정류장 벤치 밑에 강아지가 있었다 손바닥만 하다 엄마한테 전화했더니 엄마가 정류장으로 나왔다 데려가자고 해서 명찰 끈 풀어서 목에 묶었다 명찰은 빼서 주머니에 넣음 엄마가 사진 찍어 줌<br>이름은 콩이로 정했다 콩같이 생겨서<br>저녁에 서진 오빠가 와서 자기가 키우겠다고 우겼다 둘 다 안 된대 (아빠)<br>내일 병원 데려간대<br>— 햇살중 2학년 3반 김유나</blockquote><p>콩이라는 이름을 지은 것도 나였다 그 이름을 십 년 동안 까맣게 잊고 있었다</p>`,
+      html: `<figure class="prop oldphoto"><img src="${P}props/photo2016.webp" alt="2016년 정류장에서 강아지를 안은 중학생 유나, 강아지 목에 파란 끈" decoding="async"></figure><p>일기 사이에 사진 한 장이 끼워져 있었다 정류장 벤치 앞에 쪼그려 앉은 중학생이 손바닥만 한 강아지를 안고 있다 강아지 목엔 파란 끈 사진 뒷면엔 엄마 글씨로 「2016/7/16 햇살동 정류장 유나 콩이」</p><blockquote class="hand">7월 16일 토 맑음 너무 더움<br>토요 방과후 끝나고 오는 길에 정류장 벤치 밑에 강아지가 있었다. 손바닥만 하다. 엄마한테 전화했더니 엄마가 정류장으로 나왔다. 데려가자고 해서 명찰 끈 풀어서 목에 묶었다. 명찰은 빼서 주머니에 넣음. 엄마가 사진 찍어 줌.<br>이름은 콩이로 정했다. 콩같이 생겨서.<br>저녁에 서진 오빠가 와서 자기가 키우겠다고 우겼다. 둘 다 안 된대 (아빠).<br>내일 병원 데려간대.<br>— 햇살중 2학년 3반 김유나</blockquote><p>콩이라는 이름을 지은 것도 나였다 그 이름을 십 년 동안 까맣게 잊고 있었다</p>`,
     },
     final: {
       title: '정우가 남긴 편지',
       kind: '상자 맨 밑에 있던 것',
       locked: true,
-      html: `<blockquote class="hand">유나 씨께<br><br>이 편지는 끈 주인을 찾고 나서 읽으시라고 밑에 깔아 뒀어요<br>사실 입양 상담 때 유나 씨가 햇살동에서 자랐다길래 혹시나 했어요 센터 사본에는 「보호자 동반 학생」뿐이라 확신이 없었어요<br>아니면 괜히 마음만 흔들까 봐 말을 못 했고, 대신 물건을 다 넘기면서 찾아봐 달라고 한 거예요<br>끈은 닳을까 봐 십 년 동안 상자에 넣어 뒀어요 진짜 끈은 주인 손으로 돌려주고 싶어서요<br><br>콩이는 십 년 동안 잘 살았어요 이제 루미로 유나 씨한테 돌아간 거예요<br>목에는 제가 사 준 끈이 있으니, 옛 끈은 루미 목줄 손잡이에 묶어 주세요 처음 그 끈 끝을 쥐었던 손으로요<br>— 정우</blockquote>`,
+      html: `<blockquote class="hand">유나 씨께<br><br>이 편지는 끈 주인을 찾고 나서 읽으시라고 밑에 깔아 뒀어요.<br>사실 입양 상담 때 유나 씨가 햇살동에서 자랐다길래 혹시나 했어요. 센터 사본에는 「보호자 동반 학생」뿐이라 확신이 없었어요.<br>아니면 괜히 마음만 흔들까 봐 말을 못 했고, 대신 물건을 다 넘기면서 찾아봐 달라고 한 거예요.<br>끈은 닳을까 봐 십 년 동안 상자에 넣어 뒀어요. 진짜 끈은 주인 손으로 돌려주고 싶어서요.<br><br>콩이는 십 년 동안 잘 살았어요. 이제 루미로 유나 씨한테 돌아간 거예요.<br>목에는 제가 사 준 끈이 있으니, 옛 끈은 루미 목줄 손잡이에 묶어 주세요. 처음 그 끈 끝을 쥐었던 손으로요.<br>— 정우</blockquote>`,
     },
   },
 
@@ -299,9 +299,9 @@ ${STAGES.map((s) => `<tr><td class="nw ${s.shown.includes('▒') ? 'torn' : ''}"
       docs: ['center', 'jnote'],
       hintCode: 'P-S01',
       hints: [
-        '물건 뒷면에 남은 날짜와 도장을 센터 기록 사본과 한 줄씩 대 보세요',
-        '사본 줄은 일어난 차례가 아니에요 물건마다 도장이나 글씨로 어느 줄 것인지 먼저 맞추고, 그 줄 순서대로 끝자리를 읽으세요 날짜가 찢어진 물건의 날은 사본 쪽에 남아 있어요',
-        '진료받은 날 진료 봉투, 오래 살 집이 생긴 날 입양 확인서, 처음 발견한 날 파란 명찰 끈, 잠깐 머문 날 접힌 담요 그리고 7268',
+        '물건 뒷면에 남은 날짜와 도장을 센터 기록 사본과 한 줄씩 대 보세요.',
+        '사본 줄은 일어난 차례가 아니에요. 물건마다 도장이나 글씨로 어느 줄 것인지 먼저 맞추고, 그 줄 순서대로 끝자리를 읽으세요. 날짜가 찢어진 물건의 날은 사본 쪽에 남아 있어요.',
+        '진료받은 날 진료 봉투, 오래 살 집이 생긴 날 입양 확인서, 처음 발견한 날 파란 명찰 끈, 잠깐 머문 날 접힌 담요 그리고 7268.',
       ],
       initial: () => ({ placed: {}, held: null, flip: null, dial: [0, 0, 0, 0] }),
       render(ctx) {
@@ -337,7 +337,7 @@ ${STAGES.map((s) => `<tr><td class="nw ${s.shown.includes('▒') ? 'torn' : ''}"
           row.onclick = () => { if (pid) { delete d.placed[s.id]; d.held = pid; d.flip = pid; save(); return; } if (d.held) { d.placed[s.id] = d.held; d.held = null; d.flip = null; save(); } };
           sheet.append(row);
         });
-        right.append(el('p', 'pick-label', d.held ? `${ITEMS.find((x) => x.id === d.held).name} 들고 있다 기록의 날을 누르면 거기 놓는다` : '물건을 누르면 집어 든다'), sheet);
+        right.append(el('p', 'pick-label', d.held ? `${ITEMS.find((x) => x.id === d.held).name} 들고 있다. 기록의 날을 누르면 거기 놓는다.` : '물건을 누르면 집어 든다.'), sheet);
         // 양철통은 사진과 다이얼을 한 줄로 (확인 버튼이 화면 아래로 밀려나지 않게)
         const tinRow = el('div', 'tin-row');
         const tin = el('div', 'prop tinlock'); const ti = el('img'); ti.src = P + 'props/tin.webp'; ti.alt = '네 자리 자물쇠가 달린 양철통'; ti.decoding = 'async'; tin.append(ti);
@@ -352,8 +352,8 @@ ${STAGES.map((s) => `<tr><td class="nw ${s.shown.includes('▒') ? 'torn' : ''}"
       check(d) {
         const code = d.dial.join('');
         const filled = STAGES.filter((s) => d.placed[s.id]).length;
-        if (filled < 4) return { ok: false, msg: '자물쇠가 안 열린다 기록 줄 네 칸에 물건부터 다 올려놓자' };
-        if (!STAGES.every((s) => d.placed[s.id] === BOX_ANSWER[s.id]) || code !== TIN_CODE.join('')) return { ok: false, msg: '안 열린다 기록 사본과 물건 뒷면을 다시 대 본다' };
+        if (filled < 4) return { ok: false, msg: '자물쇠가 안 열린다. 기록 줄 네 칸에 물건부터 다 올려놓자.' };
+        if (!STAGES.every((s) => d.placed[s.id] === BOX_ANSWER[s.id]) || code !== TIN_CODE.join('')) return { ok: false, msg: '안 열린다. 기록 사본과 물건 뒷면을 다시 대 본다.' };
         return { ok: true };
       },
       reveal: {
@@ -371,9 +371,9 @@ ${STAGES.map((s) => `<tr><td class="nw ${s.shown.includes('▒') ? 'torn' : ''}"
       docs: ['rule', 'vet', 'contract'],
       hintCode: 'P-S02',
       hints: [
-        '봉투에 적힌 V 번호가 어느 서랍에 있을지 게시판 안내를 끝까지 읽어 보세요',
-        '같은 V 번호가 여러 장이면, 수의사 말대로 다른 번호까지 서류와 한 자리씩 대 봐야 해요',
-        '7-3 서랍 · 노란 표 카드 (V-6384 · 콩이 · 941372608154902)',
+        '봉투에 적힌 V 번호가 어느 서랍에 있을지 게시판 안내를 끝까지 읽어 보세요.',
+        '같은 V 번호가 여러 장이면, 수의사 말대로 다른 번호까지 서류와 한 자리씩 대 봐야 해요.',
+        '7-3 서랍 · 노란 표 카드 (V-6384 · 콩이 · 941372608154902).',
       ],
       initial: () => ({ drawer: null, open: null }),
       render(ctx) {
@@ -396,9 +396,9 @@ ${STAGES.map((s) => `<tr><td class="nw ${s.shown.includes('▒') ? 'torn' : ''}"
           cab.append(b);
         });
         wrap.append(cab);
-        if (!d.drawer) { wrap.append(el('p', 'pick-label', '번호판을 보고 서랍을 하나 연다')); lastView.set(d, ''); return wrap; }
+        if (!d.drawer) { wrap.append(el('p', 'pick-label', '번호판을 보고 서랍을 하나 연다.')); lastView.set(d, ''); return wrap; }
         if (d.drawer !== DRAWER_ANSWER) {
-          const miss = el('p', 'pick-label drawer-miss', `${d.drawer} 서랍 — 카드를 앞에서부터 넘겨 봤지만 봉투에 적힌 번호는 없다`);
+          const miss = el('p', 'pick-label drawer-miss', `${d.drawer} 서랍 — 카드를 앞에서부터 넘겨 봤지만 봉투에 적힌 번호는 없다.`);
           wrap.append(miss); bringIntoView(d, d.drawer, miss);
           return wrap;
         }
@@ -422,14 +422,14 @@ ${STAGES.map((s) => `<tr><td class="nw ${s.shown.includes('▒') ? 'torn' : ''}"
           const card = el('div', 'index-card');
           card.innerHTML = `<p class="ic-head">담담동물병원 진료 카드 · ${c.tab} 표</p><div class="ic-row"><span>번호</span><b class="mono">${c.v}</b></div><div class="ic-row"><span>이름</span><b>${c.name}</b></div><div class="ic-row"><span>첫 진료</span><b>${c.date}</b></div><div class="ic-row"><span>동물등록번호</span><b class="mono reg">${c.reg.replace(/(\d{3})(?=\d)/g, '$1 ')}</b></div><div class="ic-row"><span>연락처</span><b class="mono">${telOf(c)}</b></div>`;
           wrap.append(card); bringIntoView(d, d.drawer + d.open, card);
-        } else { wrap.append(el('p', 'pick-label', '올라와 있는 카드를 누르면 앞면이 보인다')); bringIntoView(d, d.drawer, tail); }
+        } else { wrap.append(el('p', 'pick-label', '올라와 있는 카드를 누르면 앞면이 보인다.')); bringIntoView(d, d.drawer, tail); }
         return wrap;
       },
       commitLabel: '이 카드 꺼내기',
       canCommit: (d) => d.drawer === DRAWER_ANSWER && !!d.open,
       check(d) {
         if (d.open === CARD_ANSWER) return { ok: true };
-        return { ok: false, msg: '이 카드가 아니다 서류와 한 자리씩 다시 대 본다' };
+        return { ok: false, msg: '이 카드가 아니다. 서류와 한 자리씩 다시 대 본다.' };
       },
       reveal: {
         title: '콩이 = 루미',
@@ -446,9 +446,9 @@ ${STAGES.map((s) => `<tr><td class="nw ${s.shown.includes('▒') ? 'torn' : ''}"
       docs: ['cardshot', 'vet'],
       hintCode: 'P-S04',
       hints: [
-        '메모지를 칸 전체에 고르게 문질러 보세요 하얗게 떠오른 자국을 위에서부터 읽어요',
-        '떠오른 번호가 전부 이 카드에 쓴 건 아니에요 그 위에 쌓아 놓고 쓴 카드 자국도 눌려 있어요 찍어 둔 카드 다섯 장과 대 보세요',
-        '031-047-2816 (초록 표·빨간 표 카드 번호를 빼고 남는 흐린 줄)',
+        '메모지를 칸 전체에 고르게 문질러 보세요. 하얗게 떠오른 자국을 위에서부터 읽어요.',
+        '떠오른 번호가 전부 이 카드에 쓴 건 아니에요. 그 위에 쌓아 놓고 쓴 카드 자국도 눌려 있어요. 찍어 둔 카드 다섯 장과 대 보세요.',
+        '031-047-2816 (초록 표·빨간 표 카드 번호를 빼고 남는 흐린 줄).',
       ],
       initial: () => ({ cells: [], num: '' }),
       render(ctx) {
@@ -482,7 +482,7 @@ ${STAGES.map((s) => `<tr><td class="nw ${s.shown.includes('▒') ? 'torn' : ''}"
         tools.append(once);
         wrap.append(card, tools);
         if (live.size >= total * 0.85) { const rr = el('p', 'pick-label rub-read'); rr.innerHTML = `하얗게 떠오른 번호 셋 (위에서부터) ${RUB_LINES.map((l) => '<span class="nw">' + l.t + '</span>').join(' · ')}`; wrap.append(rr); }
-        else wrap.append(el('p', 'pick-label', live.size ? '자국이 조금씩 올라온다 칸 끝까지 문질러 본다' : '메모지 밑으로 지우개 자국만 비친다'));
+        else wrap.append(el('p', 'pick-label', live.size ? '자국이 조금씩 올라온다. 칸 끝까지 문질러 본다.' : '메모지 밑으로 지우개 자국만 비친다.'));
         // 내 휴대폰 전화 키패드
         const phone = el('div', 'rub-phone');
         const fmt = (n) => (n.startsWith('010') ? [n.slice(0, 3), n.slice(3, 7), n.slice(7)] : [n.slice(0, 3), n.slice(3, 6), n.slice(6)]).filter(Boolean).join('-');
@@ -499,7 +499,7 @@ ${STAGES.map((s) => `<tr><td class="nw ${s.shown.includes('▒') ? 'torn' : ''}"
         const ready = d.num.length >= 9;
         const call = el('button', 'rub-call', '통화'); call.type = 'button'; call.setAttribute('aria-label', '통화 걸기');
         call.classList.toggle('off', !ready);
-        call.onclick = () => { if (d.num.length >= 9) ctx.commit?.(); else ctx.status(d.num ? '번호를 끝까지 누른다' : '번호부터 누른다'); };
+        call.onclick = () => { if (d.num.length >= 9) ctx.commit?.(); else ctx.status(d.num ? '번호를 끝까지 누른다.' : '번호부터 누른다.'); };
         phone.append(el('p', 'pick-label', '내 휴대폰'), screen, pad, call);
         wrap.append(phone);
         return wrap;
@@ -508,7 +508,7 @@ ${STAGES.map((s) => `<tr><td class="nw ${s.shown.includes('▒') ? 'torn' : ''}"
       canCommit: (d) => d.num.length >= 9,
       check(d) {
         if (d.num === HOME_TEL.replace(/-/g, '')) return { ok: true };
-        return { ok: false, msg: '신호만 몇 번 가다 끊겼다 남긴 번호가 이게 맞을까' };
+        return { ok: false, msg: '신호만 몇 번 가다 끊겼다. 남긴 번호가 이게 맞을까?' };
       },
       reveal: {
         title: '엄마 집',
@@ -525,9 +525,9 @@ ${STAGES.map((s) => `<tr><td class="nw ${s.shown.includes('▒') ? 'torn' : ''}"
       docs: ['guide', 'momchat', 'album'],
       hintCode: 'P-S03',
       hints: [
-        '끈에 이름은 안 남았어요 끈에서 알 수 있는 건 색이에요',
-        '그 색 끈을 받은 사람이 누구였을지 가정통신문과 명찰의 학년을 맞춰 보세요',
-        '햇살중 2학년 3반 김유나 명찰',
+        '끈에 이름은 안 남았어요. 끈에서 알 수 있는 건 색이에요.',
+        '그 색 끈을 받은 사람이 누구였을지 가정통신문과 명찰의 학년을 맞춰 보세요.',
+        '햇살중 2학년 3반 김유나 명찰.',
       ],
       initial: () => ({ pick: null }),
       render(ctx) {
@@ -557,7 +557,7 @@ ${STAGES.map((s) => `<tr><td class="nw ${s.shown.includes('▒') ? 'torn' : ''}"
         };
         handle.addEventListener('pointerup', drop); handle.addEventListener('pointercancel', drop);
         const picked = BADGES.find((x) => x.id === d.pick);
-        const said = el('p', 'pick-label', picked ? `${picked.grade} ${picked.name} 명찰 구멍에 집게를 댔다` : '아직 아무 명찰에도 대지 않았다');
+        const said = el('p', 'pick-label', picked ? `${picked.grade} ${picked.name} 명찰 구멍에 집게를 댔다` : '아직 아무 명찰에도 대지 않았다.');
         wrap.append(handle, grid, said);
         if (picked) bringIntoView(d, d.pick, said); else lastView.set(d, ''); // 휴대폰: 댄 뒤 '집게 물리기'가 화면에 들어오게
         return wrap;
@@ -566,7 +566,7 @@ ${STAGES.map((s) => `<tr><td class="nw ${s.shown.includes('▒') ? 'torn' : ''}"
       canCommit: (d) => !!d.pick,
       check(d) {
         if (d.pick === BADGE_ANSWER) return { ok: true };
-        return { ok: false, msg: '집게를 물리려다 손이 멈췄다 이 명찰은 아닌 것 같다' };
+        return { ok: false, msg: '집게를 물리려다 손이 멈췄다. 이 명찰은 아닌 것 같다.' };
       },
       reveal: {
         title: '첫 번째 보호자',
@@ -588,7 +588,7 @@ ${STAGES.map((s) => `<tr><td class="nw ${s.shown.includes('▒') ? 'torn' : ''}"
     eyebrow: '그리고 일주일',
     title: '콩이라고 불러 봤다',
     paragraphs: [
-      '집에 와서 상자를 다시 뒤집었다 맨 밑 종이 아래 정우 씨 편지가 한 장 더 있었다 「옛 끈은 루미 목줄 손잡이에 묶어 주세요 처음 그 끈 끝을 쥐었던 손으로요」',
+      '집에 와서 상자를 다시 뒤집었다 맨 밑 종이 아래 정우 씨 편지가 한 장 더 있었다 「옛 끈은 루미 목줄 손잡이에 묶어 주세요. 처음 그 끈 끝을 쥐었던 손으로요.」',
       '정우 씨한테 전화했다 "찾았어요 저였어요" 수화기 너머가 한참 조용하다가 "그럴 줄 알았다고 하면 거짓말이고요, 그러길 바랐어요" 했다',
       '정우 씨가 올라온 토요일, 셋이 햇살동 공원을 걸었다 루미는 정우 씨를 보고 꼬리를 쳤고 나한테 돌아와서 걸었다 둘 다 제 사람이라는 얼굴로',
       '옛 파란 끈은 정우 씨 말대로 목줄 손잡이에 리본으로 묶었다 십 년 전 정류장에서 쥐었던 그 끈을 다시 쥐고 걷는다 개도 그대로고 끈도 그대로다',
