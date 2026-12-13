@@ -235,7 +235,7 @@ async function catInvite({ mobile = false } = {}) {
   const bagOpen = async (title) => { await page.evaluate(() => document.querySelector('.v2-hud-btn.bag').click()); await L.sleep(250); await L.click(page, title, { within: 'dialog[open]' }); };
   try {
     await L.fresh(page, '/play.html?case=cat-invite');
-    L.check((await L.mainText(page)).includes('★★☆☆☆'), '2 stars shown');
+    L.check(/난이도\s*2 \/ 5/.test(await L.mainText(page)), 'difficulty 2 / 5 shown');
     await L.click(page, '처음부터 하기');
     L.check((await L.mainText(page)).includes('봄이가 알아요'), 'opening shown');
     await L.click(page, '가게 안을 둘러본다'); await L.sleep(400);
@@ -360,7 +360,7 @@ async function ohang({ mobile = false } = {}) {
   console.log('=== ohang v2' + (mobile ? ' (mobile)' : ''));
   try {
     await L.fresh(page, '/play.html?case=ohang');
-    L.check((await L.mainText(page)).includes('★★★☆☆'), '3 stars shown');
+    L.check(/난이도\s*3 \/ 5/.test(await L.mainText(page)), 'difficulty 3 / 5 shown');
     await L.click(page, '처음부터 하기');
     L.check((await L.mainText(page)).includes('화분 다섯 개가 그대로') && (await L.mainText(page)).includes('이번 달 안에 정리할'), 'opening shown (with 이모 line)');
     await L.click(page, '접수표 쓰기'); await L.sleep(400);
@@ -525,7 +525,7 @@ async function petHome({ mobile = false } = {}) {
   console.log('=== pet-home v2' + (mobile ? ' (mobile)' : ''));
   try {
     await L.fresh(page, '/play.html?case=pet-home');
-    L.check((await L.mainText(page)).includes('★★★☆☆'), '3 stars shown');
+    L.check(/난이도\s*3 \/ 5/.test(await L.mainText(page)), 'difficulty 3 / 5 shown');
     await L.click(page, '처음부터 하기');
     L.check((await L.mainText(page)).includes('파란 끈 얘기는'), 'opening shown');
     L.check(!(await L.mainText(page)).includes('중학교 때 나도'), 'opening does not give away the twist');
@@ -656,7 +656,7 @@ async function studio({ mobile = false } = {}) {
   const trayImg = () => page.evaluate(() => document.querySelector('dialog[open] .trays img')?.getAttribute('src') || '');
   try {
     await L.fresh(page, '/play.html?case=studio');
-    L.check((await L.mainText(page)).includes('★★★☆☆'), '3 stars shown');
+    L.check(/난이도\s*3 \/ 5/.test(await L.mainText(page)), 'difficulty 3 / 5 shown');
     await L.click(page, '처음부터 하기');
     L.check((await L.mainText(page)).includes('2006년 3월 것이었다'), 'opening shown');
     await L.click(page, '접수대의 봉투 보기'); await L.sleep(400);
@@ -768,7 +768,7 @@ async function garage({ mobile = false } = {}) {
   const has = async (label) => page.evaluate((label) => [...document.querySelectorAll('.v2-hotspot')].some((b) => b.getAttribute('aria-label') === label), label);
   try {
     await L.fresh(page, '/play.html?case=garage');
-    L.check((await L.mainText(page)).includes('★★★★★'), '5 stars shown');
+    L.check(/난이도\s*5 \/ 5/.test(await L.mainText(page)), 'difficulty 5 / 5 shown');
     await L.click(page, '처음부터 하기');
     L.check((await L.mainText(page)).includes('셔터가 내려가기까지'), 'opening shown');
     await L.click(page, '앞마당으로'); await L.sleep(400);
@@ -906,7 +906,7 @@ async function letter({ mobile = false } = {}) {
   try {
     await L.fresh(page, '/episode.html?case=letter'); await L.sleep(600); L.check(page.url().includes('play.html?case=letter'), 'old address redirects to new letter');
     await L.fresh(page, '/play.html?case=letter');
-    L.check((await L.mainText(page)).includes('★★★☆☆'), '3 stars shown');
+    L.check(/난이도\s*3 \/ 5/.test(await L.mainText(page)), 'difficulty 3 / 5 shown');
     await L.click(page, '처음부터 하기');
     L.check((await L.mainText(page)).includes('봉수 아저씨였다'), 'opening shown');
     await L.click(page, '구분실 불 켜기'); await L.sleep(400);
@@ -1051,7 +1051,7 @@ async function apartment({ mobile = false } = {}) {
   const setPins = async (want) => { for (const k of ['L', 'M', 'R']) for (const t of PINS) { const lab = `${T[k]} ${t} 핀`; const on = await page.evaluate((lab) => [...document.querySelectorAll('dialog[open] button.pin')].find((b) => b.getAttribute('aria-label').startsWith(lab)).classList.contains('down'), lab); if (on !== want[k].includes(t)) { await page.evaluate((lab) => [...document.querySelectorAll('dialog[open] button.pin')].find((b) => b.getAttribute('aria-label').startsWith(lab)).click(), lab); await L.sleep(60); } } };
   try {
     await L.fresh(page, '/episode.html?case=apartment'); await L.sleep(600); L.check(page.url().includes('play.html?case=apartment'), 'old address redirects');
-    L.check((await L.mainText(page)).includes('★★★★☆'), '4 stars shown');
+    L.check(/난이도\s*4 \/ 5/.test(await L.mainText(page)), 'difficulty 4 / 5 shown');
     await L.click(page, '처음부터 하기');
     L.check((await L.mainText(page)).includes('404호 귀신'), 'opening shown');
     await L.click(page, '둑길에서 건물 보기'); await L.sleep(400);
@@ -1144,7 +1144,7 @@ async function apartment({ mobile = false } = {}) {
     L.check(!(await page.evaluate(() => document.querySelector('dialog[open] .pick-label')?.textContent || '')).includes('집었다'), 'wires: no stale holding line after a miss');
     await setTapes({ L: '5', M: '2', R: '4' }); await shot(page, 'a-wires'); await commit(page); L.check(await dlgHas(page, '5 · 2 · 4'), 'wires solved');
     // 창고를 아직 안 갔으면 보상 창이 둑길로 보낸다 (301호에 나가는 길이 없어 갇히던 문제)
-    L.check(await dlgHas(page, 'B01 창고') && (await L.buttons(page)).includes('미루천 둑길로 →'), 'wires reveal points to the cellar with a way out');
+    L.check(await dlgHas(page, 'B01 창고') && (await L.buttons(page)).includes('미루천 둑길로'), 'wires reveal points to the cellar with a way out');
     await L.closeDialog(page); await L.sleep(300);
     L.check(await page.evaluate(() => document.querySelector('.v2-stage')?.dataset.scene === 'bank'), 'wires reveal closes onto the bank');
     L.check(await page.evaluate(() => document.querySelectorAll('.apt-win.on').length === 2), 'bank: living room window on after wires');
@@ -1208,7 +1208,7 @@ async function laundry({ mobile = false } = {}) {
   const lcd = () => page.evaluate(() => document.querySelector('dialog[open] .lcd')?.textContent.trim() || '');
   try {
     await L.fresh(page, '/episode.html?case=laundry'); await L.sleep(600); L.check(page.url().includes('play.html?case=laundry'), 'old address redirects');
-    L.check((await L.mainText(page)).includes('★★★★☆'), '4 stars shown');
+    L.check(/난이도\s*4 \/ 5/.test(await L.mainText(page)), 'difficulty 4 / 5 shown');
     await L.click(page, '처음부터 하기');
     L.check((await L.mainText(page)).includes('이유는 묻지 말고'), 'opening shown');
     await L.click(page, '모두 보기'); await L.click(page, '빈 통 앞에 서기'); await L.sleep(400);
@@ -1344,7 +1344,7 @@ async function radio({ mobile = false } = {}) {
   const cam = (t) => page.evaluate((t) => [...document.querySelectorAll('dialog[open] .cctv-btn')].find((b) => b.getAttribute('aria-label').includes(t)).click(), t);
   try {
     await L.fresh(page, '/episode.html?case=radio'); await L.sleep(600); L.check(page.url().includes('play.html?case=radio'), 'old address redirects');
-    L.check((await L.mainText(page)).includes('★★★★★'), '5 stars shown');
+    L.check(/난이도\s*5 \/ 5/.test(await L.mainText(page)), 'difficulty 5 / 5 shown');
     await L.click(page, '처음부터 하기');
     L.check((await L.mainText(page)).includes('송신기를 내린 건 나였다'), 'opening shown');
     await L.click(page, 'ON AIR 불빛 쪽으로'); await L.sleep(400);

@@ -24,6 +24,9 @@ const core = new Set(['index.html', 'play.html', 'privacy.html', 'manifest.webma
   `v2/engine.js?v=${V}`, `v2/engine.css?v=${V}`, `v2/feedback-config.js?v=${V}`]);
 for (const f of walk(path.join(out, 'assets/app-icons'))) core.add('assets/app-icons/' + f);
 for (const f of walk(path.join(out, 'assets/covers'))) if (/-(480|960)-v2\.webp$/.test(f)) core.add('assets/covers/' + f);
+// 2026-12 표지(2:3 포스터): 로비 목록·첫 화면·이야기 소개가 쓰는 360·720 폭만
+for (const f of walk(path.join(out, 'assets/posters'))) if (/-(360|720)\.webp$/.test(f)) core.add('assets/posters/' + f);
+core.add('collections.json');
 const lobby = fs.readFileSync(path.join(out, 'index.html'), 'utf8');
 for (const m of lobby.matchAll(/(?:src|href)="([^"#:]+)"|url\(['"]?([^'")]+)['"]?\)/g)) {
   const u = (m[1] || m[2] || '').replace(/^\.?\//, '');
@@ -44,6 +47,9 @@ for (const file of fs.readdirSync(path.join(web, 'v2/episodes')).filter((f) => f
   cases[id] = [...list];
 }
 
+// UI 글꼴(IBM Plex Sans KR · Gowun Dodum)은 글자 범위별로 수백 개로 쪼개져 있어 미리 받지 않는다 — 화면이 쓰는 조각만 브라우저가 받고, 서비스 워커는 쓰인 것만 담는다
+const bigFonts = /^assets\/fonts\/(plex-kr|gowun-dodum)\//;
+for (const u of [...core]) if (bigFonts.test(u)) core.delete(u);
 const all = [...core, ...Object.values(cases).flat()];
 const missing = all.filter((u) => !exists(u));
 if (missing.length) console.warn('offline-files: 없는 파일 ' + missing.length + '개 빼고 만듦 ' + missing.slice(0, 5).join(' '));

@@ -58,9 +58,12 @@ document.addEventListener('contextmenu', (e) => { if (lastPointer === 'touch' &&
 async function main() {
   if (!id) { location.replace('index.html#cases'); return; }
   let ep;
+  // 이야기 갈래(추리·미스터리 / 감동·힐링)는 collections.json 이 정한다 — 제목 글꼴이 갈래마다 다르다 (못 받으면 기본 글꼴)
+  const category = fetch(`collections.json?v=${VER}`).then((r) => (r.ok ? r.json() : null)).then((c) => c?.assignments?.[id]?.categoryId || '').catch(() => '');
   try { ep = (await import(`./episodes/${id}.js?v=${VER}`)).default; } catch (e) { const p = el('p', 'v2-error', '이 주소의 이야기를 찾지 못했습니다 '); const a = el('a', '', '테마 로비로 가기'); a.href = 'index.html#cases'; p.append(a); root.append(p); console.error(e); return; }
   document.title = `${ep.title} — 미해제`;
   document.documentElement.dataset.case = ep.id;
+  category.then((cat) => { if (cat) document.documentElement.dataset.category = cat; }); // 기다리지 않는다 (보통 편 파일보다 먼저 온다)
 
   const KEY = ep.storageKey || 'mihaeje-v2-' + ep.id;
   const fresh = () => ({ v: 2, screen: 'intro', scene: ep.scenes[0].id, read: [], visited: [], solved: [], drafts: {}, hints: {}, seen: [] });
@@ -136,7 +139,7 @@ async function main() {
     const h = el('header', 'v2-header');
     const logo = html('a', 'v2-logo', '<img src="assets/mihaeje-logo-v2.webp" alt="미해제" width="1983" height="793" decoding="async">'); logo.href = 'index.html';
     const right = el('div', 'v2-header-right');
-    const back = el('a', 'v2-back', '← 테마 로비'); back.href = 'index.html';
+    const back = el('a', 'v2-back', '테마 로비'); back.href = 'index.html';
     const snd = btn('v2-sound' + (audioOn ? ' on' : ''), audioOn ? '배경음 켜짐' : '배경음 꺼짐', () => { audioOn = !audioOn; try { localStorage.setItem('mihaeje-v2-sound', audioOn ? '1' : '0'); } catch {} syncLobbySound(audioOn); snd.textContent = audioOn ? '배경음 켜짐' : '배경음 꺼짐'; snd.classList.toggle('on', audioOn); syncMusic(ep); if (audioOn) play('on'); }, '배경음·효과음·누름 진동 켜고 끄기');
     right.append(back, snd);
     h.append(logo, right);
@@ -156,23 +159,31 @@ async function main() {
 
   // ---------- 1. 표지 ----------
   function intro() {
+    // 이야기 소개: 왼쪽(휴대폰은 위) 2:3 표지 · 오른쪽 글 · 사실 세 칸(난이도 · 시간 · 자료) · 시작 버튼
     const sec = el('section', 'v2-intro');
-    const cover = pic(el('img', 'v2-cover'), ep.cover); cover.alt = ep.coverAlt || ''; cover.decoding = 'async'; sec.append(cover);
+    const fig = el('div', 'v2-intro-poster');
+    const cover = el('img', 'v2-cover'); const pb = `assets/posters/${ep.id}`;
+    cover.src = `${pb}-720.webp`; cover.srcset = `${pb}-360.webp 360w, ${pb}-720.webp 720w, ${pb}-1080.webp 1080w`; cover.sizes = '(max-width: 760px) 100vw, 440px';
+    cover.width = 720; cover.height = 1080; cover.alt = `${ep.title} — ${ep.subtitle} 표지`; cover.decoding = 'async'; cover.setAttribute('fetchpriority', 'high');
     cover.addEventListener('load', () => warm([ep.opening?.image, (sceneById(S.scene) || ep.scenes[0]).image]), { once: true });
+    fig.append(cover); sec.append(fig);
     const card = el('div', 'v2-intro-card');
-    card.append(el('p', 'v2-eyebrow', `${ep.number} · ${ep.genre}`));
+    card.append(el('p', 'v2-eyebrow', ep.genre));
     card.append(el('h1', 'v2-title', ep.title));
     card.append(el('p', 'v2-subtitle', ep.subtitle));
     card.append(html('p', 'v2-tagline', ep.tagline.replace(/\n/g, '<br>')));
     card.append(html('p', 'v2-blurb', ep.blurb.replace(/\n/g, '<br>')));
-    const meta = el('p', 'v2-meta', `약 ${ep.minutes}분 · 난이도 ${'★'.repeat(ep.difficulty)}${'☆'.repeat(5 - ep.difficulty)} · 자료 ${docIds.filter((x) => !ep.docs[x].locked).length}장 · 1인`);
+    const docN = docIds.filter((x) => !ep.docs[x].locked).length;
+    const started = S.visited.length > 0 || S.solved.length > 0;
+    const fact = (k, v, of) => { const d = el('div'); const dd = el('dd', '', v); if (of) dd.append(' ', el('i', '', of)); d.append(el('dt', '', k), dd); return d; };
+    const meta = el('dl', 'v2-facts');
+    meta.append(fact('난이도', String(ep.difficulty), '/ 5'), fact('시간', `약 ${ep.minutes}분`), started ? fact('읽은 자료', String(S.read.filter((d) => openDocs().includes(d)).length), `/ ${docN}`) : fact('자료', `${docN}장`));
     card.append(meta);
     const row = el('div', 'v2-row');
-    const started = S.visited.length > 0 || S.solved.length > 0;
     if (started) row.append(btn('v2-primary', '이어서 하기', () => { S.screen = 'play'; save(); render(); }));
     row.append(btn(started ? 'v2-secondary' : 'v2-primary', '처음부터 하기', () => { if (started && !confirm('지금까지의 진행을 지우고 처음부터 할까요?')) return; S = fresh(); S.screen = 'opening'; S.started = true; save(); render(); }));
     card.append(row);
-    card.append(el('p', 'v2-fine', store.mode === 'memory' ? '가상의 이야기 · 이 브라우저는 저장이 막혀 있어 창을 닫으면 진행이 사라져요 아래 진행 코드로 옮겨 둘 수 있어요' : '가상의 이야기 · 진행은 이 브라우저에 저장됩니다'));
+    card.append(el('p', 'v2-fine', store.mode === 'memory' ? '가상의 이야기입니다. 이 브라우저는 저장이 막혀 있어 창을 닫으면 진행이 사라져요. 아래 진행 코드로 옮겨 둘 수 있어요.' : '가상의 이야기입니다. 진행은 이 브라우저에 저장됩니다.'));
     card.append(transfer(started));
     sec.append(card);
     return sec;
@@ -186,13 +197,13 @@ async function main() {
     const status = el('p', 'v2-transfer-status'); status.setAttribute('role', 'status');
     const say = (m, bad) => { status.textContent = m; status.classList.toggle('wrong', !!bad); };
     if (started) {
-      body.append(el('p', 'v2-transfer-help', '지금 진행을 코드로 옮겨 다른 기기나 앱의 이 편 처음 화면에 붙여 넣으면 이어서 할 수 있어요'));
+      body.append(el('p', 'v2-transfer-help', '지금 진행을 코드로 옮겨 다른 기기나 앱의 이 편 처음 화면에 붙여 넣으면 이어서 할 수 있어요.'));
       const out = el('input', 'v2-transfer-code'); out.type = 'text'; out.readOnly = true; out.setAttribute('aria-label', '내 진행 코드'); out.spellcheck = false;
-      const copy = btn('v2-secondary', '코드 복사', async () => { if (!out.value) return; say(await copyText(out.value, out) ? '복사했어요 다른 기기에서 붙여 넣어 주세요' : '코드 칸을 길게 눌러 직접 복사해 주세요'); });
+      const copy = btn('v2-secondary', '코드 복사', async () => { if (!out.value) return; say(await copyText(out.value, out) ? '복사했어요. 다른 기기에서 붙여 넣어 주세요.' : '코드 칸을 길게 눌러 직접 복사해 주세요.'); });
       copy.disabled = true;
       const line = el('div', 'v2-transfer-line'); line.append(out, copy);
       body.append(line);
-      box.addEventListener('toggle', async () => { if (!box.open || out.value) return; try { out.value = await encodeCode(ep.id, S); copy.disabled = false; } catch { say('코드를 만들지 못했어요 잠시 뒤 다시 열어 주세요', true); } });
+      box.addEventListener('toggle', async () => { if (!box.open || out.value) return; try { out.value = await encodeCode(ep.id, S); copy.disabled = false; } catch { say('코드를 만들지 못했어요. 잠시 뒤 다시 열어 주세요.', true); } });
     }
     const inp = el('input', 'v2-transfer-code'); inp.type = 'text'; inp.placeholder = '받은 코드 붙여 넣기'; inp.setAttribute('aria-label', '받은 진행 코드'); inp.spellcheck = false; inp.autocomplete = 'off'; inp.autocapitalize = 'off';
     const load = btn('v2-secondary', '이 코드로 이어하기', async () => {
@@ -200,7 +211,7 @@ async function main() {
       if (r.error) { say(r.error, true); return; }
       if (started && !confirm('이 기기의 지금 진행을 코드의 진행으로 바꿀까요?')) return;
       S = tidy(r.state); S.screen = 'intro'; save(); render();
-      note('진행을 불러왔어요 이어서 하기를 눌러 주세요', 5000);
+      note('진행을 불러왔어요. 이어서 하기를 눌러 주세요.', 5000);
     });
     inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') load.click(); });
     const line2 = el('div', 'v2-transfer-line'); line2.append(inp, load);
@@ -218,7 +229,7 @@ async function main() {
     box.append(el('p', 'v2-eyebrow', ep.opening.eyebrow));
     const paras = ep.opening.paragraphs.map((p) => el('p', 'v2-line', p));
     paras.forEach((p) => box.append(p));
-    const go = btn('v2-primary v2-cine-go', ep.opening.cta + ' →', () => { S.screen = ep.intake && !S.profile ? 'intake' : 'play'; save(); render(); window.scrollTo({ top: 0 }); });
+    const go = btn('v2-primary v2-cine-go', ep.opening.cta, () => { S.screen = ep.intake && !S.profile ? 'intake' : 'play'; save(); render(); window.scrollTo({ top: 0 }); });
     const next = btn('v2-cine-next', '다음', () => step(), '다음 문단');
     box.append(next, go);
     let k = 0;
@@ -291,7 +302,7 @@ async function main() {
       const done = h.kind === 'doc' ? S.read.includes(h.doc) : h.kind === 'device' ? S.solved.includes(h.device) : h.kind === 'travel' ? S.visited.includes(h.to) : false;
       if (h.auto) h.label = josa(h.label.replace('(으)로 가기', ''), '으로', '로') + ' 가기';
       // 새로 열린 장소로 가는 길은 눈에 보이는 버튼으로, 나머지는 그림 속 물건 자리에 보이지 않는 누름 자리로
-      if (h.auto) { const b = btn('v2-hotspot travel go', '', () => act(h), h.label); b.append(el('span', 'v2-hotspot-label', h.label + ' →')); travelRow.append(b); return; }
+      if (h.auto) { const b = btn('v2-hotspot travel go', '', () => act(h), h.label); b.append(el('span', 'v2-hotspot-label', h.label)); travelRow.append(b); return; }
       const b = btn('v2-hotspot' + (done ? ' done' : '') + (h.kind === 'device' ? ' device' : '') + (h.kind === 'travel' ? ' travel' : '') + (h.y > 76 ? ' above' : ''), '', () => act(h, b), h.label);
       b.style.left = h.x + '%'; b.style.top = h.y + '%';
       if (h.r) b.style.setProperty('--hit', h.r + '%');
@@ -371,7 +382,7 @@ async function main() {
     scroller.addEventListener('scroll', () => { S.pan = S.pan || {}; S.pan[scene.id] = Math.round(scroller.scrollLeft); S.panSig = S.panSig || {}; S.panSig[scene.id] = visSig; }, { passive: true });
     // 마지막 장치를 풀었는데 아직 엔딩에 안 갔으면, 어떤 경로로 돌아왔든 엔딩 버튼을 계속 보여 준다
     const endDev = Object.values(ep.devices).find((dv, i) => dv.reveal?.ending && S.solved.includes(Object.keys(ep.devices)[i]));
-    if (endDev && !S.ended) { const eb = btn('v2-primary v2-endgo', (endDev.reveal.endingLabel || '이야기의 끝으로') + ' →', () => { S.screen = 'ending'; S.ended = true; save(); render(); window.scrollTo({ top: 0 }); }); sec.append(eb); if (!S.endShown) { S.endShown = true; save(); setTimeout(() => { const r = eb.getBoundingClientRect(); if (r.bottom > innerHeight) eb.scrollIntoView({ block: 'end', behavior: 'smooth' }); }, 400); } }
+    if (endDev && !S.ended) { const eb = btn('v2-primary v2-endgo', (endDev.reveal.endingLabel || '이야기의 끝으로'), () => { S.screen = 'ending'; S.ended = true; save(); render(); window.scrollTo({ top: 0 }); }); sec.append(eb); if (!S.endShown) { S.endShown = true; save(); setTimeout(() => { const r = eb.getBoundingClientRect(); if (r.bottom > innerHeight) eb.scrollIntoView({ block: 'end', behavior: 'smooth' }); }, 400); } }
     // 아래: 의견 · 처음 화면 (게임 화면을 가리지 않게 작게)
     const bar = el('div', 'v2-foot');
     bar.append(btn('v2-foot-btn', '의견 남기기', () => openFeedback()), btn('v2-foot-btn', '처음 화면', () => { S.screen = 'intro'; save(); render(); }));
@@ -479,14 +490,14 @@ async function main() {
           if (tier < maxTier) {
             const b = btn('v2-dhint-btn' + (tier === 2 ? ' last' : ''), ['힌트 받기', '풀이 방향 받기', '정답 보기'][tier], () => { if (tier === 2 && !b.dataset.sure) { b.dataset.sure = '1'; b.textContent = '정말 정답을 볼까요? 한 번 더 누르기'; return; } S.hints[did] = tier + 1; save(); drawHint(); keepAbove(hb.lastElementChild?.previousElementSibling || hb.lastElementChild, hb.lastElementChild); });
             hb.append(b);
-          } else if (hs.length < 3) hb.append(el('p', 'v2-dhint-note', '이 편은 정답 힌트가 없습니다 여기까지가 전부입니다'));
+          } else if (hs.length < 3) hb.append(el('p', 'v2-dhint-note', '이 편은 정답 힌트가 없습니다. 여기까지가 전부입니다.'));
         };
         drawHint();
         hintBlock = hb;
       }
     }
     node.append(head);
-    if (solved && dev.reveal?.ending && !S.ended) node.append(btn('v2-primary', (dev.reveal.endingLabel || '이야기의 끝으로') + ' →', () => { S.screen = 'ending'; S.ended = true; save(); closeDialog(); }));
+    if (solved && dev.reveal?.ending && !S.ended) node.append(btn('v2-primary', (dev.reveal.endingLabel || '이야기의 끝으로'), () => { S.screen = 'ending'; S.ended = true; save(); closeDialog(); }));
     const body = el('div', 'v2-device-body');
     const status = el('p', 'v2-status'); status.setAttribute('role', 'status');
     const ctx = { d, S, el, save: () => { save(); status.textContent = ''; status.classList.remove('wrong'); draw(); }, status: (m) => { status.textContent = m; if (m) { try { keepAbove(status, actions); } catch { keepAbove(status); } } }, keepAbove: (a, b) => keepAbove(a, b) };
@@ -571,8 +582,8 @@ async function main() {
     const acts = el('div', 'v2-reveal-actions');
     const finish = () => { if (target && S.scene !== target.id) { S.scene = target.id; save(); window.scrollTo({ top: 0 }); } render(); };
     if (dev.reveal.unlockDoc && ep.docs[dev.reveal.unlockDoc]) { S.found = S.found || []; if (!S.found.includes(dev.reveal.unlockDoc)) S.found.push(dev.reveal.unlockDoc); save(); acts.append(btn('v2-secondary', ep.docs[dev.reveal.unlockDoc].title + ' 보기', () => openDoc(dev.reveal.unlockDoc, { from: { label: '돌아가기', fn: () => openDialog(node, { label: dev.reveal.title, onClose: finish }), onClose: finish } }))); }
-    if (dev.reveal.ending) acts.append(btn('v2-primary', (dev.reveal.endingLabel || '이야기의 끝으로') + ' →', () => { S.screen = 'ending'; S.ended = true; save(); closeDialog(); }));
-    else if (target) acts.append(btn('v2-primary', josa(target.name, '으로', '로') + ' →', () => { S.scene = target.id; save(); closeDialog(); }));
+    if (dev.reveal.ending) acts.append(btn('v2-primary', (dev.reveal.endingLabel || '이야기의 끝으로'), () => { S.screen = 'ending'; S.ended = true; save(); closeDialog(); }));
+    else if (target) acts.append(btn('v2-primary', josa(target.name, '으로', '로'), () => { S.scene = target.id; save(); closeDialog(); }));
     else acts.append(btn('v2-primary', '계속', () => closeDialog()));
     node.append(acts);
     openDialog(node, { label: dev.reveal.title, onClose: finish });
@@ -600,8 +611,8 @@ async function main() {
         const hs = typeof dev.hints === 'function' ? dev.hints(S) : dev.hints; for (let i = 0; i < tier; i++) box.append(html('p', 'v2-hint-line', `<b>${['첫 힌트', '풀이 방향', '정답'][i]}</b> ${hs[i]}`));
         const maxTier = Math.min(3, hs.length);
         if (tier < maxTier) { const hb = btn('v2-secondary', ['첫 힌트 받기', '풀이 방향 받기', '정답 보기'][tier], () => { if (tier === 2 && !hb.dataset.sure) { hb.dataset.sure = '1'; hb.textContent = '정말 정답을 볼까요? 한 번 더 누르기'; return; } S.hints[cur] = tier + 1; save(); openHints(cur); }); box.append(hb); }
-        else if (hs.length < 3) box.append(el('p', 'v2-note', '이 편은 정답 힌트가 없습니다 여기까지가 전부입니다'));
-        else box.append(el('p', 'v2-note', '힌트를 전부 받았습니다'));
+        else if (hs.length < 3) box.append(el('p', 'v2-note', '이 편은 정답 힌트가 없습니다. 여기까지가 전부입니다.'));
+        else box.append(el('p', 'v2-note', '힌트를 전부 받았습니다.'));
       }
       node.append(box);
     }
@@ -614,14 +625,14 @@ async function main() {
     const node = el('article', 'v2-paper v2-feedback');
     node.append(el('p', 'v2-eyebrow', ep.title));
     node.append(el('h2', 'v2-doc-title', '의견 남기기'));
-    node.append(el('p', 'v2-feedback-lead', '막힌 곳, 이상한 문장, 재미없던 장치, 뭐든 좋습니다 만든 사람이 직접 읽습니다'));
+    node.append(el('p', 'v2-feedback-lead', '막힌 곳, 이상한 문장, 재미없던 장치, 뭐든 좋습니다. 만든 사람이 직접 읽습니다.'));
     const ta = el('textarea', 'v2-textarea'); ta.rows = 6; ta.maxLength = 2000; ta.placeholder = '예: 보관함 숫자를 어디서 세는지 한참 헤맸어요'; ta.setAttribute('aria-label', '의견');
     const contact = el('input', 'v2-input'); contact.type = 'text'; contact.maxLength = 120; contact.placeholder = '답장 받을 이메일 (선택)'; contact.setAttribute('aria-label', '이메일(선택)');
     const status = el('p', 'v2-status'); status.setAttribute('role', 'status');
     const send = btn('v2-primary', '보내기', async () => {
       const text = ta.value.trim();
-      if (!text) { status.textContent = '내용을 적어 주세요'; return; }
-      if (!cfg.form || !cfg.fields?.text) { status.textContent = '아직 의견함이 연결되기 전입니다 조금만 기다려 주세요'; return; }
+      if (!text) { status.textContent = '내용을 적어 주세요.'; return; }
+      if (!cfg.form || !cfg.fields?.text) { status.textContent = '아직 의견함이 연결되기 전입니다. 조금만 기다려 주세요.'; return; }
       send.disabled = true; status.textContent = '보내는 중…';
       const where = `${ep.id} / ${S.screen === 'ending' ? '엔딩' : (sceneById(S.scene)?.name || '')} / 푼 장치 ${S.solved.length}/${Object.keys(ep.devices).length}`;
       const body = new URLSearchParams();
@@ -630,8 +641,8 @@ async function main() {
       if (cfg.fields.contact && contact.value.trim()) body.set(cfg.fields.contact, contact.value.trim());
       try {
         await fetch(cfg.form, { method: 'POST', mode: 'no-cors', body });
-        status.textContent = '보냈습니다 고맙습니다'; ta.value = ''; contact.value = '';
-      } catch { status.textContent = '보내지 못했습니다 잠시 뒤 다시 눌러 주세요'; send.disabled = false; }
+        status.textContent = '보냈습니다. 고맙습니다.'; ta.value = ''; contact.value = '';
+      } catch { status.textContent = '보내지 못했습니다. 잠시 뒤 다시 눌러 주세요.'; send.disabled = false; }
     });
     node.append(ta, contact, status, send);
     openDialog(node, { label: '의견 남기기' });
@@ -662,7 +673,7 @@ async function main() {
     if (after) paper.append(el('p', 'v2-afterword', after));
     if (e.unlockDoc && ep.docs[e.unlockDoc]) paper.append(btn('v2-secondary', ep.docs[e.unlockDoc].title + ' 읽기', () => openDoc(e.unlockDoc)));
     const row = el('div', 'v2-row');
-    if (e.next) { const a = el('a', 'v2-primary', e.next.label || `다음 이야기 · ${e.next.title} →`); a.href = e.next.href; row.append(a); }
+    if (e.next) { const a = el('a', 'v2-primary', (e.next.label || `다음 이야기 · ${e.next.title}`).replace(/\s*[→↗]\s*$/, '')); a.href = e.next.href; row.append(a); }
     row.append(btn('v2-secondary', '자료 다시 보기', () => openIndex()));
     row.append(btn('v2-secondary', '의견 남기기', () => openFeedback()));
     row.append(btn('v2-secondary subtle', '처음 화면', () => { S.screen = 'intro'; save(); render(); }));
