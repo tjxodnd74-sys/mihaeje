@@ -1,0 +1,6 @@
+{"page":"scene_alley.html","total":15.0,"narrOffset":0,"m":{"zA":0,"rollA":20,"stopA":1.9,"zB":-6.6,"rollB":30,"stopB":2.2,"nookX":3.3,"nookZ":11,"rev":[9.7,12.2],"tGoB":12.25,
+"shots":[[0,"air"],[2.2,"faceA"],[3.4,"top"],[4.8,"faceB"],[5.8,"low"],[7.2,"faceA2"],[8.4,"faceB2"],[9.6,"back"],[12.2,"both"],[13.4,"faceA3"]],
+"faceA":[[0,"calm"],[1.8,"tense"],[4.8,"scared"],[7.2,"panic"],[13.4,"relief"]],
+"honks":[[4.9,5.6],[6.0,7.2],[7.5,8.2],[8.6,9.2]],
+"dood":{"cB":1.0,"cN":3.6,"me":3.9,"rv":9.9,"gone":12.6},"brandT":14.0},
+"text":{"top":"POV: 좁은 골목에서<br>마주 오는 차랑 <b>딱</b> 마주침"},"caps":[]}
