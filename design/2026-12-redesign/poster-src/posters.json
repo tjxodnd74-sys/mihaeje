@@ -1,0 +1,143 @@
+{
+ "_note": "source = gen1/<id>.png (1664x2496, 2:3). crop = [x, y, w] optional 2:3 window in source px (h = 1.5w). pos = tl|bl. theme m = 추리·미스터리 (IBM Plex Sans KR Bold), h = 감동·힐링 (Gowun Dodum), per collections.json. ink = dark text on a light calm area.",
+ "posters": [
+  {
+   "id": "garage",
+   "no": "01",
+   "theme": "m",
+   "title": [
+    "마지막",
+    "정비소"
+   ],
+   "pos": "tl"
+  },
+  {
+   "id": "apartment",
+   "no": "02",
+   "theme": "m",
+   "title": [
+    "404호의",
+    "불빛"
+   ],
+   "pos": "tl"
+  },
+  {
+   "id": "radio",
+   "no": "03",
+   "theme": "m",
+   "title": [
+    "끝나지 않은",
+    "방송"
+   ],
+   "pos": "bl"
+  },
+  {
+   "id": "station",
+   "no": "04",
+   "theme": "m",
+   "title": [
+    "세 번째",
+    "승강장"
+   ],
+   "pos": "bl",
+   "crop": [
+    472,
+    64,
+    1184
+   ]
+  },
+  {
+   "id": "letter",
+   "no": "05",
+   "theme": "m",
+   "title": [
+    "반송된",
+    "편지"
+   ],
+   "pos": "tl",
+   "crop": [
+    128,
+    0,
+    1280
+   ]
+  },
+  {
+   "id": "pet-home",
+   "no": "06",
+   "theme": "h",
+   "title": [
+    "첫 번째",
+    "보호자"
+   ],
+   "pos": "tl",
+   "flip": true,
+   "burn": [
+    0.15,
+    0.28,
+    1.0,
+    0.5
+   ],
+   "hdcolors": [
+    "paper",
+    "ink"
+   ],
+   "crop": [
+    0,
+    160,
+    1472
+   ]
+  },
+  {
+   "id": "studio",
+   "no": "07",
+   "theme": "h",
+   "title": [
+    "비가 그친",
+    "사진관"
+   ],
+   "pos": "tl"
+  },
+  {
+   "id": "laundry",
+   "no": "08",
+   "theme": "m",
+   "title": [
+    "자정의",
+    "무인 세탁소"
+   ],
+   "pos": "tl"
+  },
+  {
+   "id": "cat-invite",
+   "no": "09",
+   "theme": "h",
+   "title": [
+    "고양이의",
+    "초대장"
+   ],
+   "pos": "bl",
+   "crop": [
+    160,
+    320,
+    1344
+   ],
+   "hdink": true,
+   "burn": [
+    0.18,
+    0.8,
+    0.85,
+    0.55
+   ]
+  },
+  {
+   "id": "ohang",
+   "no": "10",
+   "theme": "h",
+   "title": [
+    "돌아오는",
+    "계절"
+   ],
+   "pos": "bl"
+  }
+ ]
+}

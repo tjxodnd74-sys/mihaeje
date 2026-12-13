@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>미해제 상영관 최종</title>
+<link rel="stylesheet" href="node_modules/@fontsource/ibm-plex-sans-kr/400.css">
+<link rel="stylesheet" href="node_modules/@fontsource/ibm-plex-sans-kr/500.css">
+<link rel="stylesheet" href="node_modules/@fontsource/ibm-plex-sans-kr/600.css">
+<link rel="stylesheet" href="node_modules/@fontsource/gowun-dodum/400.css">
+<style>
+:root{
+  --bg:#121110;          /* 중립 먹색 */
+  --ink:#F4F0E8;         /* 16.6:1 */
+  --ink-2:#BDB6AB;       /* 9.4:1  보조·메타 */
+  --lock:#8F897F;        /* 5.4:1  잠김 */
+  --bar:#3E3A36;         /* 아직 못 찾은 기록 막대 */
+  --rule:#34312D;
+  --rule-2:#57524C;      /* 눌리는 칸 테두리 */
+  --accent:#F2EEE6;      /* 앱 공통 주 버튼: 종이색 하나 */
+  --on-accent:#121110;
+  --title:'IBM Plex Sans KR';
+  --g:20px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#1b1a18;font-family:'IBM Plex Sans KR',sans-serif;color:var(--ink);
+  -webkit-font-smoothing:antialiased;word-break:keep-all;padding:40px;display:flex;gap:40px;flex-wrap:wrap;align-items:flex-start}
+.screen{width:390px;height:844px;background:var(--bg);position:relative;overflow:hidden;
+  font-variant-numeric:tabular-nums;transition:opacity .18s ease}
+body.full .screen{height:auto;min-height:844px}
+.scroll{padding-bottom:96px}
+.p-studio{--title:'Gowun Dodum'}
+
+.sb{height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;font-size:14px;font-weight:500}
+.sb i{display:block;width:22px;height:11px;border:1px solid var(--ink-2);position:relative}
+.sb i:after{content:"";position:absolute;left:1px;top:1px;bottom:1px;width:14px;background:var(--ink)}
+.top{height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 var(--g)}
+.top .d{font-size:14px;color:var(--ink-2)}
+.back{font-size:16px;display:flex;align-items:center;gap:8px}
+.back:before{content:"";width:10px;height:10px;border-left:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);transform:rotate(45deg);margin-left:3px}
+
+.poster{display:block;object-fit:cover}
+.meta{font-size:14px;color:var(--ink-2);display:flex;gap:10px;align-items:baseline;line-height:1.4}
+.meta .rt{margin-left:auto}
+.h1{font-weight:600;font-size:35px;line-height:1.15;letter-spacing:-.025em}
+.sh{display:flex;align-items:baseline;justify-content:space-between;padding:0 var(--g)}
+.sh h2{font-size:19px;font-weight:600}
+.sh .r{font-size:14px;color:var(--ink-2)}
+.rule{height:1px;background:var(--rule);margin:0 var(--g)}
+.body{font-size:16px;line-height:1.65;color:var(--ink-2)}
+.btn{height:54px;background:var(--accent);color:var(--on-accent);font-size:17px;font-weight:600;
+  display:flex;align-items:center;justify-content:center;border-radius:2px}
+.bl{display:inline-block;height:.8em;background:var(--bar);vertical-align:-.05em}
+
+.tabs{position:absolute;left:0;right:0;bottom:0;height:74px;background:var(--bg);border-top:1px solid var(--rule);display:flex;padding:0 8px}
+.tabs span{flex:1;text-align:center;padding-top:13px;font-size:15px;color:var(--ink-2);position:relative}
+.tabs span.on{color:var(--ink);font-weight:600}
+.tabs span.on:before{content:"";position:absolute;top:-1px;left:50%;width:32px;margin-left:-16px;height:2px;background:var(--ink)}
+.gbar{position:absolute;bottom:8px;left:50%;width:108px;margin-left:-54px;height:4px;border-radius:2px;background:var(--lock)}
+
+/* ① 홈 */
+#s1 .poster{width:350px;height:404px;margin:4px var(--g) 0;object-position:50% 100%}
+.cont{padding:14px var(--g) 0}
+.cont .meta{color:var(--ink)}
+.cont .meta b{font-weight:600}
+.cont .meta span{color:var(--ink-2)}
+.cont .btn{margin-top:12px}
+.daily{display:grid;grid-template-columns:auto 1fr;column-gap:16px;padding:10px var(--g) 0;align-items:end}
+.daily .date{font-size:44px;font-weight:600;line-height:.95;letter-spacing:-.035em}
+.daily .dw{font-size:15px;color:var(--ink-2);line-height:1.45}
+.daily .dw b{display:block;color:var(--ink);font-weight:600;font-size:18px}
+.lv{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:12px var(--g) 0}
+.lv div{min-height:60px;border:1px solid var(--rule-2);padding:8px 9px;white-space:nowrap}
+.lv b{display:block;font-size:17px;font-weight:600}
+.lv small{font-size:13px;color:var(--ink-2)}
+.lv .done{border-color:var(--rule)}
+.lv .done b{color:var(--ink-2);font-weight:500}
+.row{display:flex;gap:12px;overflow:hidden;padding:14px 0 0 var(--g)}
+.row figure{flex:0 0 120px}
+.row img{width:120px;height:180px;object-fit:cover;display:block;border-radius:1px}
+.row figcaption{font-size:13px;line-height:1.4;color:var(--ink-2);margin-top:8px}
+.row .x img{filter:grayscale(1) brightness(.42)}
+.row .x figcaption{color:var(--lock)}
+.ace{padding:14px var(--g) 0}
+.ace b{font-size:18px;font-weight:600;display:block}
+.ace p{font-size:16px;color:var(--ink-2);line-height:1.55;margin-top:4px}
+.ace small{display:block;font-size:14px;color:var(--ink);margin-top:8px}
+
+/* ②③ 상세 */
+.dt .poster{width:390px;height:520px;object-position:50% 0}  /* 제목이 위에 있는 포스터: 아래쪽 사진만 조금 잘림 */
+.dt .head{padding:18px var(--g) 0}
+.dt .t{font-family:var(--title);font-size:25px;font-weight:600;line-height:1.2;letter-spacing:-.02em;margin-top:6px}
+.p-studio .dt-t{font-weight:400}
+.dt .head .body{margin-top:8px}
+.facts{display:grid;grid-template-columns:1fr 1fr 1fr;margin:20px var(--g) 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.facts div{padding:10px 0 11px 14px;border-left:1px solid var(--rule)}
+.facts div:first-child{border-left:0;padding-left:0}
+.facts small{display:block;font-size:13px;color:var(--ink-2)}
+.facts b{font-size:19px;font-weight:600}
+.facts b i{font-style:normal;color:var(--ink-2);font-weight:400;font-size:15px}
+.log{padding:0 var(--g)}
+.log li{list-style:none;display:grid;grid-template-columns:34px 1fr auto;align-items:baseline;padding:14px 0;border-top:1px solid var(--rule);font-size:18px;line-height:1.35}
+.log li:first-child{border-top:0}
+.log .n{font-size:14px;color:var(--ink-2)}
+.log .s{font-size:14px;color:var(--ink-2)}
+.log .s.conf{color:var(--ink);font-weight:600;font-size:15px}
+.log li.off,.log li.off .n{color:var(--lock)}
+.cta{position:absolute;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--rule);padding:12px var(--g) 26px}
+.solved{color:var(--ink);font-weight:600}
+
+/* ④ 문제집 */
+.ph{padding:16px var(--g) 0}
+.ph .rw{display:flex;justify-content:space-between;align-items:baseline}
+.ph .r{font-size:15px;color:var(--ink-2)}
+.ph .r b{color:var(--ink);font-weight:600;font-size:18px}
+.ph .body{margin-top:10px}
+.toc{margin:18px var(--g) 0}
+.toc .hd,.toc .tr{display:grid;grid-template-columns:repeat(3,1fr)}
+.toc .hd{border-bottom:1px solid var(--rule-2);padding-bottom:10px}
+.toc .hd div{font-size:17px;font-weight:600}
+.toc .hd div small{display:block;font-weight:400;font-size:13px;color:var(--ink-2);margin-top:1px}
+.toc .hd div+div{padding-left:12px;border-left:1px solid var(--rule)}
+.toc .tr{border-bottom:1px solid var(--rule)}
+.toc .tr div{height:46px;display:flex;align-items:center;gap:8px;font-size:18px;color:var(--lock);position:relative}
+.toc .tr div+div{padding-left:12px;border-left:1px solid var(--rule)}
+.toc .tr div.y{color:var(--ink);font-weight:600}
+.toc .tr div small{font-size:14px;font-weight:400;color:var(--ink-2)}
+.toc .tr div.nx{color:var(--ink);font-weight:600;padding-left:12px}
+.toc .tr div+div.nx{padding-left:22px}
+.toc .tr div.nx:after{content:"";position:absolute;inset:4px 6px 4px 2px;border:1.5px solid var(--ink)}
+.toc .tr div+div.nx:after{left:8px}
+.toc .tr div.nx small{color:var(--ink);font-weight:500}
+
+/* ⑤ 사건 파일 */
+.fh{padding:16px var(--g) 0}
+.stats{display:grid;grid-template-columns:1fr 1fr;margin:14px var(--g) 0;border-top:1px solid var(--rule)}
+.stats div{padding:12px 0 0 16px;border-left:1px solid var(--rule)}
+.stats div:first-child{border-left:0;padding-left:0}
+.stats small{display:block;font-size:14px;color:var(--ink-2)}
+.stats b{font-size:28px;font-weight:600;letter-spacing:-.02em}
+.ledger{padding:0 var(--g);margin-top:6px}
+.ledger li{list-style:none;display:grid;grid-template-columns:44px 1fr;column-gap:16px;padding:11px 0;border-top:1px solid var(--rule);align-items:center}
+.ledger li:first-child{border-top:0}
+.ledger img{width:44px;height:66px;object-fit:cover;display:block}
+.ledger li.x img{filter:grayscale(1) brightness(.42)}
+.ledger .tt{font-size:18px;font-weight:500;line-height:1.35}
+.ledger .no{font-size:14px;color:var(--ink-2);font-weight:400;margin-right:10px}
+.ledger li.x .no{color:var(--lock)}
+.ledger .l2{font-size:14px;color:var(--ink-2);margin-top:4px}
+.ledger li.x .tt,.ledger li.x .l2{color:var(--lock)}
+</style>
+</head>
+<body>
+
+<!-- ① 홈 -->
+<section class="screen" id="s1"><div class="scroll">
+  <div class="sb"><span>9:41</span><i></i></div>
+  <img class="poster" src="img/p3/station-1080.webp" alt="세 번째 승강장 포스터">
+  <div class="cont">
+    <div class="meta"><b>단서 5 / 11</b><span>어제 23:40에 멈췄어요</span></div>
+    <div class="btn">이어서 하기</div>
+  </div>
+  <div style="height:18px"></div><div class="rule"></div><div style="height:14px"></div>
+  <div class="sh"><h2>오늘의 자물쇠</h2><span class="r">연속 12일째</span></div>
+  <div class="daily">
+    <div class="date">12.12</div>
+    <div class="dw"><b>금고 다이얼</b>딸깍 소리로 숫자 찾기</div>
+  </div>
+  <div class="lv">
+    <div class="done"><b>초급</b><small>08:12 풀었어요</small></div>
+    <div><b>중급</b><small>풀 수 있어요</small></div>
+    <div><b>고급</b><small>풀 수 있어요</small></div>
+  </div>
+  <div style="height:28px"></div><div class="rule"></div><div style="height:18px"></div>
+  <div class="sh"><h2>다른 사건</h2></div>
+  <div class="row">
+    <figure><img src="img/p3/garage-360.webp" alt=""><figcaption>진행 중<br>단서 7 / 13</figcaption></figure>
+    <figure class="x"><img src="img/p3/apartment-360.webp" alt=""><figcaption>세 번째 승강장을 끝내면 열려요.</figcaption></figure>
+    <figure><img src="img/p3/letter-360.webp" alt=""><figcaption>아직 시작 전</figcaption></figure>
+    <figure class="x"><img src="img/p3/radio-360.webp" alt=""><figcaption>마지막 정비소를 끝내면 열려요.</figcaption></figure>
+    <figure><img src="img/p3/ohang-360.webp" alt=""><figcaption>아직 시작 전</figcaption></figure>
+  </div>
+  <div style="height:28px"></div><div class="rule"></div><div style="height:18px"></div>
+  <div class="sh"><h2>고수 사건</h2><span class="r">이번 달</span></div>
+  <div class="ace">
+    <b>비에 젖은 소포</b>
+    <p>재수사에서 모은 조각으로 푸는 어려운 사건이에요.</p>
+    <small>모은 조각 3 / 5</small>
+  </div>
+</div>
+  <nav class="tabs"><span class="on">사건</span><span>문제집</span><span>기록</span></nav>
+  <div class="gbar"></div>
+</section>
+
+<!-- ② 상세 · 추리 (정비소 노랑) -->
+<section class="screen dt p-garage" id="s2"><div class="scroll">
+  <div class="sb"><span>9:41</span><i></i></div>
+  <div class="top"><span class="back">사건</span></div>
+  <img class="poster" src="img/p3/garage-1080.webp" alt="마지막 정비소 포스터">
+  <div class="head">
+    <div class="meta"><span>추리 · 알리바이</span><span class="rt">약 55분</span></div>
+    <p class="body">폐업 전날 밤 사라진 고객의 SD카드. 시계가 틀린 블랙박스와 끊긴 면담 영상을 대조합니다.</p>
+  </div>
+  <div class="facts">
+    <div><small>난이도</small><b>4 <i>/ 5</i></b></div>
+    <div><small>찾은 단서</small><b>7 <i>/ 13</i></b></div>
+    <div><small>확정한 단서</small><b>2</b></div>
+  </div>
+  <div style="height:22px"></div>
+  <div class="sh"><h2>사건 기록</h2><span class="r">찾은 날</span></div>
+  <div style="height:4px"></div>
+  <ul class="log">
+    <li><span class="n">01</span><span>서연과 주고받은 문자</span><span class="s">12.10</span></li>
+    <li><span class="n">02</span><span>세 사람 진술</span><span class="s">12.10</span></li>
+    <li><span class="n">03</span><span>차 안의 점검 영수증</span><span class="s conf">확정</span></li>
+    <li><span class="n">04</span><span>출입 서버 화면</span><span class="s">12.11</span></li>
+    <li><span class="n">05</span><span>폐업 인계 문서</span><span class="s conf">확정</span></li>
+    <li><span class="n">06</span><span>서류함의 분실 신고서</span><span class="s">12.12</span></li>
+    <li><span class="n">07</span><span>강민호의 면담 기록</span><span class="s">12.12</span></li>
+    <li class="off"><span class="n">08</span><span>벽의 <span class="bl" style="width:3em"></span></span><span class="s"></span></li>
+  </ul>
+</div>
+  <div class="cta"><div class="btn">이어서 수사하기</div></div>
+</section>
+
+<!-- ③ 상세 · 감동 (사진관 호박색) -->
+<section class="screen dt p-studio" id="s3"><div class="scroll">
+  <div class="sb"><span>9:41</span><i></i></div>
+  <div class="top"><span class="back">사건</span></div>
+  <img class="poster" src="img/p3/studio-1080.webp" alt="비가 그친 사진관 포스터">
+  <div class="head">
+    <div class="meta"><span>사진관 · 암실 미스터리</span><span class="rt solved">해결 12.03</span></div>
+    <p class="body">스무 해 전에 맡긴 필름 한 봉투. 빛에 비춰 글씨를 읽고, 보관함을 찾고, 암실에서 인화합니다.</p>
+  </div>
+  <div class="facts">
+    <div><small>난이도</small><b>3 <i>/ 5</i></b></div>
+    <div><small>시간</small><b>약 36분</b></div>
+    <div><small>찾은 단서</small><b>9 <i>/ 9</i></b></div>
+  </div>
+  <div style="height:22px"></div>
+  <div class="sh"><h2>사건 기록</h2><span class="r">찾은 날</span></div>
+  <div style="height:4px"></div>
+  <ul class="log">
+    <li><span class="n">01</span><span>접수대의 할아버지 쪽지</span><span class="s">12.01</span></li>
+    <li><span class="n">02</span><span>접수 장부</span><span class="s">12.01</span></li>
+    <li><span class="n">03</span><span>벽의 사진들</span><span class="s">12.02</span></li>
+    <li><span class="n">04</span><span>봉투에 눌린 글씨</span><span class="s">12.02</span></li>
+    <li><span class="n">05</span><span>보관함에서 꺼낸 필름 봉투</span><span class="s">12.03</span></li>
+    <li><span class="n">06</span><span>루페로 본 필름 가장자리</span><span class="s">12.03</span></li>
+  </ul>
+</div>
+  <div class="cta"><div class="btn">이야기 다시 보기</div></div>
+</section>
+
+<!-- ④ 문제집 -->
+<section class="screen" id="s4"><div class="scroll">
+  <div class="sb"><span>9:41</span><i></i></div>
+  <div class="ph">
+    <div class="rw"><h1 class="h1">문제집</h1><span class="r"><b>31</b> 문제 풀었어요</span></div>
+    <p class="body">이야기 없이 자물쇠만 푸는 문제예요. 한 문제를 풀면 다음 문제가 열려요.</p>
+  </div>
+  <div class="toc">
+    <div class="hd"><div>초급<small>16 / 30</small></div><div>중급<small>10 / 30</small></div><div>고급<small>5 / 30</small></div></div>
+    <div id="rows"></div>
+  </div>
+</div>
+  <nav class="tabs"><span>사건</span><span class="on">문제집</span><span>기록</span></nav>
+  <div class="gbar"></div>
+</section>
+
+<!-- ⑤ 사건 파일 -->
+<section class="screen" id="s5"><div class="scroll">
+  <div class="sb"><span>9:41</span><i></i></div>
+  <div class="fh"><h1 class="h1">사건 파일</h1></div>
+  <div class="stats">
+    <div><small>해결한 이야기</small><b>4</b></div>
+    <div><small>찾은 증거품</small><b>23</b></div>
+  </div>
+  <div style="height:20px"></div>
+  <div class="sh"><h2>이야기</h2><span class="r">번호순</span></div>
+  <div style="height:4px"></div>
+  <ul class="ledger">
+    <li><img src="img/p3/garage-360.webp" alt=""><div><div class="tt"><span class="no">01</span>마지막 정비소</div><div class="l2">진행 중 · 단서 7 / 13</div></div></li>
+    <li class="x"><img src="img/p3/apartment-360.webp" alt=""><div><div class="tt"><span class="no">02</span>404호의 불빛</div><div class="l2">세 번째 승강장을 끝내면 열려요.</div></div></li>
+    <li class="x"><img src="img/p3/radio-360.webp" alt=""><div><div class="tt"><span class="no">03</span>끝나지 않은 방송</div><div class="l2">마지막 정비소를 끝내면 열려요.</div></div></li>
+    <li><img src="img/p3/station-360.webp" alt=""><div><div class="tt"><span class="no">04</span>세 번째 승강장</div><div class="l2">진행 중 · 단서 5 / 11</div></div></li>
+    <li><img src="img/p3/letter-360.webp" alt=""><div><div class="tt"><span class="no">05</span>반송된 편지</div><div class="l2">아직 시작 전</div></div></li>
+    <li><img src="img/p3/pet-home-360.webp" alt=""><div><div class="tt"><span class="no">06</span>첫 번째 보호자</div><div class="l2"><span class="solved">해결 12.08</span>　증거품 5 / 5</div></div></li>
+    <li><img src="img/p3/studio-360.webp" alt=""><div><div class="tt"><span class="no">07</span>비가 그친 사진관</div><div class="l2"><span class="solved">해결 12.03</span>　증거품 4 / 6</div></div></li>
+    <li><img src="img/p3/laundry-360.webp" alt=""><div><div class="tt"><span class="no">08</span>자정의 무인 세탁소</div><div class="l2"><span class="solved">해결 11.26</span>　증거품 6 / 8</div></div></li>
+    <li><img src="img/p3/cat-invite-360.webp" alt=""><div><div class="tt"><span class="no">09</span>고양이의 초대장</div><div class="l2"><span class="solved">해결 11.21</span>　증거품 4 / 4</div></div></li>
+    <li><img src="img/p3/ohang-360.webp" alt=""><div><div class="tt"><span class="no">10</span>돌아오는 계절</div><div class="l2">아직 시작 전</div></div></li>
+  </ul>
+</div>
+  <nav class="tabs"><span>사건</span><span>문제집</span><span class="on">기록</span></nav>
+  <div class="gbar"></div>
+</section>
+
+<script>
+const solved=[16,10,5];
+const hint={0:[7,12],1:[4],2:[]};
+const dates=['11.14','11.15','11.15','11.16','11.18','11.19','11.20','11.21','11.22','11.24','11.25','11.26','11.28','11.30','12.02','12.03','12.05','12.07','12.09','12.11'];
+let h='';
+for(let r=1;r<=30;r++){
+  h+='<div class="tr">';
+  for(let c=0;c<3;c++){
+    const n=String(r).padStart(2,'0'), k=solved[c], off=[0,6,13][c];
+    if(r<=k){
+      const d=dates[Math.min(dates.length-1,(r-1)+off)], hh=hint[c].includes(r);
+      h+=`<div class="y">${n}<small>${hh?'힌트':d}</small></div>`;
+    }else if(r===k+1){
+      h+=`<div class="nx">${n}<small>다음</small></div>`;
+    }else{
+      h+=`<div>${n}</div>`;
+    }
+  }
+  h+='</div>';
+}
+document.getElementById('rows').innerHTML=h;
+</script>
+</body>
+</html>
