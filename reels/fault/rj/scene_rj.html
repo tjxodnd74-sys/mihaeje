@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:P;src:url(Pretendard-Black.woff2) format("woff2");font-weight:900}
+@font-face{font-family:P;src:url(Pretendard-ExtraBold.woff2) format("woff2");font-weight:800}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#222;font-family:P,sans-serif;color:#fff;word-break:keep-all}
+canvas{position:absolute;inset:0}
+em{font-style:normal;color:#ffe14a}
+#div{position:absolute;left:0;right:0;top:952px;height:16px;background:#111;box-shadow:0 0 0 3px #ffe14a}
+.lab{position:absolute;left:28px;font-size:34px;font-weight:900;padding:6px 18px;border-radius:12px;border:4px solid #000;background:#fff;color:#000;letter-spacing:-.02em}
+#labT{top:120px}#labB{top:990px;background:#ffe14a}
+#top{position:absolute;left:0;right:0;top:190px;text-align:center;font-size:84px;line-height:1.12;font-weight:900;letter-spacing:-.04em;-webkit-text-stroke:14px #000;paint-order:stroke fill;text-shadow:0 8px 24px rgba(0,0,0,.45)}
+#steps{position:absolute;right:28px;top:116px;display:flex;gap:10px;opacity:0}
+#steps div{width:56px;height:56px;border-radius:50%;border:5px solid #000;background:rgba(20,24,30,.85);color:#8a909a;font-size:34px;font-weight:900;display:flex;align-items:center;justify-content:center}
+#steps div.on{background:#ffe14a;color:#000;transform:scale(1.15)}
+#steps div.done{background:#22e06b;color:#000}
+#box{position:absolute;left:50%;top:960px;transform:translate(-50%,-50%);background:#0b0d11;border:6px solid #ffe14a;border-radius:26px;box-shadow:0 12px 30px rgba(0,0,0,.5);opacity:0;white-space:nowrap}
+#cap{font-size:54px;font-weight:800;letter-spacing:-.03em;padding:12px 30px;color:#fff}
+.tag{position:absolute;font-weight:900;font-size:44px;padding:6px 20px;border-radius:14px;border:5px solid #000;color:#000;white-space:nowrap;transform:translate(-50%,-50%);display:none;box-shadow:0 8px 20px rgba(0,0,0,.4)}
+.ring{position:absolute;width:150px;height:150px;border-radius:50%;border:7px dashed #ffe14a;transform:translate(-50%,-50%);display:none}
+#big{position:absolute;font-size:120px;font-weight:900;color:#22e06b;-webkit-text-stroke:14px #000;paint-order:stroke fill;transform:translate(-50%,-50%);display:none;white-space:nowrap}
+#dim{position:absolute;inset:0;background:#0b0e13;opacity:0}
+#clear{position:absolute;left:0;right:0;top:330px;display:flex;flex-direction:column;align-items:center;opacity:0}
+#clear h1{font-size:64px;font-weight:900;color:#000;background:#ffe14a;border:6px solid #000;border-radius:18px;padding:6px 30px;transform:rotate(-2deg)}
+#clear h2{font-size:104px;font-weight:900;margin-top:30px;letter-spacing:-.04em;-webkit-text-stroke:12px #000;paint-order:stroke fill}
+#list{margin-top:60px;display:flex;flex-direction:column;gap:34px}
+#list div{display:flex;align-items:center;gap:28px;font-size:66px;font-weight:900;letter-spacing:-.04em;opacity:0}
+#list s{text-decoration:none;width:92px;height:92px;border-radius:50%;background:#ffe14a;color:#000;display:flex;align-items:center;justify-content:center;font-size:58px;flex:none;border:6px solid #000}
+#save{position:absolute;left:50%;top:1300px;transform:translate(-50%,-50%);font-size:58px;font-weight:900;color:#22e06b;border:8px solid #22e06b;border-radius:22px;padding:6px 34px;opacity:0;white-space:nowrap}
+#brand{position:absolute;left:0;right:0;top:1420px;text-align:center;font-size:40px;font-weight:900;color:#fff;opacity:0}
+</style>
+<script type="importmap">{"imports":{"three":"./three/build/three.module.js","three/addons/":"./three/examples/jsm/"}}</script>
+</head><body>
+<div id="div"></div>
+<div id="labT" class="lab">🚘 운전석에서</div>
+<div id="labB" class="lab">⬆ 위에서</div>
+<div id="top"></div>
+<div id="steps"><div>1</div><div>2</div><div>3</div></div>
+<div id="tQ" class="tag" style="background:#ff3b3b;color:#fff;font-size:56px">? cm</div>
+<div id="tBot" class="tag" style="background:#fff">물병</div>
+<div id="tDist" class="tag" style="background:#ffe14a;font-size:50px">0m</div>
+<div id="tSee" class="tag" style="background:#22e06b;font-size:54px">보인다! 멈춤</div>
+<div id="tStk" class="tag" style="background:#ffe14a">스티커</div>
+<div id="tLine" class="tag" style="background:#22e06b">오른쪽 바퀴 선</div>
+<div id="tGap" class="tag" style="background:#22e06b;font-size:54px">30cm ✓</div>
+<div id="tOK" class="tag" style="background:#22e06b">스티커보다 오른쪽 = 안 닿음</div>
+<div id="tOn" class="tag" style="background:#ff3b3b;color:#fff">스티커에 겹침 = 바퀴가 선 위</div>
+<div id="tOn2" class="tag" style="background:#ff3b3b;color:#fff;font-size:54px">0cm</div>
+<div id="tPole" class="tag" style="background:#22e06b;font-size:38px">전봇대 ✓</div><div id="tCar" class="tag" style="background:#fff;font-size:30px">이 차 기준</div>
+<div id="ringT" class="ring"></div><div id="ringB" class="ring" style="border-color:#22e06b;width:120px;height:120px"></div>
+<div id="big"></div>
+<div id="box"><div id="cap"></div></div>
+<div id="dim"></div>
+<div id="clear"><h1>오른쪽 차폭 감</h1><h2>물병 1개로</h2>
+  <div id="list"><div><s>1</s><span>앞바퀴 앞에 <em>물병</em></span></div><div><s>2</s><span>뒤로 빼다 <em>보이면</em> 멈춤</span></div><div><s>3</s><span>그 자리 <em>스티커</em></span></div></div></div>
+<div id="save">✓ 기준점 저장 완료</div>
+<div id="brand">로드로그 · 매일 운전 상식 1개</div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const S = window.SPEC, NO = S.narrOffset, X = S.text, M = S.m;
+const W = 1080, H = 1920, HH = 960;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.setScissorTest(true); renderer.autoClear = true;
+document.body.insertBefore(renderer.domElement, document.body.firstChild);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0xa9cdea); scene.fog = new THREE.Fog(0xa9cdea, 60, 160);
+const camA = new THREE.PerspectiveCamera(62, W / HH, 0.05, 300); // top half (driver / outside)
+const camB = new THREE.PerspectiveCamera(34, W / HH, 0.1, 300);  // bottom half (top-down)
+camA.layers.enable(2); camB.layers.enable(1); camA.layers.disable(1);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x777766, 1.7));
+const sun = new THREE.DirectionalLight(0xffffff, 2.0); sun.position.set(-10, 30, 6); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30 }); scene.add(sun); scene.add(sun.target);
+const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, ...o });
+const add = (m, layer) => { if (layer) { m.layers.set(layer); m.traverse(o => o.layers.set(layer)); } scene.add(m); return m; };
+const box = (w, h, d, c, x, y, z, layer) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(c)); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; return add(m, layer); };
+const plane = (w, h, c, x, z, y = 0, basic = false, layer) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), basic ? new THREE.MeshBasicMaterial({ color: c, transparent: true, depthWrite: false }) : mat(c)); m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); m.receiveShadow = !basic; return add(m, layer); };
+// ---- world: alley road running north (-z). car path x = 0. right curb at x = 1.45
+plane(300, 300, 0x8a9a7a, 0, -60);
+plane(5.6, 300, 0x4a4f56, -0.4, -60, 0.01);
+box(1.6, 0.16, 300, 0xc9c6bf, 2.25, 0.08, -60);            // right sidewalk (curb edge x=1.45)
+box(1.4, 0.16, 300, 0xc9c6bf, -3.9, 0.08, -60);            // left sidewalk
+for (let z = 20; z > -200; z -= 9) { // houses / walls both sides
+  const k = Math.abs(Math.round(z / 9)) % 4;
+  box(0.3, 1.8, 8.6, [0xe7dccb, 0xd4dbe4, 0xe9d7d1, 0xdfe6d2][k], 3.4, 0.9, z, 0);
+  box(5, 4 + k, 7, [0xf1e6d6, 0xd9e2ec, 0xeedad3, 0xe2ead6][(k + 1) % 4], 6.4, (4 + k) / 2, z, 0);
+  box(0.3, 1.8, 8.6, [0xdfe6d2, 0xe9d7d1, 0xd4dbe4, 0xe7dccb][k], -4.8, 0.9, z, 0);
+  box(5, 4 + (k + 2) % 4, 7, [0xe2ead6, 0xeedad3, 0xd9e2ec, 0xf1e6d6][k], -7.8, (4 + (k + 2) % 4) / 2, z, 0);
+}
+// poles (전봇대) on right curb
+const poles = [];
+const POLE_X = 1.2 + 0.12; // pole surface at x=1.2 -> gap 0.3 from car side 0.9
+for (const z of [-14, -44, -78]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 7, 12), mat(0x9a948a)); p.position.set(POLE_X, 3.5, z); p.castShadow = true; scene.add(p); poles.push(p); const arm = box(1.2, 0.12, 0.12, 0x6a655d, POLE_X + 0.5, 6.6, z); }
+// white painted line at wheel line (P6)
+const WL = 0.78;
+const wline = plane(0.16, 40, 0xffffff, WL, -150, 0.03);
+// wheel line guide (green) - both views
+const gLine = plane(0.22, 60, 0x22e06b, WL, -30, 0.045, true); gLine.material.opacity = 0;
+// bottle
+const BOT = new THREE.Group();
+{ const b = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.2, 16), new THREE.MeshStandardMaterial({ color: 0x8fd3ff, roughness: 0.15, transparent: true, opacity: 0.85 })); b.position.y = 0.1; b.castShadow = true;
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.04, 12), mat(0x2a7de1)); cap.position.y = 0.23; const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.045, 0.05, 12), b.material); neck.position.y = 0.225;
+  const lab = new THREE.Mesh(new THREE.CylinderGeometry(0.047, 0.047, 0.07, 16), mat(0xff3b3b)); lab.position.y = 0.11; BOT.add(b, cap, neck, lab); BOT.scale.setScalar(1.6); }
+scene.add(BOT);
+// ring marker under bottle (top view only)
+const botRing = new THREE.Mesh(new THREE.RingGeometry(0.28, 0.4, 32), new THREE.MeshBasicMaterial({ color: 0xffe14a, transparent: true, depthWrite: false })); botRing.rotation.x = -Math.PI / 2; add(botRing, 1);
+// ---- my car: Kenney sedan for outside views (layer 1 = only camB, plus outside shot uses a clone on layer 0)
+const loader = new GLTFLoader();
+const load = f => new Promise(r => loader.load('glb/' + f, g => r(g.scene)));
+const [CAR, CARo] = await Promise.all([load('sedan.glb'), load('sedan.glb')]);
+const L = 4.6, CW = 1.8;
+for (const c of [CAR, CARo]) { const bb = new THREE.Box3().setFromObject(c); const s = L / (bb.max.z - bb.min.z); const sw = CW / (bb.max.x - bb.min.x); c.scale.set(sw, s, s); c.traverse(o => { if (o.isMesh) { o.castShadow = true; o.material = o.material.clone(); const n = (o.material.name || '').toLowerCase(); if (n.includes('body') || n.includes('paint') || n.includes('car')) o.material.color.set(0xd8342c); } }); }
+const carG = new THREE.Group(); scene.add(carG); // car group: local -z forward, origin = car center on ground
+CAR.rotation.y = Math.PI; carG.add(CAR); CAR.traverse(o => o.layers.set(1));
+CARo.rotation.y = Math.PI; carG.add(CARo); CARo.traverse(o => o.layers.set(3)); // outside shot only
+// driver-view cockpit (layer 2 = camA only)
+const EYE = new THREE.Vector3(-0.37, 1.2, -0.1);
+const cock = new THREE.Group(); carG.add(cock);
+const HOOD_Y = 0.85, HOOD_Z = -2.25;
+const hoodMat = mat(0xd8342c, { roughness: 0.45, metalness: 0.2 });
+{ // hood: sloped slab from windshield base (z=-1.0,y=0.98) to front edge (z=-2.25,y=0.85)
+  const g = new THREE.BufferGeometry(); const hw = 0.86, fw = 0.78;
+  const v = [-hw, 0.98, -0.95, hw, 0.98, -0.95, fw, HOOD_Y, HOOD_Z, -fw, HOOD_Y, HOOD_Z];
+  g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setIndex([0, 2, 1, 0, 3, 2]); g.computeVertexNormals();
+  const hood = new THREE.Mesh(g, hoodMat); hood.material.side = THREE.DoubleSide; cock.add(hood);
+  const lip = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.05, 0.05), mat(0xa82822)); lip.position.set(0, HOOD_Y - 0.02, HOOD_Z); cock.add(lip);
+  // hood crease lines
+  for (const sx of [-1, 1]) { const c = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.012, 1.3), mat(0xb02a24)); c.position.set(sx * 0.45, 0.925, -1.6); c.rotation.x = -0.1; cock.add(c); }
+}
+const dash = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.12, 0.5), mat(0x1e2126, { roughness: 0.95 })); dash.position.set(0, 0.87, -0.62); cock.add(dash);
+const dashTop = 0.93, dashFront = -0.87;
+const cluster = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.1, 0.22), mat(0x15171b)); cluster.position.set(-0.54, 0.96, -0.48); cock.add(cluster);
+for (const sx of [-1, 1]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.9, 0.09), mat(0x1a1c20)); p.position.set(sx * 0.82, 1.38, -0.78); p.rotation.x = -0.55; p.rotation.z = sx * 0.04; cock.add(p); }
+const roofEdge = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.08, 0.2), mat(0x1a1c20)); roofEdge.position.set(0, 1.72, -0.45); cock.add(roofEdge);
+const wheelS = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.028, 10, 30, Math.PI), mat(0x111214)); wheelS.position.set(-0.37, 0.80, -0.36); wheelS.rotation.x = -0.25; cock.add(wheelS);
+// sticker on dash
+const stk = new THREE.Mesh(new THREE.CircleGeometry(0.032, 24), new THREE.MeshBasicMaterial({ color: 0xffe14a, side: THREE.DoubleSide })); stk.rotation.x = -Math.PI / 2 + 1.0; cock.add(stk);
+const stkB = new THREE.Mesh(new THREE.CircleGeometry(0.12, 24), new THREE.MeshBasicMaterial({ color: 0xffe14a })); stkB.rotation.x = -Math.PI / 2; carG.add(stkB); // top-view marker
+cock.traverse(o => o.layers.set(2)); stkB.layers.set(1);
+// bottle calibration geometry (car-local): bottle at x=WL, z0 = -2.3-0.18 when car at start
+const BZ0 = -2.48;
+// visibility distance: ray eye -> bottle top(y=0.3) passes hood edge
+const BTOP = 0.245 * 1.6;
+const fr = (EYE.y - HOOD_Y) / (EYE.y - BTOP); // fraction along ray at hood edge
+const DZ = (EYE.z - HOOD_Z) / fr - (EYE.z - BZ0) + 0.7; // reverse a bit past first sight
+const DIST = -(BZ0 - DZ) - 2.3; // bumper to bottle
+// sticker x: same direction as bottle, at dash front edge
+const dzB = (EYE.z - (BZ0 - DZ));
+const STKX = EYE.x + (WL - EYE.x) * (EYE.z - dashFront) / dzB;
+stk.position.set(STKX, dashTop + 0.03, dashFront + 0.05);
+// sightline (top view): from eye through sticker to far
+const slMat = new THREE.MeshBasicMaterial({ color: 0xffe14a, transparent: true, depthWrite: false });
+const sight = new THREE.Group(); carG.add(sight);
+for (let k = 0; k < 40; k++) { const d = new THREE.Mesh(new THREE.PlaneGeometry(0.09, 0.32), slMat); d.rotation.x = -Math.PI / 2; const u = k * 0.55; const dx = (WL - EYE.x) / dzB, len = Math.hypot(dx, 1); d.position.set(EYE.x + dx * u / len, 0.06, EYE.z - u / len); d.rotation.z = Math.atan(dx); sight.add(d); }
+sight.traverse(o => o.layers.set(1));
+// distance ruler bar (top view): bumper -> bottle
+const ruler = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 1), new THREE.MeshBasicMaterial({ color: 0xffe14a, transparent: true, depthWrite: false })); ruler.rotation.x = -Math.PI / 2; add(ruler, 1);
+// gap bar (car side -> pole)
+const gapBar = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.12), new THREE.MeshBasicMaterial({ color: 0x22e06b, transparent: true, depthWrite: false })); gapBar.rotation.x = -Math.PI / 2; add(gapBar, 1);
+// ---- helpers
+const ease = p => p < 0 ? 0 : p > 1 ? 1 : 1 - Math.pow(1 - p, 3);
+const smooth = p => p < 0 ? 0 : p > 1 ? 1 : p * p * (3 - 2 * p);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, u) => a + (b - a) * u;
+const $ = id => document.getElementById(id);
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const projC = (cam, y0, v) => { const p = v.clone().project(cam); return [(p.x + 1) / 2 * W, y0 + (1 - p.y) / 2 * HH, p.z]; };
+const tagAt = (id, on, xy) => { const el = $(id); el.style.display = on ? 'block' : 'none'; if (!on) return; el.style.left = xy[0] + 'px'; el.style.top = xy[1] + 'px'; };
+const pick = (arr, t) => { let r = null; for (const q of arr) if (t >= q[0]) r = q; return r; };
+const setText = (el, html, t0, t) => { if (html == null) { el.style.opacity = 0; el.dataset.h = ''; return; } if (el.dataset.h !== html) { el.innerHTML = html; el.dataset.h = html; } const u = t - t0; el.style.opacity = clamp(u / 0.08); el.style.transform = `scale(${1 + 0.15 * (1 - ease(u / 0.18))})`; };
+const local = (x, y, z) => carG.localToWorld(V(x, y, z));
+window.__info = { DZ, DIST, STKX };
+const ZP = -30; // calibration spot: car center z at start of P1
+window.seek = async t => {
+  const T = M;
+  // ---------- car position
+  let cz = 0, phase = 'hook';
+  if (t < T.p1) { cz = lerp(-14 + 9, -14 - 4, t / T.p1); phase = 'hook'; }      // pass pole at -14
+  else if (t < T.p2) { cz = ZP; phase = 'p1'; }
+  else if (t < T.p4) { cz = ZP + DZ * smooth((t - T.revA) / (T.revB - T.revA)); phase = t < T.p3 ? 'p2' : 'p3'; }
+  else if (t < T.p5) { cz = ZP + DZ; phase = 'p4'; }
+  else if (t < T.p6) { cz = lerp(-24, -47.5, smooth((t - T.p5) / (T.p6 - T.p5))); phase = 'p5'; }
+  else if (t < T.p7) { cz = lerp(-150 + 22, -150 + 6, (t - T.p6) / (T.p7 - T.p6)); phase = 'p6'; }
+  else { cz = ZP + DZ; phase = 'p7'; }
+  carG.position.set(0, 0, cz);
+  // bottle
+  const botOn = t >= T.drop && t < T.p5 || phase === 'p7';
+  BOT.visible = botOn; botRing.visible = botOn && t < T.p5 + 0 && phase !== 'p6';
+  if (botOn) { const u = (t - T.drop) / 0.35; const y = phase === 'p7' ? 0 : Math.max(0, 0.8 * (1 - ease(u))) ; BOT.position.set(WL, y, ZP + BZ0); botRing.position.set(WL, 0.05, ZP + BZ0); botRing.material.opacity = 0.9; }
+  // hood morph in p7
+  let hs = 1; if (phase === 'p7') { const k = Math.floor((t - T.p7) / 0.8) % 3; hs = 1; }
+  cock.children[0].scale.set(1, hs, 1);
+  // sticker
+  const stkOn = t >= T.stk;
+  stk.visible = stkOn; stkB.visible = stkOn && phase !== 'p1';
+  const sp = stkOn ? 1 + 1.4 * (1 - ease((t - T.stk) / 0.25)) : 1; stk.scale.setScalar(sp);
+  stkB.position.set(STKX, 1.3, dashFront);
+  slMat.opacity = (t > T.stk && t < T.p7) ? clamp((t - T.stk) / 0.3) * 0.95 : 0;
+  gLine.material.opacity = (t > T.line && t < T.p7) ? clamp((t - T.line) / 0.3) * 0.75 : 0;
+  // ruler bumper->bottle (p2..p3)
+  const rOn = t > T.revA && t < T.p4 && phase !== 'p1'; ruler.visible = rOn;
+  const bumpZ = cz - 2.3, bz = ZP + BZ0, rl = Math.max(0.01, bumpZ - bz);
+  if (rOn) { ruler.scale.set(1, rl, 1); ruler.position.set(WL + 0.45, 0.07, (bumpZ + bz) / 2); }
+  // gap bar p5
+  const gOn = phase === 'p5' && Math.abs(cz - (-44)) < 2.6; gapBar.visible = gOn; if (gOn) gapBar.position.set(1.05, 0.07, -44);
+  // ---------- cameras
+  // camA: driver view (layer 0+2) or outside view (p1: layer 0+3)
+  const outside = phase === 'p1';
+  camA.layers.set(0); camA.layers.enable(outside ? 3 : 2);
+  if (outside) { const u = smooth((t - T.p1) / (T.p2 - T.p1)); const c = V(lerp(2.6, 2.2, u), lerp(0.9, 1.1, u), ZP - 4.6); camA.position.copy(c); camA.fov = 40; camA.updateProjectionMatrix(); camA.lookAt(WL - 0.1, 0.35, ZP - 1.9); }
+  else { const e = local(EYE.x, EYE.y, EYE.z); camA.position.copy(e); let fov = 62; let pitch = -0.15;
+    if (phase === 'p3' || phase === 'p4') { const u = smooth((t - T.p3) / 0.6); fov = lerp(62, 52, u); pitch = lerp(-0.15, -0.2, u); }
+    camA.fov = fov; camA.updateProjectionMatrix(); camA.lookAt(e.x + 0.12, e.y + pitch * 4, e.z - 4); }
+  // camB: top-down following car
+  let bx = 0.6, bh = 11, bzOff = -1.8, tilt = 3.2;
+  if (phase === 'p1') { bh = 7.5; bzOff = -2.4; }
+  if (phase === 'p2' || phase === 'p3') { bh = 11.5; bzOff = -3.6; }
+  if (phase === 'p4') { bh = 13; bzOff = -6; }
+  if (phase === 'p5' || phase === 'p6') { bh = 8.5; bzOff = -1.5; }
+  if (phase === 'p7') { bh = 11.5; bzOff = -3.6; }
+  const fz = cz + bzOff; camB.position.set(bx, bh, fz + tilt); camB.lookAt(bx, 0, fz);
+  sun.position.set(-10, 30, cz + 6); sun.target.position.set(0, 0, cz);
+  // ---------- render
+  renderer.setViewport(0, HH, W, HH); renderer.setScissor(0, HH, W, HH); renderer.render(scene, camA);
+  renderer.setViewport(0, 0, W, HH); renderer.setScissor(0, 0, W, HH); renderer.render(scene, camB);
+  // ---------- overlays
+  const sumOn = t >= T.endT;
+  $('dim').style.opacity = sumOn ? 0.86 * ease((t - T.endT) / 0.3) : 0;
+  for (const id of ['labT', 'labB', 'div']) $(id).style.opacity = sumOn ? 0 : 1;
+  $('labT').textContent = outside ? '👀 밖에서' : '🚘 운전석에서';
+  const tp = pick(X.top, t); setText($('top'), tp ? tp[1] : null, tp ? tp[0] : 0, t);
+  const stp = pick(T.steps, t); const cur = stp ? stp[1] : -1; $('steps').style.opacity = t >= T.p1 && !sumOn ? 1 : 0;
+  [...$('steps').children].forEach((d, i) => d.className = i === cur ? 'on' : i < cur ? 'done' : '');
+  const B = v => projC(camB, HH, v), A = v => projC(camA, 0, v);
+  // hook ? tag at pole gap
+  { const q = B(V(1.05, 0, -14)); tagAt('tQ', phase === 'hook' && q[1] > HH + 90, [q[0] + 130, q[1] - 40]); }
+  tagAt('tBot', botOn && (phase === 'p1' || phase === 'p2'), B(V(WL + 1.0, 0, ZP + BZ0 - 0.3)));
+  { const on = rOn; $('tDist').textContent = (Math.round(rl * 10) / 10).toFixed(1) + 'm'; tagAt('tDist', on, B(V(WL + 1.55, 0, (bumpZ + bz) / 2))); }
+  { const q = A(V(WL, 0.15, ZP + BZ0)); tagAt('tSee', t > T.see && t < T.p3, [q[0], q[1] + 110]); const r = $('ringB'); const on = t > T.see && t < T.stk; r.style.display = on ? 'block' : 'none'; r.style.left = q[0] + 'px'; r.style.top = (q[1] - 10) + 'px'; }
+  { const on = t > T.stk && t < T.p5 && phase !== 'p1'; const s = A(stk.getWorldPosition(V())); tagAt('tStk', on, [s[0], s[1] + 95]); const r = $('ringT'); r.style.display = on && t < T.line ? 'block' : 'none'; r.style.left = s[0] + 'px'; r.style.top = s[1] + 'px'; }
+  tagAt('tLine', t > T.line + 0.2 && t < T.p5, B(V(WL + 1.7, 0, cz - 7)));
+  { const q = B(V(WL + 1.55, 0, (bumpZ + bz) / 2)); tagAt('tCar', rOn && t > T.see, [q[0], q[1] + 70]); }
+  { const q = A(V(POLE_X, 0.6, -44)); tagAt('tPole', phase === 'p5' && q[2] < 1 && q[0] < W - 90 && q[0] > 0, [Math.min(q[0] + 40, W - 150), Math.max(q[1] + 40, 430)]); }
+  tagAt('tGap', gOn, B(V(1.05, 0, -44 + 1.4)));
+  tagAt('tOK', false, [W / 2, 820]);
+  tagAt('tOn', false, [W / 2, 820]);
+  tagAt('tOn2', phase === 'p6' && t > T.p6 + 0.6, B(V(WL + 1.0, 0, cz - 2.0)));
+  // big text
+  { const b = $('big'); let s = null; if (false) s = 'STOP'; b.style.display = s ? 'block' : 'none'; if (s) { b.textContent = s; b.style.left = W / 2 + 'px'; b.style.top = '600px'; b.style.transform = `translate(-50%,-50%) scale(${1 + 0.6 * (1 - ease((t - T.see) / 0.2))})`; } }
+  // summary
+  $('clear').style.opacity = sumOn ? clamp((t - T.endT) / 0.2) : 0;
+  [...$('list').children].forEach((d, i) => { const a = t - T.summ[i]; d.style.opacity = a > 0 ? clamp(a / 0.1) : 0; d.style.transform = a > 0 ? `translateX(${-40 * (1 - ease(a / 0.25))}px)` : ''; });
+  { const a = t - T.saveT; const st = $('save'); st.style.opacity = a > 0 ? 1 : 0; st.style.transform = `translate(-50%,-50%) rotate(-4deg) scale(${a > 0 ? 1 + 1.0 * (1 - ease(a / 0.18)) : 1})`; }
+  $('brand').style.opacity = t >= T.brandT ? clamp((t - T.brandT) / 0.3) : 0;
+  // caption at divider
+  let c = null; for (const q of S.caps) { const a = q[0] + NO; if (t >= a && t < q[2] + NO + 0.25) c = q[1]; }
+  const bxe = $('box'), ce = $('cap');
+  if (c && !sumOn) { if (ce.dataset.h !== c) { ce.innerHTML = c; ce.dataset.h = c; } bxe.style.opacity = 1; ce.style.transform = 'scale(1)'; const w = ce.getBoundingClientRect().width; ce.style.transform = `scale(${Math.min(1, 900 / Math.max(w, 1))})`; } else bxe.style.opacity = 0;
+};
+window.ready = async () => { await document.fonts.ready; };
+window.__ok = true;
+</script></body></html>
