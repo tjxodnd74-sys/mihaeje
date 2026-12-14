@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:P;src:url(Pretendard-Black.woff2) format("woff2");font-weight:900}
+@font-face{font-family:P;src:url(Pretendard-ExtraBold.woff2) format("woff2");font-weight:800}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#6f7a86;font-family:P,sans-serif;color:#fff;word-break:keep-all}
+canvas{position:absolute;inset:0}
+em{font-style:normal;color:#ff9f1a}
+/* top: centered title card */
+#topw{position:absolute;left:0;right:0;top:170px;display:flex;flex-direction:column;align-items:center}
+#stg{background:#111;color:#7ff0ff;font-weight:900;font-size:30px;letter-spacing:.18em;padding:6px 26px;border-radius:999px;border:4px solid #7ff0ff;margin-bottom:14px}
+#top{background:#fff;color:#111;border:7px solid #111;border-radius:30px;box-shadow:0 12px 0 #111;padding:16px 40px 18px;text-align:center;font-size:76px;line-height:1.12;font-weight:900;letter-spacing:-.04em;opacity:0}
+#bars{display:flex;gap:12px;margin-top:26px;opacity:0}
+#bars i{display:block;width:120px;height:22px;border-radius:11px;background:rgba(10,12,16,.7);border:4px solid #111;font-style:normal}
+#bars i.on{background:#ff9f1a}#bars i.done{background:#7ff0ff}
+/* HUD bottom-left gauge, top-right blinker strip */
+#gauge{position:absolute;left:44px;top:1175px;width:220px;height:220px;border-radius:50%;background:rgba(12,15,20,.88);border:7px solid #111;box-shadow:0 0 0 5px #7ff0ff inset;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0}
+#gauge svg{width:120px;height:120px}
+#glab{font-size:28px;font-weight:900;color:#7ff0ff;margin-top:2px;white-space:nowrap}
+#blk{position:absolute;left:286px;top:1238px;display:flex;gap:10px;background:rgba(12,15,20,.88);border:7px solid #111;border-radius:22px;padding:12px 18px;opacity:0}
+#blk b{font-size:56px;line-height:1;color:#2b3038}
+#blk b.on{color:#2bff8a;text-shadow:0 0 16px #2bff8a}
+#spd{position:absolute;left:286px;top:1330px;background:rgba(12,15,20,.88);border:7px solid #111;border-radius:22px;padding:6px 22px;font-size:46px;font-weight:900;color:#fff;opacity:0}
+#spd small{font-size:24px;color:#aab;margin-left:6px}
+/* dialog caption */
+#box{position:absolute;left:50px;right:50px;top:1440px;min-height:136px;background:#fff;border:7px solid #111;border-radius:26px;box-shadow:0 10px 0 #111;display:flex;align-items:center;justify-content:center;opacity:0}
+#box::after{content:"▼";position:absolute;right:26px;bottom:10px;font-size:26px;color:#ff9f1a}
+#cap{font-size:56px;font-weight:900;letter-spacing:-.03em;white-space:nowrap;padding:16px 30px;color:#111}
+.tag{position:absolute;font-weight:900;font-size:44px;padding:8px 22px;border-radius:999px;border:5px solid #111;color:#111;white-space:nowrap;transform:translate(-50%,-50%);display:none;box-shadow:0 7px 0 #111}
+#bang{position:absolute;font-size:140px;font-weight:900;color:#ff9f1a;-webkit-text-stroke:16px #111;paint-order:stroke fill;transform:translate(-50%,-50%) rotate(8deg);display:none;white-space:nowrap}
+#rew{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.4)}
+#rew b{font-size:110px;font-weight:900;color:#7ff0ff;-webkit-text-stroke:12px #111;paint-order:stroke fill;letter-spacing:-.02em}
+#dim{position:absolute;inset:0;background:#0b0e13;opacity:0}
+#clear{position:absolute;left:0;right:0;top:380px;display:flex;flex-direction:column;align-items:center;opacity:0}
+#clear h1{font-size:112px;font-weight:900;color:#7ff0ff;-webkit-text-stroke:12px #111;paint-order:stroke fill;letter-spacing:.02em}
+#stars{display:flex;gap:30px;margin-top:20px}
+#stars span{font-size:150px;line-height:1;color:#2b3038;-webkit-text-stroke:8px #111;paint-order:stroke fill}
+#stars span.on{color:#ffd23a}
+#list{margin-top:50px;display:flex;flex-direction:column;gap:26px;width:900px}
+#list div{font-size:62px;font-weight:900;letter-spacing:-.04em;opacity:0;background:rgba(255,255,255,.07);border-left:12px solid #ffd23a;padding:10px 26px;border-radius:14px}
+#list div i{font-style:normal;color:#ffd23a;margin-right:16px}
+#brand{position:absolute;left:0;right:0;top:1420px;text-align:center;font-size:40px;font-weight:900;color:#fff;opacity:0}
+</style>
+<script type="importmap">{"imports":{"three":"./three/build/three.module.js","three/addons/":"./three/examples/jsm/"}}</script>
+</head><body>
+<div id="tBump" class="tag" style="background:#ff5a4a;color:#fff">뒷바퀴가 연석 위로</div>
+<div id="tFront" class="tag" style="background:#2bff8a">앞바퀴</div>
+<div id="tRear" class="tag" style="background:#ff5a4a;color:#fff">뒷바퀴 = 더 안쪽</div>
+<div id="t30" class="tag" style="background:#ff9f1a;font-size:54px">30m</div>
+<div id="tStop" class="tag" style="background:#fff">사람 먼저 ✋</div>
+<div id="tMir" class="tag" style="background:#ff9f1a">사이드미러</div>
+<div id="tCor" class="tag" style="background:#fff">모퉁이 끝</div>
+<div id="tNow" class="tag" style="background:#7ff0ff;font-size:52px">지금 핸들!</div>
+<div id="tOk" class="tag" style="background:#2bff8a">안 걸림 ✓</div>
+<div id="bang">덜컹!</div>
+<div id="topw"><div id="stg">DRIVING SKILL · 우회전</div><div id="top"></div><div id="bars"><i></i><i></i><i></i></div></div>
+<div id="gauge"><svg viewBox="-60 -60 120 120"><g id="wheel"><circle r="50" fill="none" stroke="#fff" stroke-width="12"/><circle r="12" fill="#fff"/><rect x="-46" y="-5" width="92" height="10" fill="#fff"/><rect x="-5" y="0" width="10" height="46" fill="#fff"/><rect x="-7" y="-58" width="14" height="16" rx="4" fill="#ff9f1a"/></g></svg><div id="glab">똑바로</div></div>
+<div id="blk"><b id="bl">◀</b><b id="br">▶</b></div>
+<div id="spd"><span id="sv">0</span><small>km/h</small></div>
+<div id="box"><div id="cap"></div></div>
+<div id="rew"><b>⏪ 다시, 제대로</b></div>
+<div id="dim"></div>
+<div id="clear"><h1>STAGE CLEAR</h1><div id="stars"><span>★</span><span>★</span><span>★</span></div>
+  <div id="list"><div><i>1</i>30m 전 깜빡이, 오른쪽 끝 차로</div><div><i>2</i>건너려는 사람 있으면 멈춤</div><div><i>3</i>사이드미러가 모퉁이 지날 때 핸들</div></div></div>
+<div id="brand">로드로그 · 매일 운전 상식 1개</div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const S = window.SPEC, NO = S.narrOffset, X = S.text, M = S.m;
+const W = 1080, H = 1920;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.insertBefore(renderer.domElement, document.body.firstChild);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x9cc3e6);
+const cam = new THREE.PerspectiveCamera(40, W / H, 0.1, 500);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x777766, 1.7));
+const sun = new THREE.DirectionalLight(0xffffff, 2.0); sun.position.set(-18, 45, 12); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -45, right: 45, top: 45, bottom: -45 }); scene.add(sun);
+const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.9, ...o });
+const box = (w, h, d, c, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(c)); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; scene.add(m); return m; };
+const plane = (w, h, c, x, z, y = 0, basic = false) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), basic ? new THREE.MeshBasicMaterial({ color: c, transparent: true }) : mat(c)); m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); m.receiveShadow = !basic; scene.add(m); return m; };
+// road: N-S and E-W, 3 lanes each way. north = -z, east = +x
+const HW = 10.5, LN = 3.5, SL = 14;
+plane(400, 400, 0x8a9a7a, 0, 0);
+plane(2 * HW, 400, 0x3b3f45, 0, 0, 0.01); plane(400, 2 * HW, 0x3b3f45, 0, 0, 0.012);
+for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+  const cx = sx * (HW + 30), cz = sz * (HW + 30);
+  box(60, 0.18, 60, 0xc9c6bf, cx, 0.09, cz);
+  box(60, 0.19, 0.25, 0x9a968e, cx, 0.095, sz * (HW + 0.125)); box(0.25, 0.19, 60, 0x9a968e, sx * (HW + 0.125), 0.095, cz); // curb edge
+  for (let k = 0; k < 3; k++) { const h = 7 + ((k + (sx > 0) + 2 * (sz > 0)) % 3) * 4; box(9, h, 9, [0xe7dccb, 0xd4dbe4, 0xe9d7d1, 0xdfe6d2][(k + sz + 2) % 4], sx * (HW + 12 + k * 12), h / 2, sz * (HW + 12 + (k % 2) * 11)); }
+  for (let k = 0; k < 5; k++) { const t = new THREE.Mesh(new THREE.ConeGeometry(1.1, 3.2, 7), mat(0x3f7a3a)); t.position.set(sx * (HW + 3.2), 1.8, sz * (HW + 7 + k * 6)); t.castShadow = true; scene.add(t); }
+}
+const white = 0xffffff, yel = 0xf2c200;
+for (const s of [-1, 1]) {
+  for (const o of [-0.15, 0.15]) { plane(0.14, 200, yel, o, s * (SL + 100), 0.02); plane(200, 0.14, yel, s * (SL + 100), o, 0.022); }
+  for (let d = SL; d < 200; d += 6) for (const lx of [LN, 2 * LN, -LN, -2 * LN]) { plane(0.15, 3, white, lx, s * (d + 1.5), 0.021); plane(3, 0.15, white, s * (d + 1.5), lx, 0.023); }
+  for (let k = -9.5; k <= 9.5; k += 1.4) { plane(0.75, 2.6, white, k, s * (HW + 1.9), 0.024); plane(2.6, 0.75, white, s * (HW + 1.9), k, 0.024); }
+}
+plane(HW, 0.45, white, HW / 2, SL, 0.025); plane(HW, 0.45, white, -HW / 2, -SL, 0.025); plane(0.45, HW, white, SL, -HW / 2, 0.025); plane(0.45, HW, white, -SL, HW / 2, 0.025);
+function arrowTex(kind) { const c = document.createElement('canvas'); c.width = 128; c.height = 256; const g = c.getContext('2d'); g.strokeStyle = '#fff'; g.fillStyle = '#fff'; g.lineWidth = 18;
+  if (kind === 'R' || kind === 'SR') { g.beginPath(); g.moveTo(44, 250); g.lineTo(44, 120); g.quadraticCurveTo(44, 80, 84, 80); g.stroke(); g.beginPath(); g.moveTo(118, 80); g.lineTo(78, 50); g.lineTo(78, 110); g.fill(); }
+  if (kind === 'S' || kind === 'SR') { g.beginPath(); g.moveTo(44, 250); g.lineTo(44, 50); g.stroke(); g.beginPath(); g.moveTo(44, 4); g.lineTo(74, 54); g.lineTo(14, 54); g.fill(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+for (const [x, k] of [[LN / 2, 'S'], [LN * 1.5, 'S'], [LN * 2.5, 'SR']]) for (const z of [SL + 4.5, SL + 22]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 2.8), new THREE.MeshBasicMaterial({ map: arrowTex(k), transparent: true })); m.rotation.x = -Math.PI / 2; m.position.set(x, 0.03, z); scene.add(m); }
+// corner marker (SE corner of sidewalk = right-front of my car)
+const COR = [HW, HW];
+const corRing = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.75, 32), new THREE.MeshBasicMaterial({ color: 0xff9f1a, transparent: true, opacity: 0, depthWrite: false })); corRing.rotation.x = -Math.PI / 2; corRing.position.set(COR[0], 0.22, COR[1]); scene.add(corRing);
+// alignment line from corner across the lane (z = HW)
+const alignL = plane(HW + 1, 0.16, 0xff9f1a, HW / 2 + 0.5, HW, 0.06, true); alignL.material.opacity = 0;
+// 30m bar along lane3 right edge
+const bar30 = plane(0.45, 30, 0xff9f1a, HW - 0.5, HW + 15, 0.05, true), bar30a = plane(1.6, 0.3, 0xff9f1a, HW - 0.5, HW, 0.05, true), bar30b = plane(1.6, 0.3, 0xff9f1a, HW - 0.5, HW + 30, 0.05, true);
+for (const b of [bar30, bar30a, bar30b]) b.material.opacity = 0;
+// pedestrian (simple pawn)
+const ped = new THREE.Group(); { const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.28, 0.8, 4, 10), mat(0x2f6fd6)); body.position.y = 0.75; const head = new THREE.Mesh(new THREE.SphereGeometry(0.26, 16, 12), mat(0xf1c9a5)); head.position.y = 1.5; const hair = new THREE.Mesh(new THREE.SphereGeometry(0.27, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2), mat(0x2a2220)); hair.position.y = 1.52; for (const o of [body, head, hair]) { o.castShadow = true; ped.add(o); } ped.scale.setScalar(1.6); } scene.add(ped);
+// wheel tracks
+const trackMat = c => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0, depthWrite: false });
+function trackMesh(pts, col) { const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), Math.max(20, pts.length * 2), 0.14, 6), trackMat(col)); scene.add(m); return m; }
+// ---------- kinematics (bicycle model). rear axle (xr, zr), heading a (0 = north/-z, +pi/2 = east)
+const WB = 2.7, HT = 0.8, CEN = 1.3, MIR = 1.7; // center 1.3m ahead of rear axle, mirror 1.7 ahead (0.4 ahead of center)
+const DS = 0.05;
+function sim(startFz, x0, z0, Rmin = 4.0, ramp = 2.0, laneFix = false, total = 70) {
+  let xr = x0, zr = z0, a = 0, s = 0, st = null; const out = [];
+  while (s < total) {
+    const fz = zr - WB * Math.cos(a);
+    if (st === null && fz <= startFz) st = s;
+    let k = 0; if (st !== null && a < Math.PI / 2 - 1e-3) k = Math.min(1, (s - st) / ramp) / Rmin;
+    out.push({ xr, zr, a, s, k });
+    a = Math.min(Math.PI / 2, a + k * DS);
+    xr += Math.sin(a) * DS; zr -= Math.cos(a) * DS; s += DS;
+  }
+  if (laneFix) { // ease into lane3 center (z = 8.75) after the turn
+    const i0 = out.findIndex(p => p.a >= Math.PI / 2 - 1e-3); if (i0 > 0) { const zEnd = out[i0].zr; for (let i = i0; i < out.length; i++) { const u = Math.min(1, (i - i0) * DS / 9); const e = u * u * (3 - 2 * u); out[i].zr = zEnd + (8.75 - zEnd) * e; out[i].a = Math.PI / 2 - Math.atan2((8.75 - zEnd) * 6 * u * (1 - u) / 9, 1); } }
+  }
+  return out;
+}
+const atS = (P, s) => { const i = Math.max(0, Math.min(P.length - 1, Math.round(s / DS))); return P[i]; };
+const wheel = (p, fwd, side) => { const dx = Math.sin(p.a), dz = -Math.cos(p.a), rx = Math.cos(p.a), rz = Math.sin(p.a); return [p.xr + dx * fwd + rx * side, p.zr + dz * fwd + rz * side]; };
+const onCurb = (x, z) => x > HW && z > HW;
+const BAD = sim(11.8, LN * 2.5, 34), GOOD = sim(9.5, LN * 2.5, 60, 4.0, 2.0, true, 90);
+const trackPts = (P, fwd, s0, s1) => { const r = []; for (let s = s0; s <= s1; s += 0.4) { const [x, z] = wheel(atS(P, s), fwd, HT); r.push(new THREE.Vector3(x, onCurb(x, z) ? 0.26 : 0.07, z)); } return r; };
+const sBadA = 6, sBadB = 30;
+const badF = trackMesh(trackPts(BAD, WB, sBadA, sBadB), 0x2bff8a), badR = trackMesh(trackPts(BAD, 0, sBadA, sBadB), 0xff5a4a);
+const sGoodTurn = GOOD.find(p => p.k > 0).s;
+const goodR = trackMesh(trackPts(GOOD, 0, sGoodTurn - 6, sGoodTurn + 16), 0x2bff8a), goodF = trackMesh(trackPts(GOOD, WB, sGoodTurn - 6, sGoodTurn + 16), 0x7ff0ff);
+// models
+const loader = new GLTFLoader();
+const load = f => new Promise(r => loader.load('glb/' + f, g => r(g.scene)));
+const [CAR, T1, T2] = await Promise.all(['sedan.glb', 'suv.glb', 'taxi.glb'].map(f => load(f).catch(() => load('sedan.glb'))));
+const L = 4.6;
+for (const c of [CAR, T1, T2]) { const bb = new THREE.Box3().setFromObject(c); const s = L / (bb.max.z - bb.min.z); c.scale.setScalar(s); c.traverse(o => { if (o.isMesh) o.castShadow = true; }); scene.add(c); }
+const tint = (o, col) => o.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); const n = (m.material.name || '').toLowerCase(); if (n.includes('body') || n.includes('paint') || n.includes('car')) m.material.color.set(col); } });
+tint(CAR, 0xd8342c);
+const CARW = new THREE.Group(); scene.remove(CAR); CARW.add(CAR); scene.add(CARW); // wrapper for lift/roll
+const mirDot = new THREE.Mesh(new THREE.SphereGeometry(0.38, 16, 12), new THREE.MeshBasicMaterial({ color: 0xff9f1a, transparent: true, opacity: 0, depthTest: false })); scene.add(mirDot);
+const place = (o, x, z, a) => { o.position.set(x, 0, z); o.rotation.y = Math.PI - a; o.visible = true; };
+const ease = p => p < 0 ? 0 : p > 1 ? 1 : 1 - Math.pow(1 - p, 3);
+const smooth = p => p < 0 ? 0 : p > 1 ? 1 : p * p * (3 - 2 * p);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, u) => a + (b - a) * u;
+const $ = id => document.getElementById(id);
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const proj = (x, y, z) => { const v = V(x, y, z).project(cam); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; };
+const setText = (el, html, t0, t) => { if (html == null) { el.style.opacity = 0; el.dataset.h = ''; return; } if (el.dataset.h !== html) { el.innerHTML = html; el.dataset.h = html; } const u = t - t0; el.style.opacity = clamp(u / 0.08); el.style.transform = `scale(${1 + 0.12 * (1 - ease(u / 0.18))})`; };
+const tag = (id, on, x, y, z) => { const el = $(id); el.style.display = on ? 'block' : 'none'; if (!on) return; const [px, py] = proj(x, y, z); el.style.left = px + 'px'; el.style.top = py + 'px'; };
+const pick = (arr, t) => { let r = null; for (const q of arr) if (t >= q[0]) r = q; return r; };
+const fade = (m, on, t0, t, k = 1) => { m.material.opacity = on ? k * clamp((t - t0) / 0.3) : 0; };
+function setCar(p) { // p: rear axle state
+  const cx = p.xr + Math.sin(p.a) * CEN, cz = p.zr - Math.cos(p.a) * CEN;
+  const [rx, rz] = wheel(p, 0, HT); const up = onCurb(rx, rz);
+  CARW.position.set(cx, up ? 0.12 : 0, cz); CARW.rotation.set(0, Math.PI - p.a, 0);
+  CAR.position.set(0, 0, 0); CAR.rotation.set(0, 0, 0); CAR.rotation.z = up ? 0.05 : 0; CAR.rotation.x = up ? 0.03 : 0;
+  const mx = p.xr + Math.sin(p.a) * MIR + Math.cos(p.a) * 1.0, mz = p.zr - Math.cos(p.a) * MIR + Math.sin(p.a) * 1.0;
+  mirDot.position.set(mx, 1.5, mz); return { cx, cz, up, mx, mz };
+}
+// precomputed s-of-time helpers
+const sAtFz = (P, fz) => { for (const p of P) if (p.zr - WB * Math.cos(p.a) <= fz) return p.s; return 0; };
+const sBadStart = sAtFz(BAD, 16); // front axle z=22 at t=0
+const sBadBump = (() => { for (const p of BAD) { const [x, z] = wheel(p, 0, HT); if (onCurb(x, z)) return p.s; } return 20; })();
+const sStop = sAtFz(GOOD, 14.9), sMirror = sAtFz(GOOD, 9.5);
+window.__dbg = { sBadStart, sBadBump, sStop, sMirror, sGoodTurn, badTurn: BAD.find(p => p.k > 0).s };
+window.seek = async t => {
+  const T = M;
+  let p, st = 0, wl = '똑바로', blinkOn = false, spd = 0;
+  T1.visible = false; T2.visible = false; ped.visible = false;
+  if (t < T.rewT) {
+    // hook (0..slowT) real speed; replay (slowT..rewT) slow repeat of the same move
+    let s;
+    if (t < T.slowT) { s = sBadStart + 3.0 * t * (1 - 0.15 * clamp((t - 3.4) / 2)); spd = 11; }
+    else { const u = clamp((t - T.slowT) / (T.rewT - T.slowT - 0.3)); s = lerp(sBadStart + 4, sBadBump + 5, smooth(u)); spd = 8; }
+    p = atS(BAD, s); st = p.k * 4.0; blinkOn = true; wl = p.k > 0 ? '일찍 돌림' : '똑바로';
+  } else if (t < T.s1T) {
+    p = atS(GOOD, 0); spd = 0;
+  } else if (t < T.s2T) { // approach; lane change from lane2 into lane3 shown by x offset
+    const u = (t - T.s1T) / (T.s2T - T.s1T); const s = lerp(0, sStop - 7, 0.5 * u + 0.5 * ease(u)); p = { ...atS(GOOD, s) };
+    const lc = smooth((t - (T.s1T + 1.0)) / 1.8); p.xr = lerp(LN * 1.5, LN * 2.5, lc); p.a = Math.sin(lc * Math.PI) * 0.1;
+    const fz = p.zr - WB; blinkOn = fz < HW + 30.5; spd = Math.round(lerp(40, 25, u));
+  } else if (t < T.s3T) { // slow + stop at stop line, pedestrian crosses
+    const u = clamp((t - T.s2T) / 1.2); const s = lerp(sStop - 7, sStop, ease(u)); p = atS(GOOD, s); blinkOn = true; spd = Math.round(lerp(25, 0, ease(u)));
+    wl = '정지';
+  } else { // creep to mirror point then turn
+    blinkOn = true;
+    let s;
+    if (t < T.mirT) { const u = clamp((t - T.s3T - 0.3) / (T.mirT - T.s3T - 0.3)); s = lerp(sStop, sMirror, smooth(u)); spd = Math.round(10 * Math.sin(Math.PI * u)) ; }
+    else { s = sMirror + 5.2 * (t - T.mirT) - 0.35 * Math.max(0, t - T.mirT - 2.5) * (t - T.mirT - 2.5); spd = 15; }
+    p = atS(GOOD, Math.min(s, GOOD[GOOD.length - 1].s)); st = p.k * 4.0; wl = p.k > 0 ? '이때 돌림 ✓' : (t > T.mirT - 0.8 ? '곧!' : '똑바로');
+    if (p.a > 1.4) blinkOn = false;
+  }
+  const C = setCar(p);
+  // pedestrian: waits on SE corner, crosses the south crosswalk westward during step2
+  if (t >= T.s2T - 0.5 && t < T.mirT + 1) { ped.visible = true; const u = clamp((t - (T.s2T + 0.6)) / 2.4); ped.position.set(lerp(12.2, 3.6, smooth(u)), 0, HW + 1.9); ped.rotation.y = -Math.PI / 2; if (u >= 1) ped.position.x = lerp(3.6, -3.0, clamp((t - (T.s2T + 3.0)) / 1.5)); }
+  // traffic
+  if (t >= T.s1T && t < T.endT) { place(T1, LN / 2, lerp(70, -60, clamp((t - T.s1T) / 9)), 0); T1.visible = !(t > T.s2T + 0.3 && t < T.s3T + 0.6); if (!T1.visible) { place(T1, LN / 2, SL + L / 2 + 0.4, 0); } }
+  if (t >= T.s3T + 1.6 && t < T.endT) { place(T2, -LN * 1.5, lerp(-50, 60, clamp((t - T.s3T - 1.6) / 6)), Math.PI); }
+  // camera
+  let cx = 6.5, cz = 9.5, ch = 46, back = 11;
+  if (t < T.slowT) { cx = 8; cz = 12; ch = 44; back = 9; }
+  else if (t < T.rewT) { cx = 11; cz = 9.5; ch = 28; back = 6; }
+  else if (t < T.s2T) { const fz = p.zr - WB; cx = 6; cz = Math.max(fz + 4, 14); ch = 50; back = 12; }
+  else if (t < T.s3T) { cx = 7.5; cz = 13; ch = 38; back = 10; }
+  else { const u = smooth((t - T.s3T) / 1.5); cx = lerp(7.5, 8.5, u); cz = lerp(13, 10, u); ch = lerp(38, 34, u); back = lerp(10, 9, u); if (t > T.mirT + 1.4) { const v = smooth((t - T.mirT - 1.4) / 1.5); cx = lerp(8.5, 11.5, v); ch = lerp(34, 42, v); } }
+  const shake = (t > T.bumpT && t < T.bumpT + 0.35) ? Math.sin(t * 90) * 0.3 * (1 - (t - T.bumpT) / 0.35) : 0;
+  cam.position.set(cx + shake, ch, cz + back); cam.lookAt(cx + shake, 0, cz);
+  // ground helpers
+  fade(badF, t > T.slowT + 0.3 && t < T.rewT, T.slowT + 0.3, t, 0.9); fade(badR, t > T.slowT + 0.9 && t < T.rewT, T.slowT + 0.9, t, 0.9);
+  { const on = t > T.bar30T && t < T.s2T + 0.3; for (const b of [bar30, bar30a, bar30b]) fade(b, on, T.bar30T, t, 0.9); }
+  fade(corRing, (t > T.s3T + 0.4 && t < T.okT + 1.5) || (t > 0.3 && t < T.rewT), t > T.s3T ? T.s3T + 0.4 : 0.3, t);
+  fade(alignL, t > T.s3T + 0.8 && t < T.mirT + 1.5, T.s3T + 0.8, t, 0.85);
+  mirDot.material.opacity = (t > T.s3T + 0.4 && t < T.mirT + 1.5) ? clamp((t - T.s3T - 0.4) / 0.3) * (0.7 + 0.3 * Math.sin(t * 9)) : 0;
+  fade(goodR, t > T.okT && t < T.endT, T.okT, t, 0.95); fade(goodF, t > T.okT && t < T.endT, T.okT, t, 0.6);
+  renderer.render(scene, cam);
+  // overlays
+  const sumOn = t >= T.endT;
+  $('dim').style.opacity = sumOn ? 0.84 * ease((t - T.endT) / 0.3) : 0;
+  const hud = !sumOn && !(t >= T.slowT && t < T.s1T);
+  for (const id of ['gauge', 'blk', 'spd']) $(id).style.opacity = hud ? 1 : 0;
+  $('stg').style.opacity = !sumOn ? 1 : 0;
+  $('wheel').setAttribute('transform', `rotate(${st * 110})`); $('glab').textContent = wl; $('glab').style.color = wl.includes('일찍') ? '#ff5a4a' : '#7ff0ff';
+  const bl = blinkOn && (Math.floor(t * 2.6) % 2 === 0); $('br').className = bl ? 'on' : ''; $('bl').className = '';
+  $('sv').textContent = spd;
+  const stp = pick(T.steps, t); const cur = stp ? stp[1] : -1; $('bars').style.opacity = t >= T.s1T && !sumOn ? 1 : 0;
+  [...$('bars').children].forEach((d, i) => d.className = i === cur ? 'on' : i < cur ? 'done' : '');
+  const tp = pick(X.top, t); setText($('top'), tp ? tp[1] : null, tp ? tp[0] : 0, t);
+  { const b = $('bang'); const on = t > T.bumpT && t < T.bumpT + 1.2; b.style.display = on ? 'block' : 'none'; if (on) { const [px, py] = proj(HW + 1.5, 1.5, HW + 2.5); b.style.left = px + 'px'; b.style.top = py + 'px'; b.style.transform = `translate(-50%,-50%) rotate(8deg) scale(${1 + 0.6 * (1 - ease((t - T.bumpT) / 0.2))})`; } }
+  tag('tBump', t > T.bumpT + 0.5 && t < T.slowT, HW + 2, 0.3, HW + 5.2);
+  { const pf = trackPts(BAD, WB, sBadA, sBadB), pr = trackPts(BAD, 0, sBadA, sBadB); tag('tFront', t > T.slowT + 0.5 && t < T.rewT, 15.5, 0.3, 6.2); tag('tRear', t > T.slowT + 1.1 && t < T.rewT, HW + 3.4, 0.3, HW + 3.4); }
+  tag('t30', t > T.bar30T + 0.2 && t < T.s2T + 0.3, HW - 3.4, 0.3, HW + 22);
+  tag('tStop', t > T.s2T + 0.8 && t < T.s3T, 6.5, 2.6, HW + 1.9 - 3.2);
+  tag('tMir', t > T.s3T + 0.6 && t < T.mirT, C.mx + 3.0, 1.1, C.mz + 0.6);
+  tag('tCor', t > T.s3T + 0.9 && t < T.mirT + 1.2, HW + 3.2, 0.3, HW - 1.4);
+  tag('tNow', t > T.mirT && t < T.mirT + 1.6, C.cx - 2.5, 1.5, C.cz - 3.2);
+  tag('tOk', t > T.okT + 0.3 && t < T.endT, HW + 3.2, 0.3, HW + 2.6);
+  { const r = $('rew'); r.style.display = (t >= T.rewT && t < T.s1T - 0.05) ? 'flex' : 'none'; }
+  $('clear').style.opacity = sumOn ? clamp((t - T.endT) / 0.2) : 0;
+  [...$('stars').children].forEach((d, i) => { const a = t - T.summ[i]; d.className = a > 0 ? 'on' : ''; d.style.transform = a > 0 ? `scale(${1 + 0.6 * (1 - ease(a / 0.25))})` : 'scale(.8)'; });
+  [...$('list').children].forEach((d, i) => { const a = t - T.summ[i]; d.style.opacity = a > 0 ? clamp(a / 0.1) : 0; d.style.transform = a > 0 ? `translateX(${40 * (1 - ease(a / 0.25))}px)` : ''; });
+  $('brand').style.opacity = t >= T.brandT ? clamp((t - T.brandT) / 0.3) : 0;
+  let c = null; for (const q of S.caps) { const a = q[0] + NO; if (t >= a && t < q[2] + NO + 0.25) c = q[1]; }
+  const bx = $('box'), ce = $('cap');
+  if (c && !sumOn) { if (ce.dataset.h !== c) { ce.innerHTML = c; ce.dataset.h = c; } bx.style.opacity = 1; ce.style.transform = 'scale(1)'; const w = ce.getBoundingClientRect().width; ce.style.transform = `scale(${Math.min(1, 950 / Math.max(w, 1))})`; }
+  else bx.style.opacity = 0;
+};
+window.ready = async () => { await document.fonts.ready; };
+window.__ok = true;
+</script></body></html>
