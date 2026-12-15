@@ -287,6 +287,19 @@ async function main() {
     // 무대: 모바일은 세로 화면에 그림을 크게 두고 옆으로 밀어 둘러본다
     const stage = el('div', 'v2-stage');
     stage.dataset.scene = scene.id;
+    // 휴대폰 손가락 탭: 그림은 옆으로 밀리는 칸 안에 있어서, 손끝이 몇 픽셀만 미끄러져도 브라우저가 '밀기'로 보고 클릭을 버린다.
+    // 누름 자리에서 시작해 거의 안 움직이고 뗀 터치는 그 자리에서 바로 누른 것으로 처리한다 (뒤따르는 클릭은 막아서 두 번 열리지 않게)
+    let tap0 = null;
+    stage.addEventListener('touchstart', (e) => {
+      const t = e.touches[0]; const h = e.touches.length === 1 ? e.target.closest?.('.v2-hotspot') : null;
+      tap0 = h ? { h, x: t.clientX, y: t.clientY, at: Date.now() } : null;
+    }, { passive: true });
+    stage.addEventListener('touchend', (e) => {
+      const s = tap0; tap0 = null; if (!s || !s.h.isConnected || e.touches.length) return;
+      const t = e.changedTouches[0]; if (!t || Math.hypot(t.clientX - s.x, t.clientY - s.y) > 22 || Date.now() - s.at > 800) return;
+      e.preventDefault(); s.h.click();
+    }, { passive: false });
+    stage.addEventListener('touchcancel', () => { tap0 = null; }, { passive: true });
     const scroller = el('div', 'v2-scroll');
     const pan = el('div', 'v2-pan');
     const img = pic(el('img', 'v2-stage-img'), scene.image); img.alt = scene.name; img.decoding = 'async'; pan.append(img);

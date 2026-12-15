@@ -58,6 +58,8 @@ jobs:
 
       - name: 앱에 웹 넣기 (Capacitor sync)
         working-directory: mystery-app
+        env:
+          APP_BUILD: ${{ github.run_number }}
         run: |
           npm ci
           npm run sync

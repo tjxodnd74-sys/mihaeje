@@ -10,6 +10,7 @@
   // 앱을 켤 때 한 번: 검은 화면에 로고가 떠오르는 시작 화면
   try { if (page === 'index' && !sessionStorage.getItem('ah-splashed')) { h.classList.add('ah-splash'); sessionStorage.setItem('ah-splashed', '1'); } } catch (e) {}
   var VER = (navigator.userAgent.match(/MihaejeApp\/([\d.]+)/) || [])[1] || '';
+  var BUILD = '__APP_BUILD__'; if (BUILD.indexOf('__') === 0) BUILD = ''; // CI 빌드 번호(=플레이 콘솔 버전 코드). copy-web 이 채운다
 
   function ready(fn) { d.readyState !== 'loading' ? fn() : d.addEventListener('DOMContentLoaded', fn); }
   function el(tag, cls, html) { var e = d.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
@@ -121,7 +122,7 @@
       '<div class="ah-group"><h2 class="ah-group-t">도움말</h2><div class="ah-faq"></div></div>' +
       '<div class="ah-group"><h2 class="ah-group-t">정보</h2><div class="ah-list">' +
         '<a class="ah-item" href="privacy.html"><span>개인정보처리방침</span><i class="ah-go"></i></a>' +
-        '<div class="ah-item"><span>버전</span><b class="ah-item-v">' + esc(VER || '웹') + '</b></div></div></div>';
+        '<div class="ah-item"><span>버전</span><b class="ah-item-v">' + esc((VER || '웹') + (BUILD ? ' (' + BUILD + ')' : '')) + '</b></div></div></div>';
     if (guideFaq) set.querySelector('.ah-faq').appendChild(guideFaq);
     set.querySelector('[data-act="sound"]').addEventListener('click', function (e) {
       e.stopPropagation();

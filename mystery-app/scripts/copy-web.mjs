@@ -30,6 +30,8 @@ fs.cpSync(src, out, {
 const shellDir = path.join(appDir, 'shell');
 const shellV = Date.now().toString(36);
 for (const f of ['app-shell.css', 'app-shell.js', 'app-daily.js', 'app-data.js', 'app-extra.js']) fs.copyFileSync(path.join(shellDir, f), path.join(out, f));
+// 설정 화면 '버전' 옆에 빌드 번호(플레이 콘솔 버전 코드)를 보여 준다 — 폰에 새 버전이 깔렸는지 바로 확인하려고
+if (process.env.APP_BUILD) { const p = path.join(out, 'app-shell.js'); fs.writeFileSync(p, fs.readFileSync(p, 'utf8').replace('__APP_BUILD__', String(process.env.APP_BUILD).replace(/[^0-9a-z.-]/gi, ''))); }
 fs.copyFileSync(path.join(shellDir, 'upcoming.json'), path.join(out, 'app-upcoming.json')); // 다음 이야기 예고
 fs.cpSync(path.join(shellDir, 'posters'), path.join(out, 'app-posters'), { recursive: true });
 fs.cpSync(path.join(shellDir, 'daily'), path.join(out, 'app-daily'), { recursive: true });
