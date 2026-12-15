@@ -40,7 +40,8 @@ html.is-app a,html.is-app button,html.is-app summary,html.is-app .case-card{-web
 html.is-app .skip-link{display:none}
 html.is-app :focus-visible{outline:2px solid var(--paper);outline-offset:2px}
 html.is-app button,html.is-app summary,html.is-app .case-card,html.is-app .feature-enter{transition:transform .16s ease}
-html.is-app button:active,html.is-app summary:active,html.is-app .case-card:active,html.is-app .feature-enter:active{transform:scale(.97);transition:transform .08s}
+/* 누름 효과는 앱 카드에만 크기로 준다. 버튼 전체에 transform을 걸면 게임 속 누름 자리(translate로 자리 잡은 것)가 손가락 밑에서 밀려나 터치가 빗나간다 */
+html.is-app .case-card:active,html.is-app .feature-enter:active{transform:scale(.97);transition:transform .08s}
 @view-transition{navigation:auto}
 ::view-transition-old(root){animation:app-fade-out .18s ease both}
 ::view-transition-new(root){animation:app-fade-in .22s ease both}
@@ -127,17 +128,11 @@ html.is-app[data-app-page="play"] .v2-sound::before{-webkit-mask-image:var(--app
 html.is-app[data-app-page="play"] .v2-sound.on{color:var(--text)}
 html.is-app[data-app-page="play"] .v2-sound.on::before{-webkit-mask-image:var(--app-ico-sound);mask-image:var(--app-ico-sound)}
 /* 표지 화면: 위에 큰 그림, 아래 제목·시작 */
-html.is-app[data-app-page="play"] .v2-header:has(+ .v2-intro){position:relative;z-index:5;background:linear-gradient(rgba(12,15,18,.6),rgba(12,15,18,0))!important;border:0!important}
-html.is-app[data-app-page="play"] .v2-header + .v2-intro{margin-top:calc(-52px - var(--sa-t,0px))}
-html.is-app[data-app-page="play"] .v2-intro{min-height:100svh;display:block;background:var(--ink);font-family:var(--sans)}
-html.is-app[data-app-page="play"] .v2-intro::before{background:linear-gradient(180deg,rgba(12,15,18,0) 0%,rgba(12,15,18,0) 30svh,rgba(12,15,18,.86) 47svh,var(--ink) 54svh)}
-html.is-app[data-app-page="play"] .v2-intro .v2-cover{height:58svh;bottom:auto;animation:ah-kb 9s ease-out both}
-html.is-app[data-app-page="play"] .v2-intro-card{padding:43svh var(--pad) calc(28px + env(safe-area-inset-bottom,0px));max-width:none}
+/* 이야기 시작 화면: 2026-12 개편 뒤로는 사이트(engine.css)의 표지 레이아웃을 그대로 쓴다. 예전 앱 전용 배치(그림을 머리줄 밑으로 당기기·큰 위 여백·떠 있는 버튼 줄)는 표지·글·버튼이 겹쳐서 뺐다 */
 html.is-app[data-app-page="play"] .v2-intro-card .v2-eyebrow{color:var(--text-2);text-shadow:none;font-weight:600;letter-spacing:0;text-transform:none}
 html.is-app[data-app-page="play"] .v2-intro-card .v2-title{font-family:var(--sans);font-size:34px;line-height:1.15;letter-spacing:-.04em;font-weight:800}
 html.is-app[data-app-page="play"] .v2-intro-card .v2-subtitle{color:var(--text-2)}
 html.is-app[data-app-page="play"] .v2-intro-card .v2-meta{color:var(--fog)}
-html.is-app[data-app-page="play"] .v2-intro .v2-row{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:5;flex-direction:column;align-items:stretch;gap:8px}
 html.is-app[data-app-page="play"] .v2-intro .v2-primary{width:100%;background:var(--paper)!important;color:var(--paper-ink)!important;border:0!important;border-radius:6px!important;height:54px;min-height:54px;font-size:17px;font-weight:800;gap:8px}
 html.is-app[data-app-page="play"] .v2-intro .v2-primary::before{content:"";width:16px;height:16px;background:currentColor;-webkit-mask:var(--app-ico-play) center/contain no-repeat;mask:var(--app-ico-play) center/contain no-repeat}
 html.is-app[data-app-page="play"] .v2-intro .v2-secondary{width:100%;min-height:50px;border-radius:6px!important;background:rgba(255,255,255,.08)!important;box-shadow:inset 0 0 0 1px var(--line-2)!important;color:var(--text)!important;border:0!important}
@@ -904,7 +899,7 @@ html.is-app .ev-toast.on{transform:none;opacity:1}
 .sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .tf-mys{font-family:var(--sans);font-weight:700}
 .tf-heal{font-family:var(--heal);font-weight:400}
-html.is-app button:active,html.is-app summary:active{transform:none;opacity:.72;transition:opacity .08s}
+html.is-app button:active,html.is-app summary:active{opacity:.72;transition:opacity .08s}
 
 /* 처음 화면: 웹 로비는 숨기고 #appHome 을 그린다 */
 html.is-app[data-app-page="index"]:not(.ah-fallback) body>main,
@@ -1208,10 +1203,6 @@ html.is-app .ev-toast{border-radius:2px;box-shadow:none;font-family:var(--sans)}
 
 /* ── 이야기 화면(play) 위 줄·첫 화면 ── */
 html.is-app[data-app-page="play"] .v2-back,html.is-app[data-app-page="play"] .v2-sound{width:44px;height:44px;min-height:44px;border-radius:0;background:rgba(18,17,16,.72);-webkit-backdrop-filter:none;backdrop-filter:none}
-html.is-app[data-app-page="play"] .v2-header:has(+ .v2-intro){background:none!important}
-html.is-app[data-app-page="play"] .v2-intro::before{background:none}
-html.is-app[data-app-page="play"] .v2-intro .v2-cover{height:56svh;animation:none}
-html.is-app[data-app-page="play"] .v2-intro-card{padding-top:calc(56svh + 18px)}
 html.is-app[data-app-page="play"] .v2-intro-card .v2-eyebrow{font-family:var(--sans);font-size:14px;font-weight:400;color:var(--text-2)}
 html.is-app[data-app-page="play"] .v2-intro-card .v2-title{font-family:var(--sans);font-size:34px;font-weight:700;letter-spacing:-.025em}
 html.is-app[data-app-theme="heartwarming"][data-app-page="play"] .v2-intro-card .v2-title{font-family:var(--heal);font-weight:400}
