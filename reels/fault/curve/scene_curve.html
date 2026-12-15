@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<link rel="stylesheet" href="fonts/nanum-pen-script/index.css">
+<style>
+@font-face{font-family:P;src:url(Pretendard-Black.woff2) format("woff2");font-weight:900}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#9fc6e6;font-family:P,sans-serif;color:#fff;word-break:keep-all}
+canvas{position:absolute;inset:0}
+#note{position:absolute;left:64px;top:170px;min-width:430px;padding:44px 46px 34px;z-index:6;transform:rotate(-3deg);background:linear-gradient(170deg,#ffe873,#ffd94a);box-shadow:0 16px 30px rgba(0,0,0,.35);border-radius:3px 3px 30px 3px;color:#1d1d1d;font-family:'Nanum Pen Script',cursive;font-size:118px;line-height:100px;white-space:nowrap}
+#note b{font-weight:400;color:#d8231a}
+.tape{position:absolute;left:50%;margin-left:-85px;top:-26px;width:170px;height:52px;background:rgba(255,255,255,.6);box-shadow:0 2px 6px rgba(0,0,0,.15);transform:rotate(2deg)}
+#dood{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:visible}
+.hw{position:absolute;z-index:5;font-family:'Nanum Pen Script',cursive;white-space:nowrap;line-height:1;display:none;
+  -webkit-text-stroke:10px rgba(0,0,0,.85);paint-order:stroke fill;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
+#cap{position:absolute;left:30px;right:30px;top:1450px;text-align:center;z-index:6;font-family:'Nanum Pen Script',cursive;font-size:98px;line-height:1.0;color:#fff;-webkit-text-stroke:12px #111;paint-order:stroke fill;white-space:nowrap}
+#brand{position:absolute;left:0;right:0;top:1700px;text-align:center;font-family:'Nanum Pen Script',cursive;font-size:66px;color:#fff;-webkit-text-stroke:9px #000;paint-order:stroke fill;opacity:0;z-index:6}
+#pre{position:absolute;left:0;top:0;width:20px;height:20px;overflow:hidden;opacity:0;font-family:'Nanum Pen Script';font-size:40px}
+</style>
+<script type="importmap">{"imports":{"three":"./three/build/three.module.js","three/addons/":"./three/examples/jsm/"}}</script>
+</head><body>
+<div id="note"><div class="tape"></div><span id="noteTx"></span></div>
+<svg id="dood" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<div id="hwBox"></div>
+<div id="cap"></div>
+<div id="brand">로드로그 · 매일 운전 상식 1개</div>
+<div id="pre"></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+const S = window.SPEC, M = S.m;
+const W = 1080, H = 1920;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H); renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.insertBefore(renderer.domElement, document.body.firstChild);
+const scene = new THREE.Scene(); const SKY = new THREE.Color(0xa9cfee), RSKY = new THREE.Color(0x77818c);
+scene.background = SKY.clone(); scene.fog = new THREE.Fog(0xa9cfee, 90, 260);
+const cam = new THREE.PerspectiveCamera(60, W / H, 0.05, 600);
+const hemi = new THREE.HemisphereLight(0xeef5ff, 0x6a6f60, 1.6); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff4e0, 1.6); sun.position.set(-20, 40, 15); scene.add(sun);
+const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, ...o });
+const box = (w, h, d, c, x, y, z, o) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(c, o)); m.position.set(x, y, z); scene.add(m); return m; };
+const flatRect = (w, d, c, x, z, y = 0.012) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ color: c })); m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); scene.add(m); return m; };
+
+// ---- path: straight, left 90deg R32, straight 30, right 90deg R32, straight
+const R = 32, Q = Math.PI / 2 * R, S1 = 60, S2 = S1 + Q, S3 = S2 + 30, S4 = S3 + Q, SMID = S1 + Q / 2;
+function path(s) { // -> {x,z,dx,dz}
+  if (s < S1) return { x: 0, z: -s, dx: 0, dz: -1 };
+  if (s < S2) { const a = (s - S1) / R; return { x: -R + R * Math.cos(a), z: -S1 - R * Math.sin(a), dx: -Math.sin(a), dz: -Math.cos(a) }; }
+  if (s < S3) return { x: -R - (s - S2), z: -S1 - R, dx: -1, dz: 0 };
+  const x0 = -R - 30, z0 = -S1 - R; if (s < S4) { const a = (s - S3) / R; return { x: x0 - R * Math.sin(a), z: z0 - R + R * Math.cos(a), dx: -Math.cos(a), dz: -Math.sin(a) }; }
+  return { x: x0 - R, z: z0 - R - (s - S4), dx: 0, dz: -1 };
+}
+const at = (s, off) => { const p = path(s); return { x: p.x - p.dz * off, z: p.z + p.dx * off, dx: p.dx, dz: p.dz }; };
+function ribbon(o1, o2, s0, s1, y, color, o = {}) { const n = Math.max(2, Math.ceil((s1 - s0) / 1.2)); const pos = [], idx = []; const f1 = typeof o1 === 'function' ? o1 : () => o1, f2 = typeof o2 === 'function' ? o2 : () => o2;
+  for (let i = 0; i <= n; i++) { const s = s0 + (s1 - s0) * i / n; const a = at(s, f1(s)), b = at(s, f2(s)); pos.push(a.x, y, a.z, b.x, y, b.z); if (i < n) { const k = i * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); } }
+  const ge = new THREE.BufferGeometry(); ge.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); ge.setIndex(idx); const m = new THREE.Mesh(ge, new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, ...o })); scene.add(m); m._n = n; return m; }
+box(900, 0.2, 900, 0x86a05c, -40, -0.14, -90);
+const SA = -70, SB = 330;
+ribbon(-5.4, 5.4, SA, SB, 0.0, 0x6d6f70); const road = ribbon(-3.8, 3.8, SA, SB, 0.01, 0x43474d);
+const wetM = ribbon(-5.4, 5.4, SA, SB, 0.014, 0x1b2530, { transparent: true, opacity: 0 });
+for (const o of [-0.16, 0.06]) ribbon(o, o + 0.1, SA, SB, 0.02, 0xf2c200); for (const o of [-3.6, 3.46]) ribbon(o, o + 0.15, SA, SB, 0.02, 0xffffff);
+// guard rails on both sides
+for (const o of [-5.9, 5.9]) { for (let s = SA; s < SB; s += 2) { const a = at(s, o), b = at(s + 2, o); const l = Math.hypot(b.x - a.x, b.z - a.z) + 0.06; const m = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.34, l), mat(0xc3c8ce, { roughness: 0.5 })); m.position.set((a.x + b.x) / 2, 0.66, (a.z + b.z) / 2); m.rotation.y = Math.atan2(b.x - a.x, b.z - a.z); scene.add(m); if (s % 4 === 0) box(0.12, 0.7, 0.12, 0x9299a0, a.x, 0.35, a.z); } }
+// chevrons on the outside of the left curve
+const chTex = (() => { const cv = document.createElement('canvas'); cv.width = 128; cv.height = 160; const c = cv.getContext('2d'); c.fillStyle = '#ffd60a'; c.fillRect(0, 0, 128, 160); c.strokeStyle = '#111'; c.lineWidth = 34; c.beginPath(); c.moveTo(92, 12); c.lineTo(38, 80); c.lineTo(92, 148); c.stroke(); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+for (let s = S1 + 4; s < S2; s += 8) { const a = at(s, 6.8), k = path(s - 16); const m = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 1.2), new THREE.MeshBasicMaterial({ map: chTex })); m.position.set(a.x, 1.95, a.z); m.lookAt(k.x, 1.95, k.z); scene.add(m); box(0.1, 1.6, 0.1, 0x8d9298, a.x, 0.8, a.z); }
+// trees / hills away from the road
+const near = (x, z) => { let d = 1e9; for (let s = SA; s < SB; s += 4) { const p = path(s); d = Math.min(d, Math.hypot(p.x - x, p.z - z)); } return d; };
+const rr = s => { const x = Math.sin(s * 127.1) * 43758.5453; return x - Math.floor(x); };
+const TC = [0x4f8a3e, 0xd9822b, 0xc9512e, 0xe0a92f, 0x5d9448];
+for (let i = 0; i < 260; i++) { const x = -170 + rr(i) * 260, z = 60 - rr(i + 400) * 330; const d = near(x, z); if (d < 10.5 || (x > -34 && x < 2 && z > -95 && z < -30 && d > 10 && rr(i + 7) < 0.85)) continue; const h = 1.6 + rr(i + 90) * 1.6, r = 1.5 + rr(i + 50) * 1.1; box(0.35, h, 0.35, 0x6b4a2f, x, h / 2, z); const c = new THREE.Mesh(i % 3 ? new THREE.SphereGeometry(r, 12, 9) : new THREE.ConeGeometry(r, r * 2.6, 10), mat(TC[i % 5])); c.position.set(x, h + r * 0.7, z); scene.add(c); }
+for (const [x, z, r] of [[120, -120, 90], [80, -260, 110], [-230, -140, 100], [-60, -330, 120], [-180, 40, 80], [150, 30, 80]]) { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2), mat(0x7d9a5c)); m.scale.y = 0.35; m.position.set(x, -1, z); scene.add(m); }
+// teaching overlays
+const ov = (a, b, s0, s1, c, op) => { const m = ribbon(a, b, s0, s1, 0.03, c, { transparent: true, opacity: op, depthWrite: false }); m.visible = false; return m; };
+const zGood = ov(0.15, 3.4, 38, S1 - 2, 0xffd60a, 0.62), zBad = ov(0.15, 3.4, S1, S2, 0xff3b30, 0.6), zGo = ov(0.15, 3.4, SMID, S2 + 6, 0x34c759, 0.6), zLook = ov(0.15, 3.4, S1, SMID, 0x3aa0ff, 0.6);
+const midLine = ov(0.1, 3.5, SMID - 0.35, SMID + 0.35, 0xffffff, 0.95);
+const laneC = []; for (let s = S1 - 30; s < S4 + 30; s += 2.4) { const m = ribbon(1.69, 1.81, s, s + 1.3, 0.035, 0xffffff); m.visible = false; laneC.push(m); }
+
+function makeCar(color, shirt, hairC) {
+  const CAR = new THREE.Group(); scene.add(CAR);
+  const sm = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.45, ...o });
+  const body = new THREE.Mesh(new RoundedBoxGeometry(1.84, 0.72, 4.1, 4, 0.22), sm(color)); body.position.y = 0.68; CAR.add(body);
+  const glassM = new THREE.MeshStandardMaterial({ color: 0xbfe6ff, transparent: true, opacity: 0.16, roughness: 0.05, depthWrite: false, side: THREE.DoubleSide });
+  const cab = new THREE.Mesh(new THREE.BoxGeometry(1.64, 0.62, 2.0), glassM); cab.position.set(0, 1.34, -0.25); CAR.add(cab);
+  const roof = new THREE.Mesh(new RoundedBoxGeometry(1.7, 0.1, 2.1, 3, 0.04), sm(color)); roof.position.set(0, 1.68, -0.25); CAR.add(roof);
+  const dark = new THREE.Color(color).multiplyScalar(0.8).getHex();
+  for (const [x, z] of [[0.8, 0.72], [-0.8, 0.72], [0.8, -1.22], [-0.8, -1.22]]) { const pl = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.64, 0.08), sm(dark)); pl.position.set(x, 1.36, z); CAR.add(pl); }
+  const wheels = [];
+  for (const [x, z] of [[0.86, 1.3], [-0.86, 1.3], [0.86, -1.32], [-0.86, -1.32]]) { const g = new THREE.Group(); g.position.set(x, 0.36, z); CAR.add(g); const w = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.28, 20), sm(0x22252b)); w.rotation.z = Math.PI / 2; g.add(w); const hc = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.5, 0.08), sm(0xcfd3d8)); g.add(hc); const hc2 = hc.clone(); hc2.rotation.x = Math.PI / 2; g.add(hc2); wheels.push(g); }
+  const HLs = [], blink = [], rev = [];
+  for (const x of [0.55, -0.55]) { const hl = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.14, 0.05), new THREE.MeshBasicMaterial({ color: 0xfff6d0 })); hl.position.set(x, 0.78, 2.06); CAR.add(hl); HLs.push(hl); const tl = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.12, 0.05), new THREE.MeshBasicMaterial({ color: 0xff3030 })); tl.position.set(x, 0.82, -2.06); CAR.add(tl);
+    const rv = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.1, 0.05), new THREE.MeshBasicMaterial({ color: 0x777777 })); rv.position.set(x * 0.62, 0.66, -2.07); CAR.add(rv); rev.push(rv);
+    for (const z of [2.07, -2.07]) { const bl = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.1, 0.05), new THREE.MeshBasicMaterial({ color: 0x8a5a10 })); bl.position.set(x * 1.55, z > 0 ? 0.62 : 0.66, z); CAR.add(bl); blink.push(bl); } }
+  const DRV = new THREE.Group(); DRV.position.set(0.42, 0, -0.1); CAR.add(DRV);
+  const skin = sm(0xffd3ad, { roughness: 0.6 });
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.27, 32, 24), skin); head.position.set(0, 1.3, 0); DRV.add(head);
+  for (const x of [-0.17, 0.17]) { const ear = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 10), skin); ear.position.set(x * 1.45, 1.32, -0.02); DRV.add(ear); }
+  const hair = new THREE.Mesh(new THREE.SphereGeometry(0.296, 32, 20, 0, Math.PI * 2, 0, Math.PI * 0.4), sm(hairC)); hair.position.set(0, 1.31, -0.02); hair.rotation.x = -0.25; DRV.add(hair);
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.25, 6, 12), sm(shirt)); torso.position.set(0, 0.92, -0.05); DRV.add(torso);
+  const SW = new THREE.Group(); SW.position.set(0, 1.0, 0.42); SW.rotation.x = -0.9; DRV.add(SW);
+  SW.add(new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.03, 8, 24), sm(0x22252b)));
+  for (const a of [2.4, 0.74]) { const h = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 10), skin); h.position.set(Math.cos(a) * 0.17, Math.sin(a) * 0.17, 0.02); SW.add(h); }
+  const fcv = document.createElement('canvas'); fcv.width = fcv.height = 256; const fctx = fcv.getContext('2d');
+  const faceTex = new THREE.CanvasTexture(fcv); faceTex.colorSpace = THREE.SRGBColorSpace;
+  const facePl = new THREE.Mesh(new THREE.CircleGeometry(0.2, 32), new THREE.MeshBasicMaterial({ map: faceTex, transparent: true })); facePl.position.set(0, 1.28, 0.279); DRV.add(facePl);
+  const sweatM = new THREE.MeshStandardMaterial({ color: 0x7cc8ff, roughness: 0.2 });
+  const drops = []; for (const [x, y] of [[0.22, 1.5], [-0.25, 1.42], [0.28, 1.25]]) { const d = new THREE.Mesh(new THREE.SphereGeometry(0.028, 12, 10), sweatM); d.scale.set(1, 1.5, 1); d.position.set(x * 0.9, y, 0.2); DRV.add(d); drops.push(d); }
+  let cur = '';
+  function face(fe) {
+    if (fe === cur) return; cur = fe;
+    const c = fctx; c.clearRect(0, 0, 256, 256); c.lineCap = 'round'; c.strokeStyle = '#000'; c.fillStyle = '#000';
+    const X = v => 128 + v * 0.62, Y = v => 128 + v * 0.62;
+    c.globalAlpha = fe === 'angry' ? 0.85 : 0.55; c.fillStyle = fe === 'angry' ? '#ff6a5a' : '#ff9e9e'; for (const x of [-70, 70]) { c.beginPath(); c.ellipse(X(x), Y(40), 18, 11, 0, 0, Math.PI * 2); c.fill(); } c.globalAlpha = 1; c.fillStyle = '#000';
+    const dot = (x, y, r) => { c.beginPath(); c.arc(X(x), Y(y), r, 0, Math.PI * 2); c.fill(); };
+    const big = (x, y, r, pr) => { c.fillStyle = '#fff'; c.beginPath(); c.arc(X(x), Y(y), r, 0, Math.PI * 2); c.fill(); c.lineWidth = 6; c.stroke(); c.fillStyle = '#000'; dot(x, y, pr); };
+    const wavy = y => { c.lineWidth = 7; c.beginPath(); c.moveTo(X(-40), Y(y)); for (let i = 0; i < 4; i++) c.quadraticCurveTo(X(-35 + i * 20), Y(y - 12), X(-30 + i * 20), Y(y)); c.stroke(); };
+    if (fe === 'calm') { dot(-55, -20, 10); dot(55, -20, 10); c.lineWidth = 7; c.beginPath(); c.moveTo(X(-30), Y(50)); c.quadraticCurveTo(X(0), Y(72), X(30), Y(50)); c.stroke(); }
+    if (fe === 'tense') { dot(-55, -20, 11); dot(55, -20, 11); c.lineWidth = 7; c.beginPath(); c.moveTo(X(-85), Y(-60)); c.lineTo(X(-30), Y(-48)); c.moveTo(X(85), Y(-60)); c.lineTo(X(30), Y(-48)); c.stroke(); wavy(60); }
+    if (fe === 'scared') { big(-55, -22, 20, 7); big(55, -22, 20, 7); wavy(66); }
+    if (fe === 'panic') { big(-55, -28, 23, 5); big(55, -28, 23, 5); c.fillStyle = '#5a1d1d'; c.beginPath(); c.ellipse(X(0), Y(68), 19, 24, 0, 0, Math.PI * 2); c.fill(); c.lineWidth = 6; c.stroke(); }
+    if (fe === 'relief') { c.lineWidth = 8; c.beginPath(); c.moveTo(X(-80), Y(-18)); c.quadraticCurveTo(X(-55), Y(-40), X(-30), Y(-18)); c.moveTo(X(30), Y(-18)); c.quadraticCurveTo(X(55), Y(-40), X(80), Y(-18)); c.stroke(); c.lineWidth = 7; c.beginPath(); c.moveTo(X(-26), Y(58)); c.quadraticCurveTo(X(0), Y(70), X(26), Y(58)); c.stroke(); }
+    if (fe === 'angry') { c.lineWidth = 11; c.beginPath(); c.moveTo(X(-90), Y(-62)); c.lineTo(X(-25), Y(-34)); c.moveTo(X(90), Y(-62)); c.lineTo(X(25), Y(-34)); c.stroke(); dot(-52, -14, 12); dot(52, -14, 12); c.fillStyle = '#5a1d1d'; c.beginPath(); c.moveTo(X(-36), Y(70)); c.quadraticCurveTo(X(0), Y(36), X(36), Y(70)); c.closePath(); c.fill(); c.lineWidth = 7; c.stroke(); }
+    faceTex.needsUpdate = true;
+    const n = { calm: 0, tense: 1, scared: 3, panic: 3, relief: 1, angry: 0 }[fe]; drops.forEach((d, i) => d.visible = i < n);
+  }
+  face('calm');
+  return { CAR, DRV, head, SW, drops, wheels, HLs, blink, rev, face };
+}
+
+const A = makeCar(0xe2483a, 0x4f7dd6, 0x3a2a22); A.face('calm');
+const brakeGl = []; { const cv = document.createElement('canvas'); cv.width = cv.height = 64; const c = cv.getContext('2d'); const gr = c.createRadialGradient(32, 32, 1, 32, 32, 32); gr.addColorStop(0, 'rgba(255,120,90,1)'); gr.addColorStop(0.35, 'rgba(255,40,20,.65)'); gr.addColorStop(1, 'rgba(255,0,0,0)'); c.fillStyle = gr; c.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(cv); for (const x of [0.55, -0.55]) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false })); s.scale.setScalar(1.5); s.position.set(x, 0.82, -2.25); A.CAR.add(s); brakeGl.push(s); } }
+// rain streaks
+const RN = 1400; const rainG = new THREE.BufferGeometry(); const rainP = new Float32Array(RN * 6); rainG.setAttribute('position', new THREE.BufferAttribute(rainP, 3));
+const rain = new THREE.LineSegments(rainG, new THREE.LineBasicMaterial({ color: 0xdfe8f2, transparent: true, opacity: 0.55 })); rain.frustumCulled = false; scene.add(rain);
+const camL = new THREE.PointLight(0xffffff, 0, 8, 1.2); scene.add(camL);
+const lerp = (a, b, u) => a + (b - a) * u;
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const easeIO = p => p < 0 ? 0 : p > 1 ? 1 : p * p * (3 - 2 * p);
+const $ = id => document.getElementById(id);const proj = v => { const p = v.clone().project(cam); return [(p.x + 1) / 2 * W, (1 - p.y) / 2 * H, p.z]; };
+const P3 = (x, y, z) => new THREE.Vector3(x, y, z);
+const svg = $('dood'); const NS = 'http://www.w3.org/2000/svg';
+const rnd = s => { const x = Math.sin(s * 127.1) * 43758.5453; return x - Math.floor(x); };
+function circlePath(cx, cy, rx, ry, seed) { let d = ''; const n = 40, turns = 1.18, a0 = -2.2 + rnd(seed) * 0.6; for (let i = 0; i <= n; i++) { const a = a0 + i / n * Math.PI * 2 * turns; const j = 1 + (rnd(seed + i) - 0.5) * 0.08 + i / n * 0.07; d += (i ? 'L' : 'M') + (cx + Math.cos(a) * rx * j).toFixed(1) + ' ' + (cy + Math.sin(a) * ry * j).toFixed(1); } return d; }
+function arrowPath(x1, y1, x2, y2, bend) { const mx = (x1 + x2) / 2 - (y2 - y1) * bend, my = (y1 + y2) / 2 + (x2 - x1) * bend; const ang = Math.atan2(y2 - my, x2 - mx); const hl = 46; const h1 = [x2 - Math.cos(ang - 0.45) * hl, y2 - Math.sin(ang - 0.45) * hl], h2 = [x2 - Math.cos(ang + 0.45) * hl, y2 - Math.sin(ang + 0.45) * hl]; return `M${x1} ${y1} Q${mx} ${my} ${x2} ${y2} M${h1[0]} ${h1[1]} L${x2} ${y2} L${h2[0]} ${h2[1]}`; }
+function polyArrow(pts) { let d = ''; pts.forEach((p, i) => d += (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)); const n = pts.length; const [x2, y2] = pts[n - 1], [x1, y1] = pts[n - 3] || pts[0]; const ang = Math.atan2(y2 - y1, x2 - x1), hl = 46; d += `M${x2 - Math.cos(ang - 0.45) * hl} ${y2 - Math.sin(ang - 0.45) * hl}L${x2} ${y2}L${x2 - Math.cos(ang + 0.45) * hl} ${y2 - Math.sin(ang + 0.45) * hl}`; return d; }
+function zig(x, y, w, h, n) { let d = `M${x} ${y}`; for (let i = 1; i <= n; i++) d += `L${x + w * i / n} ${y + (i % 2 ? -h : h)}`; return d; }
+function burst(cx, cy, r1, r2, n, seed) { let d = ''; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + rnd(seed + i) * 0.3; d += `M${(cx + Math.cos(a) * r1).toFixed(1)} ${(cy + Math.sin(a) * r1).toFixed(1)}L${(cx + Math.cos(a) * r2).toFixed(1)} ${(cy + Math.sin(a) * r2).toFixed(1)}`; } return d; }
+const pathEls = {};
+function drawPath(id, d, t, t0, dur, t1, col, wdt, dash) {
+  let el = pathEls[id]; if (!el) { el = document.createElementNS(NS, 'path'); el.setAttribute('fill', 'none'); el.setAttribute('stroke-linecap', 'round'); el.setAttribute('stroke-linejoin', 'round'); svg.appendChild(el); const sh = document.createElementNS(NS, 'path'); sh.setAttribute('fill', 'none'); sh.setAttribute('stroke-linecap', 'round'); sh.setAttribute('stroke-linejoin', 'round'); svg.insertBefore(sh, el); el._sh = sh; pathEls[id] = el; }
+  const on = t >= t0 && t < t1; el.style.display = el._sh.style.display = on ? '' : 'none'; if (!on) return;
+  el.setAttribute('d', d); el._sh.setAttribute('d', d);
+  el.setAttribute('stroke', col); el.setAttribute('stroke-width', wdt); el._sh.setAttribute('stroke', 'rgba(0,0,0,.55)'); el._sh.setAttribute('stroke-width', wdt + 8);
+  const L = el.getTotalLength(); const u = clamp((t - t0) / dur);
+  if (dash) { // dashed: reveal by clipping via mask-like trick: draw dashes then hide tail
+    const seg = 26, gap = 22; const shown = u * L; for (const e of [el, el._sh]) { const arr = []; let s = 0; while (s < L) { const a = Math.min(seg, Math.max(0, shown - s)); arr.push(a, seg - a + gap); s += seg + gap; } e.style.strokeDasharray = arr.join(' '); e.style.strokeDashoffset = 0; }
+    return; }
+  for (const e of [el, el._sh]) { e.style.strokeDasharray = L + 1; e.style.strokeDashoffset = (1 - u) * (L + 1); }
+}
+const hwEls = {};
+function hw(id, txt, t, t0, t1, x, y, size, col, rot = 0, anchor = 'l') {
+  let el = hwEls[id]; if (!el) { el = document.createElement('div'); el.className = 'hw'; $('hwBox').appendChild(el); hwEls[id] = el; }
+  if (txt && el._t !== txt) { el.innerHTML = txt; el._t = txt; }
+  const on = t >= t0 && t < t1; el.style.display = on ? 'block' : 'none'; if (!on) return;
+  el.style.fontSize = (size * 1.3) + 'px'; el.style.color = col;
+  const u = clamp((t - t0) / Math.max(0.25, txt.length * 0.045));
+  el.style.left = x + 'px'; el.style.top = y + 'px';
+  const tx = anchor === 'c' ? 'translateX(-50%) ' : anchor === 'r' ? 'translateX(-100%) ' : '';
+  el.style.transform = tx + `rotate(${rot}deg)`;
+  el.style.clipPath = `inset(-30px ${(1 - u) * 100}% -30px -30px)`;
+}
+const off2 = (...ids) => { for (const k of ids) { if (k.startsWith('t')) hw(k, '', 0, 99, 99, 0, 0, 10, '#fff'); else drawPath(k, 'M0 0', 0, 99, 1, 99, '#fff', 10); } };
+
+M.shotT = name => { for (const [a, n] of M.shots) if (n === name) return a; return 0; };
+const nextT = name => { for (let i = 0; i < M.shots.length; i++) if (M.shots[i][1] === name) return (M.shots[i + 1] || [99])[0]; return 99; };
+const curShot = t => { let s = M.shots[0]; for (const x of M.shots) if (t >= x[0]) s = x; return s; };
+const keyed = (K, t) => { if (t <= K[0][0]) return K[0][1]; for (let i = 0; i < K.length - 1; i++) if (t < K[i + 1][0]) { const u = (t - K[i][0]) / (K[i + 1][0] - K[i][0]); // smooth cubic (Catmull-Rom style slopes)
+    const sl = j => j <= 0 ? (K[1][1] - K[0][1]) / (K[1][0] - K[0][0]) : j >= K.length - 1 ? (K[j][1] - K[j - 1][1]) / (K[j][0] - K[j - 1][0]) : (K[j + 1][1] - K[j - 1][1]) / (K[j + 1][0] - K[j - 1][0]); const h = K[i + 1][0] - K[i][0], a = K[i][1], b = K[i + 1][1], m0 = sl(i) * h, m1 = sl(i + 1) * h; const u2 = u * u, u3 = u2 * u; return (2 * u3 - 3 * u2 + 1) * a + (u3 - 2 * u2 + u) * m0 + (-2 * u3 + 3 * u2) * b + (u3 - u2) * m1; } return K[K.length - 1][1]; };
+// skid marks of the bad run: offset as a function of s
+const badOff = s => lerp(1.75, 4.15, easeIO((s - 66) / 26));
+const skid = [0.72, -0.72].map(w => ribbon(s => badOff(s) + w - 0.11, s => badOff(s) + w + 0.11, 67, 100, 0.026, 0x111214, { transparent: true, opacity: 0.75 }));
+const W3 = (s, off, y = 0) => { const p = at(s, off); return P3(p.x, y, p.z); };
+function placeCam(name, t, s, off) {
+  const u = t - M.shotT(name); let cp, ct, fov = 58; const c = W3(s, off, 0.8);
+  if (name === 'bad') { cp = P3(-13 - u * 0.6, 8.5, -58 - u * 1.2); ct = c.clone().add(P3(-0.5, 0.2, 0)); fov = lerp(50, 37, easeIO(u / 3)); }
+  else if (name === 'where') { cp = P3(-9.6, 72, -56); ct = P3(-9.6, 0, -59.5); fov = 54; }
+  else if (name === 'hero') { cp = W3(s - 9, off + 2.2, 4.2); ct = W3(s + 9, off - 1.5, 0.6); fov = 58; }
+  else if (name === 'step1') { cp = W3(s - 8.2 + u * 0.3, -3.6, 3.2); ct = W3(s + 0.6, 1.9, 0.4); fov = 56; }
+  else if (name === 'face') { const q = new THREE.Vector3(); A.head.getWorldPosition(q); const p = path(s); const f = P3(p.dx, 0, p.dz); cp = q.clone().add(f.clone().multiplyScalar(2.9)).add(P3(0, 0.15, 0)); ct = q.clone().add(P3(0, -0.12, 0)); fov = 50; }
+  else if (name === 'gaze') { cp = W3(s - 8.5, 3.2, 6.6); ct = W3(s + 13, -1.0, 0); fov = 62; }
+  else if (name === 'step3') { cp = P3(-38 + u * 0.5, 30, -49); ct = P3(-15, -3, -80); fov = 42; }
+  else if (name === 'laneR' || name === 'laneL') { cp = W3(s - 7.5, 1.75, 13.5); ct = W3(s + 4, 1.75, 0); fov = 50; }
+  else if (name === 'wet') { cp = W3(s - 8.5, off + 1.8, 3.6); ct = W3(s + 12, off - 1.0, 0.6); fov = 58; }
+  else if (name === 'recap') { cp = P3(-12.5, 88 - u * 0.5, -62); ct = P3(-12.5, 0, -65); fov = 54; }
+  return { cp, ct, fov };
+}
+const capFor = t => { let c = ''; for (const [a, txt, b] of S.caps) if (t >= a && t < b) c = txt; return c; };
+const SKY2 = SKY;
+window.seek = async t => {
+  const [st, nm] = curShot(t); const sh = M.run[nm]; const s = keyed(sh.s, t); let off = sh.off === undefined ? 1.75 : sh.off; if (nm === 'bad') off = badOff(s); if (nm === 'laneR') off = lerp(1.75, 2.2, easeIO((t - st - 0.2) / 0.9));
+  const p = at(s, off); let yaw = Math.atan2(p.dx, p.dz); if (nm === 'bad') yaw -= 0.13 * easeIO((s - 64) / 8) * (1 - easeIO((s - 88) / 10));
+  A.CAR.position.set(p.x, 0, p.z); A.CAR.rotation.y = yaw; const steer = nm === 'bad' ? 0.5 * easeIO((s - 62) / 6) : (s > S1 - 2 && s < S2) ? 0.22 * easeIO((s - S1 + 2) / 8) * (1 - easeIO((s - SMID - 2) / 16)) : (s > S3 && s < S4) ? -0.2 : 0;
+  A.wheels.forEach((w, i) => { w.rotation.order = 'YXZ'; w.rotation.x = s / 0.36; w.rotation.y = i < 2 ? steer : 0; });
+  const brk = sh.brk && sh.brk.some(r => t >= r[0] && t < r[1]); brakeGl.forEach(b => b.visible = !!brk);
+  let fa = 'calm'; if (nm === 'bad') fa = t > 1.4 ? 'panic' : 'calm'; if (nm === 'face') fa = 'tense'; A.face(fa); A.drops.forEach(d => { if (nm === 'face') d.visible = false; });
+  A.head.rotation.x = 0; A.DRV.rotation.x = nm === 'face' ? 0.16 * easeIO((t - st) / 0.5) : 0; A.DRV.position.y = nm === 'face' ? -0.03 : 0;
+  skid.forEach(m => { m.visible = nm === 'bad'; m.geometry.setDrawRange(0, 6 * Math.max(0, Math.floor((s - 1.3 - 67) / (33 / m._n)))); });
+  const wet = nm === 'wet'; scene.background.copy(wet ? RSKY : SKY); scene.fog.color.copy(wet ? RSKY : SKY); scene.fog.near = wet ? 30 : 110; scene.fog.far = wet ? 150 : 330; hemi.intensity = wet ? 0.95 : 1.6; sun.intensity = wet ? 0.35 : 1.6; wetM.material.opacity = wet ? 0.55 : 0; rain.visible = wet;
+  const D = M.dood;
+  zGood.visible = (nm === 'where' && t >= D.good) || (nm === 'recap' && t >= D.r1); zBad.visible = nm === 'where' && t >= D.badz; zLook.visible = nm === 'recap' && t >= D.r2; zGo.visible = (nm === 'recap' && t >= D.r3) || (nm === 'step3' && t >= D.go); midLine.visible = nm === 'step3' && t >= D.mid; laneC.forEach(m => m.visible = nm.startsWith('lane'));
+  const { cp, ct, fov } = placeCam(nm, t, s, off);
+  if (wet) { for (let i = 0; i < RN; i++) { const r1 = rnd(i * 3.1), r2 = rnd(i * 7.7), r3 = rnd(i * 1.9); const x = cp.x + (r1 - 0.5) * 30, z = cp.z - 2 - r2 * 40; const y = 14 - ((t * 22 + r3 * 14) % 14); rainP.set([x, y, z, x - 0.05, y - 0.9, z + 0.25], i * 6); } rainG.attributes.position.needsUpdate = true; }
+  const shk = nm === 'bad' && t > 1.3 && t < 3.4 ? Math.sin(t * 70) * 0.04 : 0;
+  cam.position.copy(cp); cam.position.y += shk; cam.fov = fov; cam.near = nm === 'where' || nm === 'recap' ? 20 : nm === 'step3' ? 5 : nm === 'face' ? 0.05 : 0.4; cam.updateProjectionMatrix(); cam.lookAt(ct); camL.position.copy(cp); camL.intensity = nm === 'face' ? 4 : 0;
+  renderer.render(scene, cam);
+  // ---- doodles
+  const RED = '#ff3b30', YEL = '#ffd60a', WHT = '#ffffff', GRN = '#4be06e', BLU = '#6cc0ff';
+  const E = id => nextT(id), C = proj(W3(s, off, 0.8)); const line = (o, s0, s1, n = 18, y = 0.1) => { const r = []; for (let i = 0; i <= n; i++) r.push(proj(W3(s0 + (s1 - s0) * i / n, o, y))); return r; };
+  if (nm === 'bad') { drawPath('aOut', arrowPath(C[0] - 330, C[1] + 190, C[0] - 300, C[1] - 90, 0.12), t, D.out, 0.4, E('bad'), RED, 15); hw('tOut', '쭈욱—', t, D.out + 0.1, E('bad'), clamp(C[0] - 120, 60, 600), C[1] + 230, 160, RED, -5);
+    hw('tLate', '속도를 늦게 줄임!', t, D.late, E('bad'), 540, 640, 124, YEL, -3, 'c'); } else off2('aOut', 'tOut', 'tLate');
+  if (nm === 'where') { const a = proj(W3(48, -6.6)); hw('tGood', '여기서 끝!', t, D.good + 0.1, E('where'), a[0] - 20, a[1] - 40, 140, YEL, -4, 'r'); drawPath('okG', `M${a[0] - 330} ${a[1] - 120}l45 60l100 -130`, t, D.good + 0.5, 0.3, E('where'), GRN, 18);
+    const m = proj(W3(S1 + 13, 1.75)); drawPath('xB', `M${m[0] - 70} ${m[1] - 70}l140 140M${m[0] + 70} ${m[1] - 70}l-140 140`, t, D.badz + 0.15, 0.35, E('where'), RED, 20); hw('tBad', '여긴 늦음', t, D.badz + 0.3, E('where'), m[0] - 170, m[1] - 10, 130, RED, -4, 'r'); } else off2('tGood', 'okG', 'xB', 'tBad');
+  if (nm === 'hero') { ['①', '②', '③'].forEach((c, i) => hw('tN' + i, c, t, D.n[i], E('hero'), 300 + i * 240, 620, 190, [YEL, BLU, GRN][i], -4 + i * 4, 'c')); } else off2('tN0', 'tN1', 'tN2');
+  if (nm === 'step1') { const w = proj(W3(s + 1.3, off - 0.95, 0.4)), b = proj(W3(s - 2.1, off - 0.3, 0.9)); drawPath('cW', circlePath(w[0], w[1], 85, 80, 4), t, D.wheel, 0.35, E('step1'), YEL, 11); hw('tW', '바퀴 똑바로', t, D.wheel + 0.2, E('step1'), clamp(w[0] - 420, 50, 500), w[1] - 250, 120, YEL, -4);
+    drawPath('aB', arrowPath(590, 1230, b[0] - 40, b[1] + 90, 0.15), t, D.slow, 0.3, E('step1'), RED, 14); hw('tB', '속도 ↓', t, D.slow + 0.1, E('step1'), 370, 1180, 150, RED, -4, 'c'); } else off2('cW', 'tW', 'aB', 'tB');
+  if (nm === 'face') { drawPath('aH', arrowPath(700, 1010, 640, 1270, -0.15), t, D.hood, 0.3, E('face'), RED, 14); hw('tH', '보닛 앞만 보기', t, D.hood + 0.1, E('face'), 540, 1290, 120, RED, -3, 'c'); drawPath('xH', 'M820 1130l140 140M960 1130l-140 140', t, D.xh, 0.3, E('face'), RED, 20); } else off2('aH', 'tH', 'xH');
+  if (nm === 'gaze') { const pts = line(-3.5, s + 7, Math.min(s + 34, S2 + 4)); drawPath('gz', polyArrow(pts), t, D.gz, 0.8, E('gaze'), YEL, 15, true); const q = pts[18]; hw('tFar', '멀리!', t, D.far, E('gaze'), clamp(q[0], 200, 860), q[1] - 230, 170, YEL, -5, 'c'); const m = pts[5]; hw('tIn', '안쪽 선', t, D.gz + 0.3, E('gaze'), clamp(m[0] - 330, 40, 700), m[1] - 30, 116, WHT, -4); } else off2('gz', 'tFar', 'tIn');
+  if (nm === 'step3') { const m = proj(W3(SMID, -6.4)); hw('tMid', '가운데', t, D.mid + 0.1, E('step3'), clamp(m[0] - 60, 0, 780), m[1] + 30, 116, WHT, -3); const g = line(1.75, SMID + 3, S2 + 4); drawPath('go', polyArrow(g), t, D.go, 0.8, E('step3'), WHT, 11, true); const q = proj(W3(S2 - 6, -6.4)); hw('tGo', '살살 밟기', t, D.go + 0.4, E('step3'), 60, q[1] + 10, 112, GRN, -4);
+    const rot = -100 * (1 - easeIO((t - D.un) / 1.1)), cx = 250, cy = 1250, R0 = 120; const sp = [90, 210, 330].map(a => { const r = (a + rot) * Math.PI / 180; return `M${cx} ${cy}L${cx + Math.cos(r) * R0} ${cy + Math.sin(r) * R0}`; }).join(''); let ring = ''; for (let i = 0; i <= 36; i++) { const a = i / 36 * Math.PI * 2; ring += (i ? 'L' : 'M') + (cx + Math.cos(a) * R0).toFixed(1) + ' ' + (cy + Math.sin(a) * R0).toFixed(1); } drawPath('wh', ring + sp, t, st + 0.2, 0.3, E('step3'), WHT, 18); hw('tUn', '핸들 풀기', t, D.un, E('step3'), 400, 1220, 124, YEL, -3); } else off2('tMid', 'go', 'tGo', 'wh', 'tUn');
+  if (nm === 'laneR') { const a = proj(W3(s + 0.5, off + 1.1, 0.5)); drawPath('aR', arrowPath(C[0] - 210, C[1] - 40, C[0] - 95, C[1] - 40, 0.1), t, D.lr, 0.3, E('laneR'), YEL, 15); hw('tR', '살짝 오른쪽', t, D.lr + 0.1, E('laneR'), 540, 640, 136, YEL, -3, 'c'); } else off2('aR', 'tR', 'tRc');
+  if (nm === 'laneL') { drawPath('cL', circlePath(C[0], C[1], 130, 210, 6), t, D.ll, 0.4, E('laneL'), GRN, 13); hw('tL', '한가운데', t, D.ll + 0.1, E('laneL'), 540, 640, 140, GRN, -3, 'c'); } else off2('cL', 'tL', 'tLc');
+  if (nm === 'wet') { drawPath('aW1', arrowPath(820, 620, 820, 860, 0), t, D.w1, 0.25, E('wet'), RED, 18); drawPath('aW2', arrowPath(940, 620, 940, 860, 0), t, D.w1 + 0.25, 0.25, E('wet'), RED, 18); hw('tWt', '더 많이 줄이기', t, D.w1, E('wet'), 80, 680, 124, YEL, -4); } else off2('aW1', 'aW2', 'tWt');
+  if (nm === 'recap') { const a = proj(W3(48, -6.6)), b = proj(W3(S1 + 14, -6.8)), c = proj(W3(S2 - 5, -6.8)); hw('tA', '① 줄이기', t, D.r1 + 0.05, 99, a[0] - 10, a[1] - 60, 124, YEL, -3, 'r'); hw('tBb', '② 멀리 보기', t, D.r2 + 0.05, 99, b[0] - 10, b[1] + 20, 116, BLU, -3, 'r'); hw('tC', '③ 살살 밟기', t, D.r3 + 0.05, 99, 60, c[1] + 60, 112, GRN, -3); } else off2('tA', 'tBb', 'tC');
+  let nt = ''; for (const [a, x] of S.text.notes) if (t >= a) nt = x; $('noteTx').innerHTML = nt; $('note').style.display = nt ? 'block' : 'none'; $('cap').innerHTML = capFor(t);
+  $('brand').style.opacity = t >= M.brandT ? clamp((t - M.brandT) / 0.3) : 0;
+};
+window.ready = async () => {
+  const all = S.text.notes.map(n => n[1]).join('').replace(/<[^>]+>/g, '') + S.caps.map(c => c[1]).join('').replace(/<[^>]+>/g, '') + '쭈욱—속도를늦게줄임!여기서끝긴①②③바퀴똑바로↓보닛앞만기멀리안쪽선가운데살밟핸들풀짝오른한왼커브더많이로드그·매일운전상식1개';
+  $('pre').textContent = all; await document.fonts.load("40px 'Nanum Pen Script'", all); await document.fonts.ready;
+};
+window.__ok = true;
+</script></body></html>
