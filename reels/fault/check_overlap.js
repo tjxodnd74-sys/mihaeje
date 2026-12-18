@@ -1,0 +1,7 @@
+// node check.js spec.json : OBB overlap of layout(t) cars every 0.05s (margin 0.15m)
+const { chromium } = require('playwright'); const fs=require('fs');
+(async()=>{const spec=JSON.parse(fs.readFileSync(process.argv[2]));const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:1080,height:1920}});
+p.on('pageerror',e=>console.log('PAGEERR',e.message));await p.addInitScript(s=>{window.SPEC=s},spec);await p.goto('http://127.0.0.1:8765/'+spec.page);await p.waitForFunction(()=>window.__ok===true);
+const r=await p.evaluate(tot=>{const HW=1.0,HL=2.15,out=[];const cor=c=>{const s=Math.sin(c[2]),k=Math.cos(c[2]);const hl=(c[3]||HL),hw=(c[4]||HW);return [[hw,hl],[-hw,hl],[-hw,-hl],[hw,-hl]].map(([x,z])=>[c[0]+x*k+z*s,c[1]-x*s+z*k]);};
+const ov=(a,b)=>{const A=cor(a),B=cor(b);for(const P of [A,B])for(let i=0;i<2;i++){const ax=[P[i+1][1]-P[i][1],-(P[i+1][0]-P[i][0])];const f=Q=>{const d=Q.map(q=>q[0]*ax[0]+q[1]*ax[1]);return[Math.min(...d),Math.max(...d)]};const[x0,x1]=f(A),[y0,y1]=f(B);if(x1<y0||y1<x0)return false;}return true;};
+for(let t=0;t<=tot;t+=0.05){const L=layout(t),k=Object.keys(L);for(let i=0;i<k.length;i++)for(let j=i+1;j<k.length;j++)if(L[k[i]]&&L[k[j]]&&ov(L[k[i]],L[k[j]]))out.push(t.toFixed(2)+' '+k[i]+'-'+k[j]);}return out;},spec.total);console.log(r.length?r.join('\n'):'no overlap');await b.close();})();
