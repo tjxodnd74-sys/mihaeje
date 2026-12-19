@@ -40,5 +40,13 @@
 - 금지어: 최초·유일·완벽·가장·제일·최고·최대·100%·무조건
 - 기존 예약 글 수정·삭제 금지. 브랜드 7088172 사용 금지. 인스타 페이지 브라우저로 열지 않기, 팔로우·좋아요·댓글·DM 금지
 
+## ★ 릴스마다 자료 + 자동 DM (2026-12-19 사용자 지시: "앞으로 자동 내용 발송 되게끔, 자료도 만들어 놓고, 한 곳에 모아서")
+- 정보형 릴스는 매번 DM 자료 페이지를 같이 만든다: nexus-studio 저장소 `cloudflare/static/g/<slug>/index.html` (main 푸시 = 자동 배포)
+- 만들면 `cloudflare/static/g/guides.json` 맨 위에 한 줄 추가 (slug·title·desc·tag·keyword·date·cover/emoji 또는 image) → 자료실(nexus-studio.kr/g/)과 모든 자료 페이지의 '다른 AI 자료' 목록에 자동 반영
+- 새 자료 페이지는 `</body>` 앞에 `<script src="/g/more.js" defer></script>` 넣기 (자료실 링크 + 다른 자료 목록)
+- 캡션·영상 끝에 "댓글에 '<키워드>' 남기면 DM으로 보내드려요"
+- 게시되면(Metricool status PUBLISHED 확인) ManyChat(app.manychat.com/fb6068680) → New Automation → Auto-DM links from comments → a specific post or reel(그 릴스) → 키워드 → 안내 DM(버튼 '자료 받기') → 링크 DM(버튼 + 자료 URL) → Go Live. 무료 플랜은 게시 후에만 연결 가능 → 예약할 때 게시 10분 뒤 send_later로 연결 작업 걸어 두기
+- 댓글 자동 답글은 켜지 않음(넥서스 이름으로 달림). 무료 플랜 DM 월 25명 한도
+
 ## 기록
 - 편마다 `nexus_bgrade/NN_slug/`에 prompt.txt 남기고, done.md에 한 줄 추가 후 커밋
