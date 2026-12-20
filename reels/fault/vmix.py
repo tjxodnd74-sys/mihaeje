@@ -7,8 +7,8 @@
 #   - lab: 라벨 목록. lab[0] = 나레이션, 나머지 = 배경음·효과음
 # 하는 일
 #   1) 나레이션만 / 효과음만 따로 뽑아 실제 크기(LUFS)를 잰다
-#   2) 효과음 묶음 전체를 나레이션보다 GAP(기본 11)dB 작게 맞춘다 (파일마다 볼륨을 손으로 키워도 여기서 잡힘)
-#   3) 말하는 동안 효과음을 더 눌러준다(사이드체인 덕킹, 약 -8dB). 말 없는 틈엔 원래 크기
+#   2) 효과음 묶음 전체를 나레이션보다 GAP(기본 7, 12/20 태웅 '너무 줄여서 안 들림' → 11에서 7로)dB 작게 맞춘다 (파일마다 볼륨을 손으로 키워도 여기서 잡힘)
+#   3) 말하는 동안 효과음을 더 눌러준다(사이드체인 덕킹, 약 -4dB). 말 없는 틈엔 원래 크기
 #   4) 합친 뒤 -14 LUFS로 맞춘다
 #   5) 검사: 말하는 0.5초 칸 중 효과음이 목소리보다 6dB 이내로 큰 칸이 10%를 넘으면 실패(예외)
 import subprocess, re, json
@@ -38,7 +38,7 @@ def _bus(flt, lab, T):
     g.append('[fxr]asplit=2[fxm][fxd]')
     return g
 
-def run(inp, flt, lab, T, out, gap=11.0, vmap=None, check=True):
+def run(inp, flt, lab, T, out, gap=7.0, vmap=None, check=True):
     vmap = vmap if vmap is not None else ['-map', '0:v', '-c:v', 'copy']
     T = float(T)
     # 1) 따로 뽑아 재기
@@ -55,7 +55,7 @@ def run(inp, flt, lab, T, out, gap=11.0, vmap=None, check=True):
           f'[vo]volume={vgain:.2f}dB,acompressor=threshold=0.1:ratio=2.5:attack=5:release=120:makeup=1[vv]',
           f'[vk]volume={vgain:.2f}dB[key]',
           f'[fxd]volume={fxgain:.2f}dB[fx0]',
-          '[fx0][key]sidechaincompress=threshold=0.015:ratio=6:attack=15:release=350:knee=3[fx]',
+          '[fx0][key]sidechaincompress=threshold=0.02:ratio=3:attack=20:release=300:knee=4[fx]',
           f'[vv][fx]amix=inputs=2:normalize=0:duration=longest,atrim=0:{T},loudnorm=I=-14:TP=-1.5:LRA=9,alimiter=limit=0.84:level=false[a]']
     subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-y'] + inp + ['-filter_complex', ';'.join(g)] + vmap +
                    ['-map', '[a]', '-c:a', 'aac', '-b:a', '192k', '-ar', '44100', '-t', str(T), '-map_metadata', '-1', '-movflags', '+faststart', out], check=True)
@@ -65,7 +65,7 @@ def run(inp, flt, lab, T, out, gap=11.0, vmap=None, check=True):
         g = _bus(flt, lab, T)
         g += ['[vm]anullsink', '[fxm]anullsink',
               f'[vo]volume={vgain:.2f}dB,asplit=2[vv][vv2]', f'[vk]volume={vgain:.2f}dB[key]', f'[fxd]volume={fxgain:.2f}dB[fx0]',
-              '[fx0][key]sidechaincompress=threshold=0.015:ratio=6:attack=15:release=350:knee=3[fx]',
+              '[fx0][key]sidechaincompress=threshold=0.02:ratio=3:attack=20:release=300:knee=4[fx]',
               f'[vv]atrim=0:{T}[o1]', f'[fx]atrim=0:{T}[o2]', '[vv2]anullsink']
         subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-y'] + inp + ['-filter_complex', ';'.join(g),
                         '-map', '[o1]', '-ar', '44100', '_v2.wav', '-map', '[o2]', '-ar', '44100', '_f2.wav'], check=True)
