@@ -55,7 +55,7 @@ def run(inp, flt, lab, T, out, gap=7.0, vmap=None, check=True):
           f'[vo]volume={vgain:.2f}dB,acompressor=threshold=0.1:ratio=2.5:attack=5:release=120:makeup=1[vv]',
           f'[vk]volume={vgain:.2f}dB[key]',
           f'[fxd]volume={fxgain:.2f}dB[fx0]',
-          '[fx0][key]sidechaincompress=threshold=0.02:ratio=3:attack=20:release=300:knee=4[fx]',
+          '[fx0][key]sidechaincompress=threshold=0.1:ratio=2:attack=20:release=300:knee=4[fx]',
           f'[vv][fx]amix=inputs=2:normalize=0:duration=longest,atrim=0:{T},loudnorm=I=-14:TP=-1.5:LRA=9,alimiter=limit=0.84:level=false[a]']
     subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-y'] + inp + ['-filter_complex', ';'.join(g)] + vmap +
                    ['-map', '[a]', '-c:a', 'aac', '-b:a', '192k', '-ar', '44100', '-t', str(T), '-map_metadata', '-1', '-movflags', '+faststart', out], check=True)
@@ -65,7 +65,7 @@ def run(inp, flt, lab, T, out, gap=7.0, vmap=None, check=True):
         g = _bus(flt, lab, T)
         g += ['[vm]anullsink', '[fxm]anullsink',
               f'[vo]volume={vgain:.2f}dB,asplit=2[vv][vv2]', f'[vk]volume={vgain:.2f}dB[key]', f'[fxd]volume={fxgain:.2f}dB[fx0]',
-              '[fx0][key]sidechaincompress=threshold=0.02:ratio=3:attack=20:release=300:knee=4[fx]',
+              '[fx0][key]sidechaincompress=threshold=0.1:ratio=2:attack=20:release=300:knee=4[fx]',
               f'[vv]atrim=0:{T}[o1]', f'[fx]atrim=0:{T}[o2]', '[vv2]anullsink']
         subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-y'] + inp + ['-filter_complex', ';'.join(g),
                         '-map', '[o1]', '-ar', '44100', '_v2.wav', '-map', '[o2]', '-ar', '44100', '_f2.wav'], check=True)
