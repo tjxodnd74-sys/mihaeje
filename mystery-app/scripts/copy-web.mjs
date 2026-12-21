@@ -50,6 +50,16 @@ for (const f of fs.readdirSync(out)) {
   shelled++;
 }
 console.log(`앱 겉모습 넣음: html ${shelled}개`);
+// 하위 폴더 html(game-bundles 등)에 남은 방문 통계 코드도 뺀다 — 앱 안 어떤 화면도 기기 밖으로 기록을 보내지 않게
+let stripped = 0;
+for (const f of fs.readdirSync(out, { recursive: true })) {
+  if (!String(f).endsWith('.html') || !String(f).includes(path.sep)) continue;
+  const p = path.join(out, f);
+  const html = fs.readFileSync(p, 'utf8');
+  const next = html.replace(/<!--\s*Cloudflare Web Analytics[^>]*-->/g, '').replace(/<script[^>]*cloudflareinsights[^>]*><\/script>/g, '');
+  if (next !== html) { fs.writeFileSync(p, next); stripped++; }
+}
+if (stripped) console.log(`하위 html 방문 통계 뺌: ${stripped}개`);
 
 let files = 0, bytes = 0;
 for (const f of fs.readdirSync(out, { recursive: true })) {

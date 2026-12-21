@@ -645,9 +645,15 @@ async function main() {
     const send = btn('v2-primary', '보내기', async () => {
       const text = ta.value.trim();
       if (!text) { status.textContent = '내용을 적어 주세요.'; return; }
-      if (!cfg.form || !cfg.fields?.text) { status.textContent = '아직 의견함이 연결되기 전입니다. 조금만 기다려 주세요.'; return; }
-      send.disabled = true; status.textContent = '보내는 중…';
       const where = `${ep.id} / ${S.screen === 'ending' ? '엔딩' : (sceneById(S.scene)?.name || '')} / 푼 장치 ${S.solved.length}/${Object.keys(ep.devices).length}`;
+      // 의견함(구글 설문지)이 아직 없으면 메일 앱으로 넘긴다 — 쓴 글이 사라지지 않게, 앱은 아무것도 직접 보내지 않음
+      if (!cfg.form || !cfg.fields?.text) {
+        const mail = `mailto:support@mihaeje.com?subject=${encodeURIComponent('[미해제 의견] ' + ep.title)}&body=${encodeURIComponent(text + '\n\n위치: ' + where)}`;
+        status.textContent = '메일 앱이 열리면 보내기를 눌러 주세요.';
+        location.href = mail;
+        return;
+      }
+      send.disabled = true; status.textContent = '보내는 중…';
       const body = new URLSearchParams();
       if (cfg.fields.game) body.set(cfg.fields.game, where);
       body.set(cfg.fields.text, text);
