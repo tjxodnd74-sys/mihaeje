@@ -548,7 +548,7 @@ export default {
           const inp = el('input', 'v2-input rf-in'); inp.type = 'text'; inp.value = d.f[id] || ''; inp.setAttribute('aria-label', label); inp.autocomplete = 'off'; inp.spellcheck = false;
           Object.entries(attrs).forEach(([k, v]) => inp.setAttribute(k, v));
           inp.oninput = () => { d.f[id] = inp.value.trim(); paint(); ctx.status?.(''); }; // 다시 고치기 시작하면 지난 오답 문구는 지운다
-          inp.onchange = () => { d.f[id] = inp.value.trim(); save(); };
+          inp.onchange = () => { d.f[id] = inp.value.trim(); ctx.keep(); }; // 여기서 다시 그리면 지금 누르고 있는 다음 칸이 사라져 두 번 눌러야 했다
           // 휴대폰 키보드의 '다음'은 다음 칸으로, 마지막 칸(받는 사람)의 '완료'는 봉투 다 썼다 버튼과 같게
           inp.setAttribute('enterkeyhint', id === 'name' ? 'done' : 'next');
           inp.addEventListener('keydown', (e) => {

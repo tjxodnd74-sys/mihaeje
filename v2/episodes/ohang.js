@@ -167,7 +167,7 @@ function reading(profile) {
   const max = Math.max(...profile.counts);
   const tops = E.filter((e, i) => profile.counts[i] === max);
   const strong = max >= 3;
-  const topLine = tops.length > 1 ? `많기로 첫째인 빛은 ${tops.map((t) => t.han).join('·')} ${tops.length > 2 ? '셋이' : '둘이'} 같다.` : comp.id === seed.id ? `네 빛 ${hj(seed.id, '이', '가')} 많기로도 첫째다.` : `많기로 첫째인 빛은 ${hj(comp.id, '이다', '다')}.`;
+  const topLine = tops.length > 1 ? `많기로 첫째인 빛은 ${tops.map((t) => t.han).join('·')} ${['둘이', '셋이', '넷이', '다섯이'][tops.length - 2]} 같다.` : comp.id === seed.id ? `네 빛 ${hj(seed.id, '이', '가')} 많기로도 첫째다.` : `많기로 첫째인 빛은 ${hj(comp.id, '이다', '다')}.`;
   return {
     seed, comp, missing, other, tops,
     me: READ[seed.id].me,

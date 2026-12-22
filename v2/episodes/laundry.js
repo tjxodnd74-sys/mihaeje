@@ -149,10 +149,17 @@ function ductSvg() {
 
 // 길게 누르기(시작 버튼) — 짧은 탭이 click으로 새어 들어가 풀리지 않게 pointer/keydown만 쓴다
 // v126: 짧게 누르면 일반 운전 → 동전이 없으니 액정을 지우고 그렇다고 알려 준다 (지워지지 않은 입력 뒤에 정답이 붙어 ERR이 나던 문제)
+// 꾹 누르기가 끝나 결과 창이 뜬 뒤 손을 떼면, 그 자리에 새로 생긴 버튼이 눌리지 않게 그 손가락의 click 하나를 버린다
+function swallowTap() {
+  const eat = (e) => { if (!e.detail) return; e.preventDefault(); e.stopImmediatePropagation(); };
+  const off = () => setTimeout(() => window.removeEventListener('click', eat, true), 350);
+  window.addEventListener('click', eat, true);
+  ['pointerup', 'pointercancel', 'keyup'].forEach((t) => window.addEventListener(t, off, { once: true, capture: true }));
+}
 function holdable(ctx, b, d) {
   const SHORT = '삑. 짧게 누르면 일반 운전인데 동전이 없다. 액정이 지워졌다. 관리자 확인은 시작을 꾹 누르고 있어야 한다.';
   let timer = null;
-  const begin = () => { if (!d.seq.length) { ctx.status('아직 아무 버튼도 안 눌렀다.'); return false; } b.classList.add('holding'); timer = setTimeout(() => { timer = null; b.classList.remove('holding'); ctx.commit?.(); }, 900); return true; };
+  const begin = () => { if (!d.seq.length) { ctx.status('아직 아무 버튼도 안 눌렀다.'); return false; } b.classList.add('holding'); timer = setTimeout(() => { timer = null; b.classList.remove('holding'); swallowTap(); ctx.commit?.(); }, 900); return true; };
   const end = () => { if (!timer) return; clearTimeout(timer); timer = null; b.classList.remove('holding'); d.seq = []; d.err = false; ctx.save(); ctx.status(SHORT); };
   b.addEventListener('pointerdown', (e) => { e.preventDefault(); begin(); });
   b.addEventListener('pointerup', end); b.addEventListener('pointerleave', end); b.addEventListener('pointercancel', end);
