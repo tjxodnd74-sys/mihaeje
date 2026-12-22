@@ -513,7 +513,8 @@ async function main() {
     if (solved && dev.reveal?.ending && !S.ended) node.append(btn('v2-primary', (dev.reveal.endingLabel || '이야기의 끝으로'), () => { S.screen = 'ending'; S.ended = true; save(); closeDialog(); }));
     const body = el('div', 'v2-device-body');
     const status = el('p', 'v2-status'); status.setAttribute('role', 'status');
-    const ctx = { d, S, el, save: () => { save(); status.textContent = ''; status.classList.remove('wrong'); draw(); }, status: (m) => { status.textContent = m; if (m) { try { keepAbove(status, actions); } catch { keepAbove(status); } } }, keepAbove: (a, b) => keepAbove(a, b) };
+    // keep: 저장만 하고 다시 그리지 않는다 (글 입력칸의 change 처럼 다른 것을 누르는 중에 불릴 때)
+    const ctx = { d, S, el, keep: () => save(), save: () => { save(); status.textContent = ''; status.classList.remove('wrong'); draw(); }, status: (m) => { status.textContent = m; if (m) { try { keepAbove(status, actions); } catch { keepAbove(status); } } }, keepAbove: (a, b) => keepAbove(a, b) };
     let draw = () => { body.replaceChildren(bust(dev.render(ctx))); };
     draw();
     node.append(body);
@@ -649,7 +650,7 @@ async function main() {
       // 의견함(구글 설문지)이 아직 없으면 메일 앱으로 넘긴다 — 쓴 글이 사라지지 않게, 앱은 아무것도 직접 보내지 않음
       if (!cfg.form || !cfg.fields?.text) {
         const mail = `mailto:support@mihaeje.com?subject=${encodeURIComponent('[미해제 의견] ' + ep.title)}&body=${encodeURIComponent(text + '\n\n위치: ' + where)}`;
-        status.textContent = '메일 앱이 열리면 보내기를 눌러 주세요.';
+        status.textContent = '메일 앱이 열리면 보내기를 눌러 주세요. 안 열리면 support@mihaeje.com으로 보내 주세요.';
         location.href = mail;
         return;
       }
@@ -663,7 +664,8 @@ async function main() {
         status.textContent = '보냈습니다. 고맙습니다.'; ta.value = ''; contact.value = '';
       } catch { status.textContent = '보내지 못했습니다. 잠시 뒤 다시 눌러 주세요.'; send.disabled = false; }
     });
-    node.append(ta, contact, status, send);
+    // 메일로 보낼 땐 보낸 주소로 답장하면 되니 이메일 칸을 두지 않는다
+    if (cfg.form && cfg.fields?.text) node.append(ta, contact, status, send); else node.append(ta, status, send);
     openDialog(node, { label: '의견 남기기' });
   }
 

@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <application
-        android:allowBackup="true"
+        android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
@@ -39,8 +40,10 @@
 
     <!-- Permissions -->
 
-    <!-- 인터넷: 게임은 앱 안 파일로 돌고, 의견 보내기(Google Form)·바깥 링크에만 쓴다 -->
+    <!-- 인터넷: 게임은 앱 안 파일로 돌고, 바깥으로 보내는 것은 없다 (Capacitor 웹뷰 기본 권한) -->
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- 진동: 웹의 navigator.vibrate() 가 동작하려면 필요 (따로 묻는 권한 아님) -->
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- 알림 플러그인이 넣는 정확한 알람 권한은 뺀다: 저녁 8시 안내는 몇 분 늦어도 된다 (app-extra.js isExactNotification:false) -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />
 </manifest>

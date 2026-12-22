@@ -1159,7 +1159,7 @@
           title = '오늘의 자물쇠';
           body = st > 0 ? '연속 ' + (i === 0 ? st : st + i) + '일째가 걸려 있어요. 오늘의 자물쇠를 열어 보세요.' : (P ? '오늘은 ' + P.level + ' ' + P.kind.name + '예요. 아직 잠겨 있어요.' : '오늘의 자물쇠가 아직 잠겨 있어요.');
         }
-        out.push({ id: 700 + i, title: title, body: body, schedule: { at: at, allowWhileIdle: false }, smallIcon: 'ic_stat_mihaeje', iconColor: '#cf2a1f' });
+        out.push({ id: 700 + i, title: title, body: body, schedule: { at: at, allowWhileIdle: false }, isExactNotification: false, smallIcon: 'ic_stat_mihaeje', iconColor: '#cf2a1f' });
       }
       return out;
     }
