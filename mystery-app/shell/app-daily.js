@@ -286,6 +286,7 @@
   var LEVELS = ['초급', '중급', '고급'];
   // 하는 법: 초급은 화면에 바로 · 중급은 ? 버튼 안에 · 고급은 없음 (힌트를 한 단계씩)
   // 숫자 뒤 '이에요/예요' (2·4·5·9 는 받침 없음)
+  function jong(w) { var c = String(w).charCodeAt(String(w).length - 1); return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 > 0; }
   function ye(v) { var d2 = String(v).slice(-1); return v + ('2459'.indexOf(d2) >= 0 ? '예요' : '이에요'); }
   function how(p) {
     if (p.lv === 2) return '';
@@ -316,12 +317,12 @@
       return ['점과 선은 늘 다섯 개예요. 1은 점 하나로, 6은 선 하나로 시작해요. 첫 숫자는 ' + ye(p.secret[0]) + '.'];
     }
     if (p.type === 'count') {
-      if (p.cctv) return ['두 시각의 화면을 번갈아 보세요.', '자물쇠 칸의 색은 그 색 중 사라진 개수예요.', p.asks[0].label + '은 ' + p.secret[0] + '개예요.'];
-      return [p.asks[0].label + '는 ' + p.secret[0] + '개예요.'];
+      if (p.cctv) return ['두 시각의 화면을 번갈아 보세요.', '자물쇠 칸의 색은 그 색 중 사라진 개수예요.', p.asks[0].label + (jong(p.asks[0].label) ? '은 ' : '는 ') + p.secret[0] + '개예요.'];
+      return [p.asks[0].label + (jong(p.asks[0].label) ? '은 ' : '는 ') + p.secret[0] + '개예요.'];
     }
     if (p.type === 'rub') {
       if (p.hideStart) return ['출발 칸이 지워져 있어요. 아무 데서나 출발하면 길이 키패드 밖으로 나가요.', '화살표를 끝까지 따라가도 키패드 안에 머무는 출발점은 하나뿐이에요.', '출발은 ' + ye(p.start) + '.'];
-      return ['출발은 ' + p.start + ', 첫 숫자는 ' + ye(p.secret[0]) + '.' + (lv ? ' 겹화살표는 두 칸이에요.' : '')];
+      return ['출발은 ' + p.start + ', 첫 숫자는 ' + ye(p.secret[0]) + '.' + (lv === 2 ? ' 겹화살표는 두 칸이에요.' : '')];
     }
     if (p.type === 'mirror') {
       if (p.equal) return ['아래 글씨가 뒤집혀 있어요. 거울에 비친 시계예요. 위쪽 굵은 눈금이 12시예요.', '두 바늘 길이가 같아요. 눈금 사이에 비껴 걸린 쪽이 시침이고, 좌우는 거꾸로 읽어요.', '보이는 그대로 읽으면 ' + p.shownH + '시 ' + p.shownM + '분이에요. 이걸 좌우로 뒤집어요.'];

@@ -100,11 +100,22 @@
 
     // 탭
     var tabs = app.querySelector('.ah-tabs');
-    function showView(name) {
+    var curView = 'home';
+    function showView(name, fromPop) {
       [].forEach.call(app.querySelectorAll('.ah-view'), function (v) { v.hidden = v.dataset.view !== name; });
       h.classList.toggle('ah-plain', name !== 'home');
       scrollTo(0, 0);
+      // 안드로이드 뒤로 버튼: 홈이 아닌 화면에서는 앱을 끄지 않고 홈으로
+      var st = history.state || {};
+      if (name !== 'home' && curView === 'home' && !st.ahTab) history.pushState({ ahTab: 1 }, '');
+      curView = name;
+      if (name === 'home' && fromPop !== true && st.ahTab) history.back();
     }
+    addEventListener('popstate', function () {
+      if (curView === 'home' || (history.state && history.state.ahTab)) return;
+      [].forEach.call(tabs.children, function (x) { if (x.dataset.tab === 'home') x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
+      showView('home', true);
+    });
     tabs.addEventListener('click', function (e) {
       var b = e.target.closest('[data-tab]'); if (!b) return; buzz();
       [].forEach.call(tabs.children, function (x) { if (x === b) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
@@ -240,6 +251,11 @@
 
       // 다시 돌아왔을 때(이야기 하다가 뒤로) 진행 표시 새로
       addEventListener('pageshow', function (e) { if (e.persisted) { drawRows(); drawRecord(); if (window.__ahDaily) window.__ahDaily(); } });
+      // 자정이 지나면(앱을 켜 둔 채로 또는 다시 돌아왔을 때) 오늘 카드 새로
+      var dayKey = new Date().toDateString();
+      var dayCheck = function () { var k = new Date().toDateString(); if (k === dayKey) return; dayKey = k; drawRows(); if (window.__ahDaily) window.__ahDaily(); };
+      setInterval(dayCheck, 30000);
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) dayCheck(); });
     }).catch(function () {
       // 목록을 못 읽으면 웹 로비를 그대로 보여 준다
       h.classList.add('ah-fallback');

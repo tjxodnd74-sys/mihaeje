@@ -23,7 +23,7 @@
   function vib(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} }
 
   // ── 연속 도장 · 열쇠 ──
-  function dailyData() { var v = load(DKEY, {}); v.days = v.days || {}; return v; }
+  function dailyData() { var v = load(DKEY, {}); if (!v || typeof v !== 'object') v = {}; if (!v.days || typeof v.days !== 'object') v.days = {}; return v; }
   function streak(v) {
     var t = today(), k = v.days[t] && v.days[t].solved ? t : addDays(t, -1), n = 0;
     while (v.days[k] && v.days[k].solved) { n++; k = addDays(k, -1); }
@@ -319,12 +319,12 @@
           var S = 300;
           function board(items, cls) { var g = '<g class="' + cls + '">'; items.forEach(function (it) { g += shape(it.shape, it.hex, it.x * S, it.y * S, it.sz * S, it.rot); }); return g + '</g>'; }
           if (P.cctv) {
-            var cam = '<svg viewBox="0 0 300 300" class="ct-svg" aria-label="CCTV 화면">' + board(P.items, 'f1') + board(P.items2, 'f2') + '</svg>';
+            var cam = '<svg viewBox="-10 -10 320 320" class="ct-svg" aria-label="CCTV 화면">' + board(P.items, 'f1') + board(P.items2, 'f2') + '</svg>';
             var lab = P.asks.map(function (a) { return '<svg viewBox="-12 -12 24 24" class="ct-ico" aria-label="' + a.label + '"><circle cx="0" cy="0" r="9.5" fill="' + a.hex + '" opacity=".22"/><circle cx="0" cy="0" r="9.5" fill="none" stroke="' + a.hex + '" stroke-width="2" stroke-dasharray="3 2.4"/><path d="M-5 0h10" stroke="' + a.hex + '" stroke-width="3" stroke-linecap="round"/></svg>'; });
             return '<div class="ct-board cc-cam" data-f="1">' + cam + '<span class="cc-rec">REC</span><span class="cc-ts"><b class="t1">CAM 2 ' + P.t1 + '</b><b class="t2">CAM 2 ' + P.t2 + '</b></span></div>' +
               '<div class="cc-sw" role="group" aria-label="장면"><button type="button" data-f="1" aria-pressed="true">' + P.t1 + '</button><button type="button" data-f="2" aria-pressed="false">' + P.t2 + '</button></div>' + dialsHtml(P, lab);
           }
-          var svg = '<svg viewBox="0 0 300 300" class="ct-svg" aria-label="모양이 흩어진 판">' + board(P.items, 'f1') + '</svg>';
+          var svg = '<svg viewBox="-10 -10 320 320" class="ct-svg" aria-label="모양이 흩어진 판">' + board(P.items, 'f1') + '</svg>';
           var labels = P.asks.map(function (a) {
             var inner = a.kind === 'shape' ? shape(a.shape, 'none', 0, 0, 9.5, 0).replace('fill="none"', 'fill="none" stroke="#1d1f23" stroke-width="2.2" stroke-linejoin="round"')
               : a.kind === 'color' ? '<circle cx="0" cy="0" r="10" fill="' + a.hex + '"/><path d="M0-6v12M-5.2-3l10.4 6M-5.2 3l10.4-6" stroke="#fff" stroke-width="2" stroke-linecap="round"/>' : shape(a.shape, a.hex, 0, 0, 10, 0);
@@ -595,7 +595,8 @@
         box.querySelector('.ad-share').addEventListener('click', function () {
           var txt = '미해제 오늘의 자물쇠 No.' + P.no + ' ' + P.kind.name + '\n' + (r.tries || 1) + '번 만에 열었어요 · 연속 ' + st + '일\nhttps://mihaeje.com';
           if (navigator.share) navigator.share({ text: txt }).catch(function () {});
-          else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { box.querySelector('.ad-share').textContent = '복사했어요'; });
+          else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { box.querySelector('.ad-share').textContent = '복사했어요'; }, function () { box.querySelector('.ad-share').textContent = '복사하지 못했어요'; });
+          else box.querySelector('.ad-share').textContent = '복사하지 못했어요';
         });
         if (window.__notiOffer) window.__notiOffer(box);
         if (window.__notiSchedule) window.__notiSchedule();
@@ -741,7 +742,7 @@
         b.addEventListener('click', function () {
           buzz();
           if (opened) return openDoc(c, false);
-          if (can) { var sv = load(SKEY, {}); sv.opened = (sv.opened || []).concat(c.id); store(SKEY, sv); openDoc(c, true); return; }
+          if (can) { if (!confirm('열쇠 1개를 써서 이 문서를 열까요?')) return; var sv = load(SKEY, {}) || {}; sv.opened = (sv.opened || []).concat(c.id); store(SKEY, sv); openDoc(c, true); return; }
           if (!fin) A.openSheet(c);
           else { b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge'); }
         });
@@ -771,7 +772,7 @@
         var n = items.filter(function (e) { return F[evKey(e)]; }).length;
         var rowE = el('div', 'ev-row');
         rowE.innerHTML = '<p class="ev-ep"><b class="' + A.tf(c) + '">' + esc(c.title) + '</b><small>' + n + ' / ' + items.length + '</small></p><div class="ev-items">' + items.map(function (e) {
-          return F[evKey(e)] ? '<span class="ev-it got"><b>' + esc(e[4]) + '</b><small>' + esc(e[5]) + '</small></span>' : '<span class="ev-it"><b>아직 못 찾음</b><small>' + esc(sceneName(c.id, e[1])) + ' 어딘가</small></span>';
+          return F[evKey(e)] ? '<span class="ev-it got"><b>' + esc(e[4]) + '</b><small>' + esc(e[5]) + '</small></span>' : '<span class="ev-it"><b>아직 못 찾음</b><small>' + (finished(c) ? esc(sceneName(c.id, e[1])) + ' 어딘가' : '이야기 속 어딘가') + '</small></span>';
         }).join('') + '</div>';
         evl.appendChild(rowE);
       });
@@ -1157,7 +1158,7 @@
         else {
           var P = DL && DL.make(day);
           title = '오늘의 자물쇠';
-          body = st > 0 ? '연속 ' + (i === 0 ? st : st + i) + '일째가 걸려 있어요. 오늘의 자물쇠를 열어 보세요.' : (P ? '오늘은 ' + P.level + ' ' + P.kind.name + '예요. 아직 잠겨 있어요.' : '오늘의 자물쇠가 아직 잠겨 있어요.');
+          body = st > 0 ? '연속 ' + (i === 0 ? st : st + i) + '일째가 걸려 있어요. 오늘의 자물쇠를 열어 보세요.' : (P ? '오늘은 ' + P.level + ' ' + P.kind.name + (/[가-힣]$/.test(P.kind.name) && (P.kind.name.charCodeAt(P.kind.name.length - 1) - 0xAC00) % 28 > 0 ? '이에요' : '예요') + '. 아직 잠겨 있어요.' : '오늘의 자물쇠가 아직 잠겨 있어요.');
         }
         out.push({ id: 700 + i, title: title, body: body, schedule: { at: at, allowWhileIdle: false }, isExactNotification: false, smallIcon: 'ic_stat_mihaeje', iconColor: '#cf2a1f' });
       }

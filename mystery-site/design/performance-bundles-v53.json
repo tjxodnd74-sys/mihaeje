@@ -2,31 +2,31 @@
   "index": {
     "classicScripts": 5,
     "moduleEntries": 1,
-    "jsBytes": 45116,
+    "jsBytes": 45099,
     "cssBytes": 30092
   },
   "case": {
     "classicScripts": 36,
     "moduleEntries": 1,
-    "jsBytes": 488978,
+    "jsBytes": 488954,
     "cssBytes": 449737
   },
   "episode": {
     "classicScripts": 36,
     "moduleEntries": 1,
-    "jsBytes": 487304,
+    "jsBytes": 487280,
     "cssBytes": 441957
   },
   "studio": {
     "classicScripts": 29,
     "moduleEntries": 1,
-    "jsBytes": 461475,
+    "jsBytes": 461451,
     "cssBytes": 417798
   },
   "ohang": {
     "classicScripts": 30,
     "moduleEntries": 1,
-    "jsBytes": 454004,
+    "jsBytes": 453980,
     "cssBytes": 387282
   }
 }

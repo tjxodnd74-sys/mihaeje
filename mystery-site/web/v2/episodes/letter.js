@@ -106,10 +106,10 @@ const FIELDS = [
   { id: 'name', label: '받는 사람' },
 ];
 const norm = {
-  zip: (v) => String(v || '').replace(/\D/g, ''),
-  lot: (v) => String(v || '').replace(/\s|번지/g, '').replace(/의/g, '-').replace(/[–—]/g, '-'),
+  zip: (v) => String(v || '').normalize('NFKC').replace(/\D/g, ''),
+  lot: (v) => String(v || '').normalize('NFKC').replace(/\s|번지|산장길/g, '').replace(/의/g, '-').replace(/[–—−‐]/g, '-'),
   floor: (v) => v || '',
-  name: (v) => String(v || '').replace(/\s|님/g, ''),
+  name: (v) => String(v || '').normalize('NFKC').replace(/\s|님/g, ''),
 };
 const REPLY_ANS = { zip: '35217', lot: '31-2', floor: '2층', name: '오정민' };
 

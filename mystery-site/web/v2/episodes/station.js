@@ -392,7 +392,7 @@ export default {
         BOARD.forEach((row, r) => row.forEach((ch, c) => {
           const cell = el('span', 'cell', ch);
           const inWin = r - d.dy >= 0 && r - d.dy < 5 && c - d.dx >= 0 && c - d.dx < 5;
-          if (inWin) {
+          if (inWin && ctx.S.read.includes('sign')) {
             const hole = holes.some(([hr, hc]) => hr === r - d.dy && hc === c - d.dx);
             cell.classList.add(hole ? 'hole' : 'covered');
           }

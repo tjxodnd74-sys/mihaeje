@@ -357,7 +357,7 @@
   const choice=config.state.sceneEnding?.choice===1?1:0;
   if(endingMode==='video'){
    const stage=el('section','ending-video-stage'),heading=el('h2','','정비소에 찾아온 아침');heading.id='endingSceneTitle';heading.tabIndex=-1;
-   const video=el('video','ending-video-player');video.controls=true;video.playsInline=true;video.preload='none';video.poster='assets/endings/garage-v35.webp';video.setAttribute('aria-label','정비소에 찾아온 아침 · 엔딩 영상');video.src='/media/assets/endings/garage-film-v42.mp4';video.volume=.6;activeVideo=video;
+   const video=el('video','ending-video-player');video.controls=true;video.playsInline=true;video.preload='none';video.poster='assets/endings/garage-v35.webp';video.setAttribute('aria-label','정비소에 찾아온 아침 · 엔딩 영상');video.src='assets/endings/garage-film-v42.mp4';video.volume=.6;activeVideo=video;
    const status=el('p','ending-video-status','영상을 불러오고 있습니다');status.setAttribute('role','status');
    video.addEventListener('playing',()=>{status.textContent=''});
    video.addEventListener('ended',()=>{status.textContent='확인한 이야기는 기록으로 남습니다';config.state.sceneEnding={...(config.state.sceneEnding||{}),videoSeen:true};config.save?.()});

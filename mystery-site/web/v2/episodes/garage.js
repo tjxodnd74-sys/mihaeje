@@ -206,6 +206,7 @@ export default {
       focusX: (S) => (PRE_REPORT.every((x) => (S.solved || []).includes(x)) ? 32 : 42),
       arrive: (S) => {
         pocket(S);
+        if (S.solved.includes('report')) return '보고는 끝났다 서연의 차는 아직 그 자리에 서 있다';
         if (PRE_REPORT.every((x) => S.solved.includes(x))) return '서연 차 트렁크에 수첩을 펴 놓았다 불 켜진 창 너머로 세 사람이 이쪽을 보고 있다 이제 보고만 남았다';
         if (S.solved.includes('terminal')) return '작업장 셔터가 덜컹 하고 한 번 울렸다 바람인지 사람인지 모르겠다 휴게실 불이 꺼졌다 켜졌다';
         return '가로등이 아직 켜져 있다 비는 그쳤고 바닥은 젖어 있다 서연의 차는 어젯밤 그 자리에 그대로 서 있고, 뒷유리 너머 앞유리에 붙은 블랙박스 불빛이 깜박인다';
@@ -618,7 +619,7 @@ export default {
       check(d) {
         const v = Number(d.val);
         if (d.pick === DISC_ANSWER.id && Number.isFinite(v) && Math.abs(v - Number(DISC_ANSWER.mm)) < 1e-9) return { ok: true };
-        return { ok: false, msg: '꼬리표에 적고 보니 서연 차 기록과 맞지 않는다.' };
+        return { ok: false, msg: '꼬리표에 적고 보니 기록과 맞지 않는다. 고른 디스크와 잰 값을 살핀다.' };
       },
       reveal: {
         title: '26.4mm',
@@ -672,7 +673,7 @@ export default {
     jackets: {
       title: '걸려 있는 재킷 세 벌',
       scene: 'office',
-      intro: '재킷을 누르면 칼라 안쪽 이름표와 소매, 안주머니가 보인다 블랙박스에 찍힌 재킷을 고른다',
+      intro: '재킷을 누르면 칼라 안쪽 이름표와 소매, 안주머니가 보인다 블랙박스에서 단말에 카드를 댄 사람의 재킷을 고른다',
       docs: ['people'],
       hintCode: 'G-S06',
       hints: [

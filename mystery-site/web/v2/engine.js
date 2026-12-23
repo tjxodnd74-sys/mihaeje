@@ -110,7 +110,7 @@ async function main() {
     dialog.append(box);
     const me = dialog;
     me.addEventListener('close', () => { me.remove(); if (dialog === me) { dialog = null; onClose?.(); } });
-    me.addEventListener('click', (e) => { if (e.target === me) me.close(); });
+    const born = performance.now(); me.addEventListener('click', (e) => { if (e.target === me && performance.now() - born > 500) me.close(); });
     document.body.append(dialog);
     dialog.showModal();
     pushGuard();
@@ -177,7 +177,7 @@ async function main() {
     const started = S.visited.length > 0 || S.solved.length > 0;
     const fact = (k, v, of) => { const d = el('div'); const dd = el('dd', '', v); if (of) dd.append(' ', el('i', '', of)); d.append(el('dt', '', k), dd); return d; };
     const meta = el('dl', 'v2-facts');
-    meta.append(fact('난이도', String(ep.difficulty), '/ 5'), fact('시간', `약 ${ep.minutes}분`), started ? fact('읽은 자료', String(S.read.filter((d) => openDocs().includes(d)).length), `/ ${docN}`) : fact('자료', `${docN}장`));
+    meta.append(fact('난이도', String(ep.difficulty), '/ 5'), fact('시간', `약 ${ep.minutes}분`), started ? fact('읽은 자료', String(S.read.filter((d) => openDocs().includes(d)).length), `/ ${openDocs().length}`) : fact('자료', `${docN}장`));
     card.append(meta);
     const row = el('div', 'v2-row');
     if (started) row.append(btn('v2-primary', '이어서 하기', () => { S.screen = 'play'; save(); render(); }));
@@ -291,12 +291,12 @@ async function main() {
     // 누름 자리에서 시작해 거의 안 움직이고 뗀 터치는 그 자리에서 바로 누른 것으로 처리한다 (뒤따르는 클릭은 막아서 두 번 열리지 않게)
     let tap0 = null;
     stage.addEventListener('touchstart', (e) => {
-      const t = e.touches[0]; const h = e.touches.length === 1 ? e.target.closest?.('.v2-hotspot') : null;
+      const t = e.touches[0]; const near = () => { if (!e.target.closest?.('.v2-scroll') || e.target.closest('button') || stage.classList.contains('zoomed')) return null; let best = null, bd = 14; pan.querySelectorAll('.v2-hotspot').forEach((b) => { const r = b.getBoundingClientRect(); const dd = Math.hypot(t.clientX - r.left - r.width / 2, t.clientY - r.top - r.height / 2) - r.width / 2; if (dd < bd) { bd = dd; best = b; } }); return best; }; const h = e.touches.length === 1 ? (e.target.closest?.('.v2-hotspot') || near()) : null;
       tap0 = h ? { h, x: t.clientX, y: t.clientY, at: Date.now() } : null;
     }, { passive: true });
     stage.addEventListener('touchend', (e) => {
       const s = tap0; tap0 = null; if (!s || !s.h.isConnected || e.touches.length) return;
-      const t = e.changedTouches[0]; if (!t || Math.hypot(t.clientX - s.x, t.clientY - s.y) > 22 || Date.now() - s.at > 800) return;
+      const t = e.changedTouches[0]; if (!t || Math.hypot(t.clientX - s.x, t.clientY - s.y) > 22 || Date.now() - s.at > 1500) return;
       e.preventDefault(); s.h.click();
     }, { passive: false });
     stage.addEventListener('touchcancel', () => { tap0 = null; }, { passive: true });
@@ -333,15 +333,15 @@ async function main() {
     const k = places.indexOf(scene);
     const goPlace = (d) => { const t = places[(k + d + places.length) % places.length]; S.scene = t.id; save(); play('door'); render(); };
     const nm = (d) => josa(places[(k + d + places.length) % places.length].name, '으로', '로') + ' 가기';
-    const arrow = (cls, dir, d) => { const b = btn('v2-edge ' + cls, '', () => (stage.classList.contains('panable') ? panBy(d * scroller.clientWidth * 0.7) : goPlace(d)), places.length > 1 ? nm(d) : ''); b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${dir}"/></svg>`; return b; };
+    const arrow = (cls, dir, d) => { const b = btn('v2-edge ' + cls, '', (e) => { const u = e?.clientX ? document.elementsFromPoint(e.clientX, e.clientY).find((n) => n.classList?.contains('v2-hotspot')) : null; if (u) { u.click(); return; } return stage.classList.contains('panable') ? panBy(d * scroller.clientWidth * 0.7) : goPlace(d); }, places.length > 1 ? nm(d) : ''); b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${dir}"/></svg>`; return b; };
     // 그림 밀기: 기기마다 scrollBy(smooth)가 안 먹는 경우가 있어 직접 움직인다
     const panBy = (dx) => { const from = scroller.scrollLeft, to = Math.max(0, Math.min(scroller.scrollWidth - scroller.clientWidth, from + dx)), t0 = performance.now(); const stepF = (t) => { const k = Math.min(1, (t - t0) / 320); scroller.scrollLeft = from + (to - from) * (1 - Math.pow(1 - k, 3)); syncEdges(); if (k < 1) requestAnimationFrame(stepF); }; requestAnimationFrame(stepF); };
     const aL = arrow('left', 'M15 4 7 12l8 8', -1), aR = arrow('right', 'm9 4 8 8-8 8', 1);
     stage.append(aL, aR);
     const syncEdges = () => {
-      const panable = scroller.scrollWidth > scroller.clientWidth + 4; stage.classList.toggle('panable', panable);
+      if (stage.classList.contains('zoomed')) return; const panable = scroller.scrollWidth > scroller.clientWidth + 4; stage.classList.toggle('panable', panable);
       if (panable) { const x = scroller.scrollLeft, max = scroller.scrollWidth - scroller.clientWidth; aL.hidden = x < 6; aR.hidden = x > max - 6; aL.setAttribute('aria-label', '왼쪽 보기'); aR.setAttribute('aria-label', '오른쪽 보기'); }
-      else { aL.hidden = aR.hidden = places.length < 2; }
+      else { aL.hidden = aR.hidden = places.length < 2; if (places.length > 1) { aL.setAttribute('aria-label', nm(-1)); aR.setAttribute('aria-label', nm(1)); } }
     };
     scroller.addEventListener('scroll', syncEdges, { passive: true });
     requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -382,7 +382,7 @@ async function main() {
     if (ep.mood) stage.dataset.mood = ep.mood;
     sec.append(stageBox);
     // 가까이 봤던 자리에서 물러나기
-    if (zoomBack && zoomBack.scene === scene.id) { const zb = zoomBack; zoomBack = null; requestAnimationFrame(() => { if (zb.sl != null) scroller.scrollLeft = zb.sl; zoomTo(stage, pan, zb.x, zb.y, false); requestAnimationFrame(() => requestAnimationFrame(() => { pan.style.transition = ''; pan.style.transform = ''; stage.classList.remove('zoomed'); })); }); }
+    if (zoomBack && zoomBack.scene === scene.id) { const zb = zoomBack; zoomBack = null; requestAnimationFrame(() => { if (zb.sl != null) scroller.scrollLeft = zb.sl; }); }
     // 처음 보이는 위치: 이 장면에서 밀어 둔 자리가 있으면 그대로, 없으면 scene.focusX(그림 가로 0~100%, 숫자 또는 (S) => 숫자)를 가운데로, 그것도 없으면 한가운데
     else requestAnimationFrame(() => {
       const max = scroller.scrollWidth - scroller.clientWidth; if (max <= 4) return;
@@ -395,7 +395,7 @@ async function main() {
     scroller.addEventListener('scroll', () => { S.pan = S.pan || {}; S.pan[scene.id] = Math.round(scroller.scrollLeft); S.panSig = S.panSig || {}; S.panSig[scene.id] = visSig; }, { passive: true });
     // 마지막 장치를 풀었는데 아직 엔딩에 안 갔으면, 어떤 경로로 돌아왔든 엔딩 버튼을 계속 보여 준다
     const endDev = Object.values(ep.devices).find((dv, i) => dv.reveal?.ending && S.solved.includes(Object.keys(ep.devices)[i]));
-    if (endDev && !S.ended) { const eb = btn('v2-primary v2-endgo', (endDev.reveal.endingLabel || '이야기의 끝으로'), () => { S.screen = 'ending'; S.ended = true; save(); render(); window.scrollTo({ top: 0 }); }); sec.append(eb); if (!S.endShown) { S.endShown = true; save(); setTimeout(() => { const r = eb.getBoundingClientRect(); if (r.bottom > innerHeight) eb.scrollIntoView({ block: 'end', behavior: 'smooth' }); }, 400); } }
+    if (endDev) { const eb = btn('v2-primary v2-endgo', (S.ended ? '엔딩 다시 보기' : endDev.reveal.endingLabel || '이야기의 끝으로'), () => { S.screen = 'ending'; S.ended = true; save(); render(); window.scrollTo({ top: 0 }); }); sec.append(eb); if (!S.endShown) { S.endShown = true; save(); setTimeout(() => { const r = eb.getBoundingClientRect(); if (r.bottom > innerHeight) eb.scrollIntoView({ block: 'end', behavior: 'smooth' }); }, 400); } }
     // 아래: 의견 · 처음 화면 (게임 화면을 가리지 않게 작게)
     const bar = el('div', 'v2-foot');
     bar.append(btn('v2-foot-btn', '의견 남기기', () => openFeedback()), btn('v2-foot-btn', '처음 화면', () => { S.screen = 'intro'; save(); render(); }));

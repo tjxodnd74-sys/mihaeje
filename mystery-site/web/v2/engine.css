@@ -166,7 +166,7 @@ html[data-category="heartwarming"] .v2-title{font-family:var(--ui-warm);font-wei
 @media (hover:hover){.v2-place:hover{background:rgba(242,238,230,.06);color:var(--ui-ink)}}
 .v2-place.on{color:var(--ui-ink);font-weight:600;box-shadow:inset 2px 0 0 var(--ui-ink)}
 .v2-where b{font-size:17px;font-weight:600;letter-spacing:-.01em;color:var(--ui-ink)}
-.v2-where small{font-size:13px;color:var(--ui-ink-2);font-variant-numeric:tabular-nums}
+.v2-where small{font-size:13px;color:var(--ui-ink-2);font-variant-numeric:tabular-nums;white-space:nowrap;flex:none}
 .v2-hud-tools{margin-left:auto;display:flex;gap:8px}
 .v2-hud-btn{position:relative;display:flex;align-items:center;gap:6px;min-height:40px;background:transparent;border:1px solid var(--ui-rule-2);border-radius:2px;padding:7px 12px;font-family:var(--ui);font-size:14px;font-weight:600;color:var(--ui-ink)}
 @media (hover:hover){.v2-hud-btn:hover{border-color:var(--ui-ink-2)}}
@@ -2988,3 +2988,6 @@ html[data-case="radio"] .buzz-key.long{left:56.1%;top:37.3%;width:23.2%;height:2
 html[data-case="radio"] .buzz-key:active{transform:none;box-shadow:inset 0 0 0 999px rgba(0,0,0,.28),0 0 14px rgba(255,170,60,.35)}
 html[data-case="radio"] .buzz-key:focus-visible{outline:2px solid #ffd27a;outline-offset:2px}
 html[data-case="radio"] .buzzbox{background:#1d1b1a}
+
+/* P1 휴대폰: 누름 자리는 아무리 작아도 지름 64px */
+@media (max-width:640px),(orientation:landscape) and (max-height:500px){.v2-pan .v2-hotspot{min-width:64px}}

@@ -8,7 +8,7 @@
  toggle.type='button';toggle.className='sound-toggle';toggle.id='soundToggle';toggle.disabled=!supported;toggle.dataset.soundEdition='recorded-v24';
  function label(){toggle.textContent=supported?(enabled?'효과음 끄기':'효과음 켜기'):'효과음 미지원';toggle.setAttribute('aria-label',toggle.textContent);toggle.setAttribute('aria-pressed',String(enabled));toggle.title='문·종이·서랍의 실제 녹음 소리';}
  function engine(){if(!enabled||!supported||document.hidden)return null;try{if(!context){context=new(window.AudioContext||window.webkitAudioContext)();master=context.createGain();master.gain.value=.5;master.connect(context.destination)}return context}catch{return null}}
- function load(ctx,file){if(buffers.has(file))return Promise.resolve(buffers.get(file));if(!loading.has(file))loading.set(file,fetch('/media/assets/sounds/'+file).then(r=>{if(!r.ok)throw Error('sound');return r.arrayBuffer()}).then(bytes=>ctx.decodeAudioData(bytes)).then(buffer=>{buffers.set(file,buffer);loading.delete(file);toggle.dataset.audioReady=String(buffers.size);return buffer}).catch(()=>{loading.delete(file);return null}));return loading.get(file)}
+ function load(ctx,file){if(buffers.has(file))return Promise.resolve(buffers.get(file));if(!loading.has(file))loading.set(file,fetch('assets/sounds/'+file).then(r=>{if(!r.ok)throw Error('sound');return r.arrayBuffer()}).then(bytes=>ctx.decodeAudioData(bytes)).then(buffer=>{buffers.set(file,buffer);loading.delete(file);toggle.dataset.audioReady=String(buffers.size);return buffer}).catch(()=>{loading.delete(file);return null}));return loading.get(file)}
  function stop(){serial++;if(active){try{active.source.stop()}catch{}active=null}}
  async function play(type){
   // Ordinary clicks and answer feedback stay silent; only physical actions play.
