@@ -28,11 +28,11 @@ canvas{position:absolute;inset:0}
 <div id="flash"></div>
 <div id="pre"></div>
 <script type="module">
-// 12/25 POV: 겨우 찾은 빈자리에 사람이 서 있을 때 — 마트 지하주차장. 출연진·차는 kr_cast.js
+// 12/25 POV: 겨우 찾은 빈자리에 사람이 서 있을 때 — 마트 지하주차장. 차·캐릭터는 원래 스타일(old_kit.js)
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 await document.fonts.load("900 40px P", '0123456789가나다라마바사초보운전저도무서워요출구만차B층 ');
-const { setupLook, makePerson, makeCar, seat, CAST } = await import('./kr_cast.js');
+const { setupLook, makePerson, makeCar, seat, CAST } = await import('./old_kit.js');
 const S = window.SPEC, M = S.m, W = 1080, H = 1920;
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(1); renderer.setSize(W, H); document.body.insertBefore(renderer.domElement, document.body.firstChild);
@@ -45,7 +45,7 @@ const add = (g, m, x, y, z, sh = true) => { const q = new THREE.Mesh(g, m); q.po
 const box = (w, h, d, c, x, y, z, o, sh) => add(new THREE.BoxGeometry(w, h, d), mat(c, o), x, y, z, sh);
 const flat = (w, d, c, x, z, y = 0.006) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat(c, { roughness: 0.6 })); m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); m.receiveShadow = true; scene.add(m); return m; };
 const tex = (w, h, fn) => { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d')); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
-scene.add(new THREE.HemisphereLight(0xf2f7ff, 0x6e7068, 0.85));
+scene.add(new THREE.HemisphereLight(0xf6f8ff, 0x9a988e, 1.75));
 const sun = new THREE.DirectionalLight(0xfff6ea, 1.55); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -11, right: 11, top: 13, bottom: -13, near: 1, far: 40 }); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.02; sun.shadow.radius = 5; scene.add(sun, sun.target);
 const camL = new THREE.PointLight(0xfff1e0, 0, 6, 1.3); scene.add(camL);
 // ── 지하주차장: 통로 z축(내 차는 -z로), 칸은 양옆 2.5m x 5m, 기둥은 3칸마다
@@ -72,7 +72,7 @@ for (let z = Z0 - 6; z > Z1; z -= 12.3) { const a = tex(200, 400, c => { c.fillS
 { const t = tex(640, 180, c => { c.fillStyle = '#12161b'; c.fillRect(0, 0, 640, 180); c.font = '900 104px P'; c.textBaseline = 'middle'; c.textAlign = 'center'; c.fillStyle = '#fff'; c.fillText('B2', 120, 96); c.fillStyle = '#ff4b3e'; c.fillText('만차', 400, 96); }); const p = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.54), new THREE.MeshBasicMaterial({ map: t, toneMapped: false })); p.position.set(0.4, 2.68, -9.5); CEIL.add(p); }
 // ── 출연
 const CA = makeCar({ color: 0xe2382c, sticker: true, num: '12가 3456' }), A = seat(CA, makePerson(CAST.hero)); scene.add(CA.g); CA.g.rotation.y = Math.PI;
-const CB = makeCar({ kind: 'suv', color: 0x3b6fcf, num: '87하 5519' }), B = seat(CB, makePerson(CAST.uncle)); scene.add(CB.g); CB.g.rotation.y = Math.PI;
+const CB = makeCar({ kind: 'suv', color: 0x3d7be0, num: '87하 5519' }), B = seat(CB, makePerson(CAST.uncle)); scene.add(CB.g); CB.g.rotation.y = Math.PI;
 const CC = makeCar({ kind: 'mini', color: 0xf3efe2, num: '55버 1207' }), C = seat(CC, makePerson({ ...CAST.taxi, style: 'short', hair: 0x5a3a2a, glasses: false, top: 0x6aa58a, iris: 0x4a3324, brow: 0x3c2a20, browW: 1 })); scene.add(CC.g); CC.g.rotation.y = Math.PI;
 const Q = makePerson(CAST.padding); Q.g.scale.setScalar(1.0); scene.add(Q.g);
 const phone = new THREE.Mesh(new RoundedBoxGeometry(0.075, 0.155, 0.016, 3, 0.007), mat(0x15171b, { roughness: 0.3 })); Q.body.add(phone); phone.visible = false;
@@ -123,9 +123,9 @@ const exprAt = (K, t) => { let i = 0; for (let j = 0; j < K.length; j++) if (t >
 const inR = (R, t) => R.some(r => t >= r[0] && t < r[1]);
 function placeCam(ty, nm, t) { const u = t - M.shotT(nm), a = CA.g.position; let cp, ct, fov = 55;
   if (ty === 'open') { const k = easeIO(t / 2.1); cp = P3(lerp(-1.75, -1.45, k), lerp(2.85, 2.7, k), lerp(8.9, 6.9, k)); ct = P3(lerp(1.5, 2.55, k), lerp(0.75, 0.85, k), lerp(-0.6, 0.2, k)); fov = lerp(60, 55, k); }
-  else if (ty === 'faceA' || ty === 'faceB') { const q = headW(ty === 'faceA' ? A : B); cp = q.clone().add(P3(-0.12 + u * 0.03, 0.27, -(ty === 'faceA' ? 1.95 : 2.0) + u * 0.06)); ct = q.clone().add(P3(0.0, -0.06, 0)); fov = 50; }
-  else if (ty === 'man') { cp = P3(1.35 + u * 0.12, 1.55, 0.35); ct = P3(4.6, 1.34, 0); fov = 58; }
-  else if (ty === 'phone') { cp = P3(1.95 + u * 0.08, 1.6, -0.75); ct = P3(4.5, 1.52, -0.02); fov = 50; }
+  else if (ty === 'faceA' || ty === 'faceB') { const q = headW(ty === 'faceA' ? A : B); cp = q.clone().add(P3(-0.12 + u * 0.03, 0.27, -(ty === 'faceA' ? 2.4 : 2.35) + u * 0.06)); ct = q.clone().add(P3(0.0, -0.06, 0)); fov = 50; }
+  else if (ty === 'man') { cp = P3(1.35 + u * 0.12, 1.55, 0.35); ct = P3(4.6, 1.2, 0); fov = 58; }
+  else if (ty === 'phone') { cp = P3(1.95 + u * 0.08, 1.6, -0.75); ct = P3(4.5, 1.36, -0.02); fov = 50; }
   else if (ty === 'queue') { cp = P3(-2.35, 2.25 + u * 0.04, -2.7 + u * 0.12); ct = P3(0.55, 0.75, 5.0); fov = 58; }
   else if (ty === 'top') { cp = P3(1.4, 14.5 - u * 0.2, 4.4); ct = P3(1.6, 0, 1.2); fov = 56; }
   return { cp, ct, fov }; }
@@ -147,12 +147,12 @@ window.seek = async t => {
   CEIL.visible = ty !== 'top'; scene.fog.near = ty === 'top' ? 60 : 22; scene.fog.far = ty === 'top' ? 140 : 62;
   const { cp, ct, fov } = placeCam(ty, nm, t), sh = honk && ty.startsWith('face') || (honk && ty === 'queue') ? Math.sin(t * 80) * 0.012 : 0;
   sun.position.set(ct.x - 4, 13, ct.z + (ty === 'faceA' || ty === 'faceB' ? -8 : ty === 'queue' ? -6 : 5)); sun.target.position.copy(ct);
-  cam.position.copy(cp); cam.position.x += sh; cam.fov = fov; cam.updateProjectionMatrix(); cam.lookAt(ct); cam.updateMatrixWorld(); if (ty.startsWith('face')) camL.position.copy(ct).add(P3(0.45, 0.32, -0.95)); else camL.position.copy(cp).add(P3(0.25, 0.45, 0)); camL.intensity = ty.startsWith('face') ? 0.9 : ty === 'man' || ty === 'phone' ? 5 : 0;
+  cam.position.copy(cp); cam.position.x += sh; cam.fov = fov; cam.updateProjectionMatrix(); cam.lookAt(ct); cam.updateMatrixWorld(); if (ty.startsWith('face')) camL.position.copy(cp).add(P3(0.2, 0.35, 0.3)); else camL.position.copy(cp).add(P3(0.25, 0.45, 0)); camL.intensity = ty.startsWith('face') ? 5.5 : ty === 'man' || ty === 'phone' ? 3 : 0;
   renderer.render(scene, cam);
   // ── 손글씨
   const RED = '#ff3b30', YW = '#ffd60a', WHT = '#ffffff', at = (K, y = 1.7) => proj(P3(K.g.position.x, y, K.g.position.z)), T = M.shotT;
   if (ty === 'open') { const [ax, ay] = at(CA, 2.0); hw('tMe', '나', t, 0.1, nextT(nm), clamp(ax - 60, 130, 420), Math.max(ay - 150, 620), 116, YW, -5, 'c'); const [qx2, qy] = proj(headW(Q)); hw('tDash', '다다다다', t, -0.5, 0.95, clamp(qx2, 260, 800), Math.max(qy - 230, 420), 112, WHT, -6, 'c'); hw('tEh', '자리 있어요!!', t, 1.0, nextT(nm), clamp(qx2 - 20, 330, 740), qy - 280, 128, RED, -5, 'c'); } else off('tMe', 'tDash', 'tEh');
-  hw('tHuh', '어…? 누가 있네…?', t, T('faceA') + 0.5, nextT('faceA'), 540, 1330, 108, WHT, -3, 'c');
+  hw('tHuh', '어…? 사람이…?', t, T('faceA') + 0.5, nextT('faceA'), 540, 1330, 128, WHT, -3, 'c');
   hw('tM1', '여기 자리 있어요!', t, T('man') + 0.1, nextT('man'), 540, 440, 128, RED, -4, 'c'); hw('tM2', '차 거의 다 왔어요~', t, T('man') + 0.85, nextT('man'), 540, 1400, 118, WHT, 3, 'c');
   hw('t30', '나 30분 돌았는데…', t, T('faceA2') + 0.12, nextT('faceA2'), 540, 1330, 126, WHT, -3, 'c');
   if (ty === 'queue') { hw('tH1', '빵! 빵빵!!', t, M.honks[0][0], nextT(nm), 700, 470, 142, RED, -7, 'c'); const [bx, by] = at(CB, 1.3); drawPath('bB', burst(bx, by, 105, 165, 12, 4), t, M.honks[0][0], 0.2, nextT(nm), YW, 11); const [ax, ay] = at(CA, 2.0); hw('tMe2', '나', t, st, nextT(nm), 175, 700, 116, YW, -5, 'c'); } else off('tH1', 'bB', 'tMe2');
