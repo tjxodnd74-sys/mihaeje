@@ -30,6 +30,19 @@ export const CAST = {
   padding:{ skin: 0xf6bd94, hair: 0x1f1b1c, style: 'short', top: 0x23262e, wear: 'long', pants: 0x3a3f49, shoes: 0xe9e6df, iris: 0x2f231c, brow: 0x1e1819, browW: 1.2 },             // 롱패딩 남자
 };
 
+// ───────── 동물 출연진 (태웅 12/24 저녁 "좀 귀여운 동물 캐릭터로 해볼까"): 옷·차·성격은 사람 버전과 같고 얼굴만 동물
+// fur 털, light 주둥이·배 색, inner 귀 안쪽, sp 종류
+export const PEOPLE = { ...CAST };
+const pet = (k, o) => ({ ...PEOPLE[k], style: PEOPLE[k].style, ...o, skin: o.fur });
+export const ANIMALS = {
+  hero:    pet('hero',    { sp: 'hamster', fur: 0xe9a45c, light: 0xfff4e2, inner: 0xf7a8a0, nose: 0xe8786f, iris: 0x3a2115, brow: 0x8a5426, hair: 0xb8703a }),
+  uncle:   pet('uncle',   { sp: 'bear',    fur: 0x8a5a3c, light: 0xe6c39c, inner: 0xc58d6a, nose: 0x2a1c18, iris: 0x2b1a12, brow: 0x35201a }),
+  rider:   pet('rider',   { sp: 'cat',     fur: 0x9aa3ae, light: 0xf7f7f5, inner: 0xf3aaa6, nose: 0xe58a86, iris: 0x5d7f3a, brow: 0x565e69 }),
+  taxi:    pet('taxi',    { sp: 'jindo',   fur: 0xf3e3c6, light: 0xffffff, inner: 0xeeb7a2, nose: 0x2b2220, iris: 0x3b2418, brow: 0xb9996b }),
+  padding: pet('padding', { sp: 'raccoon', fur: 0x9b8a78, light: 0xf1e8da, inner: 0x5a4a42, nose: 0x241b1a, iris: 0x3a2618, brow: 0xf1e8da, mask: 0x40342f }),
+};
+Object.assign(CAST, ANIMALS); // 모든 편 기본 = 동물. 사람 버전은 PEOPLE
+
 // lid: 윗눈꺼풀(-1 활짝 ~ 1 감음) low: 아랫눈꺼풀, by: 눈썹 높이, bt: 눈썹 기울기(+ 화남, - 울상), e: 눈 크기, i: 눈동자 크기
 export const FACES = {
   calm:   { lid: -0.55, low: 0, by: 0, bt: 0, e: 1, i: 1, m: 'smile', blush: 0.35, sweat: 0, up: 0 },
@@ -45,38 +58,60 @@ export const FACES = {
 };
 
 const R = 0.3;
-function deform(v) { // 단위 구 → 볼살 있는 얼굴형
+function deformH(v) { // 단위 구 → 볼살 있는 얼굴형
   const y = v.y, k = y < 0 ? 1 - 0.17 * Math.pow(-y, 1.7) : 1 + 0.02 * y; let x = v.x * k, z = v.z * (y < 0 ? 1 - 0.1 * Math.pow(-y, 1.6) : 1);
   const c = Math.exp(-((y + 0.36) ** 2 / 0.09 + (Math.abs(v.x) - 0.58) ** 2 / 0.1)) * Math.max(v.z, 0); x *= 1 + 0.09 * c; z *= 1 + 0.07 * c;
   return v.set(x * 1.03, y * 0.99, z * 0.95);
 }
-const warp = (g, s) => { const p = g.attributes.position, v = new THREE.Vector3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).normalize(); deform(v).multiplyScalar(s); p.setXYZ(i, v.x, v.y, v.z); } g.computeVertexNormals(); return g; };
-const surf = (ax, ay, s = 1) => deform(V(Math.sin(ax) * Math.cos(ay), Math.sin(ay), Math.cos(ax) * Math.cos(ay))).multiplyScalar(R * s);
 const drop = (len, w, bend = 0) => { // 머리카락 다발(끝이 뾰족하고 살짝 휜 모양, 뿌리 y=0 → 끝 y=len)
   const pts = []; for (let i = 0; i <= 10; i++) { const u = i / 10; pts.push(new THREE.Vector2(w * Math.sin(Math.PI * Math.pow(u * 0.94 + 0.06, 0.62)) * (1 - u * 0.25) + 0.0005, u * len)); }
   const g = new THREE.LatheGeometry(pts, 12), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const u = p.getY(i) / len; p.setZ(i, p.getZ(i) * 0.62 + bend * u * u); } g.computeVertexNormals(); return g; };
 
+// 주둥이: 얼굴 아래 앞쪽을 볼록하게(머리·입 그림이 같은 곡면을 써서 입이 떠 보이지 않음)
+const SNOUT = { hamster: [0.13, 0.34, 0.2, -0.3], bear: [0.3, 0.3, 0.2, -0.32], cat: [0.13, 0.26, 0.15, -0.3], jindo: [0.34, 0.24, 0.17, -0.3], raccoon: [0.3, 0.22, 0.16, -0.3] };
 export function makePerson(o) {
+  const sn = SNOUT[o.sp], deform = v => { const ux = v.x, uy = v.y, uz = v.z; deformH(v); if (sn && uz > 0) { const b = sn[0] * Math.exp(-((ux / sn[1]) ** 2 + ((uy - sn[3]) / sn[2]) ** 2) * 0.9) * Math.min(1, uz * 2); v.z += b; } if (o.sp === 'hamster') { const c = Math.exp(-((uy + 0.34) ** 2 / 0.1 + (Math.abs(ux) - 0.72) ** 2 / 0.12)); v.x *= 1 + 0.17 * c; } return v; };
+  const warp = (g, s) => { const p = g.attributes.position, v = new THREE.Vector3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).normalize(); deform(v).multiplyScalar(s); p.setXYZ(i, v.x, v.y, v.z); } g.computeVertexNormals(); return g; };
+  const surf = (ax, ay, s = 1) => deform(V(Math.sin(ax) * Math.cos(ay), Math.sin(ay), Math.cos(ax) * Math.cos(ay))).multiplyScalar(R * s);
   const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
   const skin = std(o.skin, { roughness: 0.58 }), hairM = std(o.hair, { roughness: 0.55 }), topM = std(o.top, { roughness: 0.9 }), pantM = std(o.pants, { roughness: 0.9 }), shoeM = std(o.shoes), dark = std(0x24201f, { roughness: 0.6 });
   // ── 머리
   const neckP = 1.0, head = new THREE.Group(); head.position.set(0, 1.3, 0); body.add(head);
-  mesh(warp(new THREE.SphereGeometry(1, 56, 44), R), skin, null, head);
+  if (!o.sp) mesh(warp(new THREE.SphereGeometry(1, 56, 44), R), skin, null, head); else {
+    const hg = new THREE.SphereGeometry(1, 180, 130), P = hg.attributes.position, col = new Float32Array(P.count * 3), F = new THREE.Color(o.fur), Lt = new THREE.Color(o.light), Dk = new THREE.Color(o.mask || o.hair), c = new THREE.Color(), ss = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, el = (x, y, cx, cy, rx, ry) => Math.hypot((x - cx) / rx, (y - cy) / ry);
+    for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), ax = Math.abs(x), f = z > 0; c.copy(F); let L = 0, D = 0;
+      const lo = f ? 1 - ss(0.94, 1.04, el(x, y, 0, -0.36, { hamster: 0.62, bear: 0.47, cat: 0.42, jindo: 0.5, raccoon: 0.36 }[o.sp], { hamster: 0.42, bear: 0.34, cat: 0.3, jindo: 0.36, raccoon: 0.27 }[o.sp])) : 0; L = lo;
+      if (o.sp === 'hamster' && f) { L = Math.max(L, 1 - ss(0.94, 1.05, el(ax, y, 0.62, -0.3, 0.42, 0.38))); D = 1 - ss(0.9, 1.05, el(x, y, 0, 0.95, 0.13, 0.62)); }
+      if (o.sp === 'cat' && f) { L = Math.max(L, 1 - ss(0.92, 1.05, ax / Math.max(0.001, 0.02 + (0.5 - y) * 0.2)) * 1); if (y > 0.5 || y < -0.25) L = lo; D = y > 0.52 ? Math.max(...[0, 0.2].map(q => 1 - ss(0.75, 1, Math.abs(ax - q) / 0.045))) : 0; }
+      if (o.sp === 'jindo' && f) L = Math.max(L, 1 - ss(0.9, 1.1, el(ax, y, 0.6, -0.42, 0.3, 0.3)));
+      if (o.sp === 'raccoon' && f) { D = 1 - ss(0.93, 1.05, Math.hypot((ax - 0.42 - (y + 0.02) * -0.35) / 0.34, (y + 0.02) / 0.27)); L = Math.max(L, (1 - ss(0.93, 1.05, el(ax, y, 0.45, 0.42, 0.3, 0.13)))); D *= 1 - lo; }
+      c.lerp(Lt, Math.max(0, L)); c.lerp(Dk, Math.max(0, D) * (o.sp === 'hamster' ? 0.75 : o.sp === 'cat' ? 0.55 : 1)); col.set([c.r, c.g, c.b], i * 3); }
+    hg.setAttribute('color', new THREE.BufferAttribute(col, 3)); mesh(warp(hg, R), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82 }), null, head); }
   mesh(new THREE.CylinderGeometry(0.075, 0.085, 0.16, 16), skin, [0, neckP + 0.0, -0.01], body);
-  for (const s of [-1, 1]) { const e = mesh(new THREE.SphereGeometry(0.062, 18, 14), skin, [s * 0.3, -0.02, -0.015], head); e.scale.set(0.6, 1.1, 0.85); const ei = mesh(new THREE.SphereGeometry(0.036, 12, 10), std(new THREE.Color(o.skin).multiplyScalar(0.86).getHex()), [s * 0.316, -0.02, 0.01], head); ei.scale.set(0.5, 1.1, 0.8); }
-  const nose = mesh(new THREE.SphereGeometry(0.03, 16, 12), std(new THREE.Color(o.skin).lerp(new THREE.Color(0xff8f78), 0.25).getHex(), { roughness: 0.55 }), surf(0, -0.16, 1.0).toArray(), head); nose.scale.set(1.1, 0.85, 0.8);
+  if (!o.sp) for (const s of [-1, 1]) { const e = mesh(new THREE.SphereGeometry(0.062, 18, 14), skin, [s * 0.3, -0.02, -0.015], head); e.scale.set(0.6, 1.1, 0.85); const ei = mesh(new THREE.SphereGeometry(0.036, 12, 10), std(new THREE.Color(o.skin).multiplyScalar(0.86).getHex()), [s * 0.316, -0.02, 0.01], head); ei.scale.set(0.5, 1.1, 0.8); }
+  const nose = mesh(new THREE.SphereGeometry(0.03, 24, 18), std(o.sp ? o.nose : new THREE.Color(o.skin).lerp(new THREE.Color(0xff8f78), 0.25).getHex(), { roughness: o.sp ? 0.25 : 0.55 }), surf(0, o.sp ? -0.2 : -0.16, 1.0).toArray(), head); nose.scale.set(1.1, 0.85, 0.8);
+  if (o.sp) { const k = { hamster: 0.85, bear: 1.55, cat: 0.85, jindo: 1.3, raccoon: 1.15 }[o.sp]; nose.scale.set(1.25 * k, 0.85 * k, 0.8 * k); const g = nose.geometry.attributes.position; for (let i = 0; i < g.count; i++) if (g.getY(i) < 0) g.setX(i, g.getX(i) * (1 + g.getY(i) * 16)); nose.geometry.computeVertexNormals(); }
+  // 동물 귀 (기분 따라 서고 처짐), 수염, 꼬리
+  const ears = []; if (o.sp) { const fm = std(o.fur, { roughness: 0.85 }), im = std(o.inner, { roughness: 0.8 }), dm = std(o.mask || o.hair, { roughness: 0.85 }), pointy = o.sp === 'cat' || o.sp === 'jindo', hat = o.style === 'cap' || o.style === 'helmet';
+    for (const s of [-1, 1]) { const E = new THREE.Group(); head.add(E); const a = { hamster: [0.225, 0.2, 0.075], bear: [0.225, 0.215, 0.092], raccoon: [0.21, 0.225, 0.082], cat: [0.17, 0.24, 0], jindo: [0.18, 0.235, 0] }[o.sp]; const hx = o.style === 'helmet' ? 1.12 : hat ? 1.2 : 1, hy = o.style === 'helmet' ? 1.36 : hat ? 1.12 : 1; E.position.set(s * a[0] * hx, a[1] * hy, -0.02);
+      if (pointy) { const sh = (w, h, d) => { const q = new THREE.Shape(); q.moveTo(-w, 0); q.quadraticCurveTo(-w * 0.75, h * 0.62, -w * 0.12, h * 0.95); q.quadraticCurveTo(0, h * 1.04, w * 0.12, h * 0.95); q.quadraticCurveTo(w * 0.75, h * 0.62, w, 0); q.quadraticCurveTo(0, -h * 0.25, -w, 0); return new THREE.ExtrudeGeometry(q, { depth: d, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.014, bevelSegments: 5, curveSegments: 14 }); }; mesh(sh(0.075, 0.16, 0.012), fm, [0, 0, -0.01], E); mesh(sh(0.044, 0.105, 0.002), im, [0, 0.012, 0.012], E).castShadow = false; }
+      else { const b = mesh(new THREE.SphereGeometry(a[2], 28, 22), o.sp === 'raccoon' ? dm : fm, [0, 0.03, 0], E); b.scale.set(1, 1.02, 0.45); const n = mesh(new THREE.SphereGeometry(a[2] * 0.68, 24, 18), o.sp === 'raccoon' ? std(o.light) : im, [0, 0.026, 0.024], E); n.scale.set(1, 1.02, 0.35); n.castShadow = false; }
+      ears.push({ E, s, z: -s * (pointy ? 0.3 : 0.5) }); }
+    if (o.sp === 'cat' || o.sp === 'hamster') { const wm = new THREE.MeshBasicMaterial({ color: o.sp === 'cat' ? 0xffffff : 0xb98a5c }); for (const s of [-1, 1]) for (const d of [-1, 0, 1]) { const A = surf(s * 0.5, -0.33 - d * 0.07, 1.0), w = new THREE.Mesh(new THREE.CylinderGeometry(0.0014, 0.0028, 0.15, 6), wm); const dir = V(s, -d * 0.2, 0.16).normalize(); w.position.copy(A).addScaledVector(dir, 0.07); w.quaternion.setFromUnitVectors(V(0, 1, 0), dir); head.add(w); } }
+    const tail = { hamster: [[0, 0.52, -0.17], [0, 0.55, -0.24], 0.035], bear: [[0, 0.54, -0.17], [0, 0.57, -0.23], 0.05], cat: [[0, 0.5, -0.15], [0.05, 0.35, -0.42], 0.026, [0.2, 0.75, -0.5]], jindo: [[0, 0.52, -0.15], [0, 0.85, -0.42], 0.05, [0, 0.8, -0.16]], raccoon: [[0, 0.42, -0.18], [0.12, 0.2, -0.45], 0.062, [0.3, 0.42, -0.55]] }[o.sp];
+    if (tail[3]) { const cv = new THREE.QuadraticBezierCurve3(V(...tail[0]), V(...tail[1]), V(...tail[3])), n = 12; for (let i = 0; i <= n; i++) { const b = mesh(new THREE.SphereGeometry(tail[2] * (o.sp === 'raccoon' ? 0.75 + 0.45 * Math.sin(i / n * Math.PI) : 1), 16, 12), o.sp === 'raccoon' && (i >> 1) % 2 ? dm : fm, cv.getPoint(i / n).toArray(), body); b.userData.tail = 1; } } else { const b = mesh(new THREE.SphereGeometry(tail[2] * 1.2, 16, 12), fm, tail[1], body); b.userData.tail = 1; } }
   // 눈
-  const eyes = []; const er = 0.088;
+  const eyes = []; const er = 0.088, lidM = o.sp === 'raccoon' ? std(o.mask, { roughness: 0.8 }) : o.sp ? std(o.fur, { roughness: 0.82 }) : skin;
   for (const s of [-1, 1]) {
     const E = new THREE.Group(); E.position.copy(surf(s * 0.39, 0.04, 0.945)); E.rotation.y = s * 0.36; E.scale.set(0.92, 1.2, 0.36); head.add(E);
     const ball = mesh(new THREE.SphereGeometry(er, 30, 24), std(0xffffff, { roughness: 0.25 }), null, E); ball.castShadow = false;
     const G = new THREE.Group(); E.add(G);
-    const cap = (r, th, m) => { const c = new THREE.Mesh(new THREE.SphereGeometry(r, 28, 10, 0, Math.PI * 2, 0, th), m); c.rotation.x = Math.PI / 2; return c; };
-    const I = new THREE.Group(); G.add(I); I.add(cap(er * 1.008, 0.72, std(new THREE.Color(o.iris).multiplyScalar(0.45).getHex(), { roughness: 0.3 })), cap(er * 1.014, 0.64, std(o.iris, { roughness: 0.25 })), cap(er * 1.02, 0.37, new THREE.MeshBasicMaterial({ color: 0x0c0908 })));
-    const hl = cap(er * 1.05, 0.17, new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false })); const h1 = new THREE.Group(); h1.add(hl); h1.rotation.set(-0.36, 0.3, 0); G.add(h1); const h2 = new THREE.Group(); h2.add(cap(er * 1.05, 0.085, hl.material)); h2.rotation.set(0.32, -0.28, 0); G.add(h2);
-    const lid = new THREE.Group(); E.add(lid); const lm = mesh(new THREE.SphereGeometry(er * 1.07, 30, 12, 0, Math.PI * 2, 0, Math.PI / 2), skin, null, lid); lm.castShadow = false; lm.material.side = THREE.DoubleSide;
+    const cap = (r, th, m) => { const c = new THREE.Mesh(new THREE.SphereGeometry(r, 48, 16, 0, Math.PI * 2, 0, th), m); c.rotation.x = Math.PI / 2; const p = c.geometry.attributes.position, base = p.array.slice(); let last = 1; c.userData.wide = q => { if (Math.abs(q - last) < 0.004) return; last = q; for (let i = 0; i < p.count; i++) { const x = base[i * 3], y = base[i * 3 + 1], z = base[i * 3 + 2], l = Math.hypot(x, z) || 1, a = Math.atan2(Math.hypot(x, z), y) * q; p.setXYZ(i, x / l * Math.sin(a) * r, Math.cos(a) * r, z / l * Math.sin(a) * r); } p.needsUpdate = true; }; return c; };
+    const I = new THREE.Group(); G.add(I); I.add(cap(er * 1.008, o.sp ? 0.98 : 0.72, std(new THREE.Color(o.iris).multiplyScalar(0.45).getHex(), { roughness: 0.3 })), cap(er * 1.014, o.sp ? 0.9 : 0.64, std(o.iris, { roughness: 0.25 })), cap(er * 1.024, o.sp ? 0.6 : 0.37, new THREE.MeshBasicMaterial({ color: 0x0c0908 })));
+    const hl = cap(er * 1.05, o.sp ? 0.24 : 0.17, new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false })); const h1 = new THREE.Group(); h1.add(hl); h1.rotation.set(-0.36, 0.3, 0); G.add(h1); const h2 = new THREE.Group(); h2.add(cap(er * 1.05, o.sp ? 0.12 : 0.085, hl.material)); h2.rotation.set(0.32, -0.28, 0); G.add(h2);
+    const lid = new THREE.Group(); E.add(lid); const lm = mesh(new THREE.SphereGeometry(er * 1.07, 30, 12, 0, Math.PI * 2, 0, Math.PI / 2), lidM, null, lid); lm.castShadow = false; lm.material.side = THREE.DoubleSide;
     const lash = new THREE.Mesh(new THREE.TorusGeometry(er * 1.07, 0.0068, 8, 36, Math.PI * 0.8), new THREE.MeshBasicMaterial({ color: 0x1d1412 })); lash.rotation.set(Math.PI / 2, 0, Math.PI * 0.1); lid.add(lash);
-    const low = new THREE.Group(); E.add(low); const lw = mesh(new THREE.SphereGeometry(er * 1.03, 30, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), skin, null, low); lw.castShadow = false;
+    const low = new THREE.Group(); E.add(low); const lw = mesh(new THREE.SphereGeometry(er * 1.03, 30, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), lidM, null, low); lw.castShadow = false;
     eyes.push({ E, G, I, lid, low, s });
   }
   // 눈썹
@@ -99,18 +134,18 @@ export function makePerson(o) {
     if (m === 'talk') { if (talk < 0.25) { c.beginPath(); c.moveTo(X - 46, Y + 6); c.quadraticCurveTo(X, Y - 2, X + 46, Y + 6); c.stroke(); } else open(48 + talk * 8, 26 + talk * 52, Y - 14, 0.3); }
     mt.needsUpdate = true; };
   if (o.stache) for (const s of [-1, 1]) { const st = mesh(new THREE.CapsuleGeometry(0.0155, 0.05, 6, 10), std(o.brow), surf(s * 0.13, -0.275, 1.012).toArray(), head); st.rotation.z = s * 1.2; st.castShadow = false; }
-  if (o.glasses) { const gm = std(0x2b2b30, { roughness: 0.3 }); for (const s of [-1, 1]) { const t = mesh(new THREE.TorusGeometry(0.1, 0.0085, 10, 32), gm, surf(s * 0.375, 0.04, 1.09).toArray(), head); t.rotation.y = s * 0.3; const a = mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.26, 8), gm, [s * 0.262, 0.04, 0.12], head); a.rotation.x = Math.PI / 2; a.rotation.z = -s * 0.25; } const br = mesh(new THREE.CylinderGeometry(0.0075, 0.0075, 0.06, 8), gm, surf(0, 0.05, 1.1).toArray(), head); br.rotation.z = Math.PI / 2; }
+  if (o.glasses) { const gm = std(0x2b2b30, { roughness: 0.3 }); for (const s of [-1, 1]) { const t = mesh(new THREE.TorusGeometry(0.1, 0.0085, 10, 32), gm, surf(s * 0.375, 0.04, 1.09).toArray(), head); t.rotation.y = s * 0.3; if (o.sp) continue; const a = mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.26, 8), gm, [s * 0.262, 0.04, 0.12], head); a.rotation.x = Math.PI / 2; a.rotation.z = -s * 0.25; } const br = mesh(new THREE.CylinderGeometry(0.0075, 0.0075, 0.06, 8), gm, surf(0, 0.05, 1.1).toArray(), head); br.rotation.z = Math.PI / 2; }
   // ── 머리카락·모자
   const tuft = (ax, ay, len, w, lean = 0, out = 0.25, bend = 0.03) => { // 두피 위 점에서 아래로 늘어지는 다발
     const p = surf(ax, ay, 1.02), n = p.clone().normalize(), down = V(0, -1, 0).addScaledVector(n, n.y).normalize(); const dir = down.multiplyScalar(1).addScaledVector(n, out).normalize(); const m = mesh(drop(len, w, bend), hairM, p.toArray(), head);
     const X = new THREE.Vector3().crossVectors(dir, n).normalize(), Z = new THREE.Vector3().crossVectors(X, dir).normalize(); m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, dir, Z)); m.rotateZ(lean); return m; };
   const capHair = (s, th, tilt, y = 0) => { const h = mesh(warp(new THREE.SphereGeometry(1, 48, 28, 0, Math.PI * 2, 0, th), R * s), hairM, [0, y, -0.012], head); h.rotation.x = tilt; hairM.side = THREE.DoubleSide; return h; };
   let sprig = null;
-  if (o.style === 'hero') { capHair(1.085, 1.62, -0.52, 0.012); const n = 9; for (let i = 0; i < n; i++) { const a = -0.98 + i * 1.96 / (n - 1); tuft(a, 0.86 - Math.abs(a) * 0.16, 0.15 + (i % 2) * 0.03, 0.06, (i % 3 - 1) * 0.2, 0.1 - Math.abs(a) * 0.25, 0.015); } for (const s of [-1, 1]) for (const [a, l] of [[1.22, 0.19], [1.5, 0.21], [1.8, 0.2]]) tuft(s * a, 0.42, l, 0.055, 0, -0.32, -0.02);
-    sprig = new THREE.Group(); sprig.position.set(0.015, 0.315, -0.02); head.add(sprig); const a = mesh(drop(0.17, 0.03, 0.07), hairM, null, sprig); a.rotation.z = -0.32; const b = mesh(drop(0.12, 0.024, -0.04), hairM, null, sprig); b.rotation.z = 0.42; }
-  if (o.style === 'short' || o.style === 'cap' || o.style === 'helmet') { capHair(1.06, 1.55, -0.5, 0.008); if (o.style === 'short') { for (let i = 0; i < 8; i++) { const a = -0.9 + i * 0.257; tuft(a, 0.95 - Math.abs(a) * 0.12, 0.15, 0.06, -0.5, 0.35, 0.03); } } for (const s of [-1, 1]) tuft(s * 1.36, 0.3, 0.12, 0.04, 0, -0.3, -0.02); }
-  if (o.style === 'uncle') { capHair(1.05, 1.4, -0.86, 0.0); for (let i = 0; i < 6; i++) { const m = mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(V(-0.2, 0.2 - i * 0.004, 0.09 - i * 0.034), V(0, 0.395, 0.12 - i * 0.04), V(0.21, 0.19, 0.08 - i * 0.034)), 20, 0.0125, 8), hairM, null, head); m.castShadow = false; } for (const s of [-1, 1]) tuft(s * 1.38, 0.28, 0.14, 0.042, 0, -0.3, -0.02); }
-  if (o.style === 'cap') { const cm = std(o.cap, { roughness: 0.8 }); const c = mesh(warp(new THREE.SphereGeometry(1, 40, 20, 0, Math.PI * 2, 0, 1.28), R * 1.14), cm, [0, 0.035, -0.01], head); c.rotation.x = -0.2; const v = mesh(new THREE.CylinderGeometry(0.24, 0.25, 0.022, 32, 1, false, -1.15, 2.3), cm, [0, 0.15, 0.14], head); v.rotation.x = 0.2; }
+  if (o.style === 'hero' && !o.sp) { capHair(1.085, 1.62, -0.52, 0.012); const n = 9; for (let i = 0; i < n; i++) { const a = -0.98 + i * 1.96 / (n - 1); tuft(a, 0.86 - Math.abs(a) * 0.16, 0.15 + (i % 2) * 0.03, 0.06, (i % 3 - 1) * 0.2, 0.1 - Math.abs(a) * 0.25, 0.015); } for (const s of [-1, 1]) for (const [a, l] of [[1.22, 0.19], [1.5, 0.21], [1.8, 0.2]]) tuft(s * a, 0.42, l, 0.055, 0, -0.32, -0.02); }
+  if (o.style === 'hero') { sprig = new THREE.Group(); sprig.position.set(0.015, 0.315, -0.02); head.add(sprig); const a = mesh(drop(0.17, 0.03, 0.07), hairM, null, sprig); a.rotation.z = -0.32; const b = mesh(drop(0.12, 0.024, -0.04), hairM, null, sprig); b.rotation.z = 0.42; }
+  if (!o.sp && (o.style === 'short' || o.style === 'cap' || o.style === 'helmet')) { capHair(1.06, 1.55, -0.5, 0.008); if (o.style === 'short') { for (let i = 0; i < 8; i++) { const a = -0.9 + i * 0.257; tuft(a, 0.95 - Math.abs(a) * 0.12, 0.15, 0.06, -0.5, 0.35, 0.03); } } for (const s of [-1, 1]) tuft(s * 1.36, 0.3, 0.12, 0.04, 0, -0.3, -0.02); }
+  if (o.style === 'uncle' && !o.sp) { capHair(1.05, 1.4, -0.86, 0.0); for (let i = 0; i < 6; i++) { const m = mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(V(-0.2, 0.2 - i * 0.004, 0.09 - i * 0.034), V(0, 0.395, 0.12 - i * 0.04), V(0.21, 0.19, 0.08 - i * 0.034)), 20, 0.0125, 8), hairM, null, head); m.castShadow = false; } for (const s of [-1, 1]) tuft(s * 1.38, 0.28, 0.14, 0.042, 0, -0.3, -0.02); }
+  if (o.style === 'cap') { const cm = std(o.cap, { roughness: 0.8 }); const c = mesh(warp(new THREE.SphereGeometry(1, 40, 20, 0, Math.PI * 2, 0, o.sp ? 1.16 : 1.28), R * (o.sp ? 1.05 : 1.14)), cm, [0, o.sp ? 0.022 : 0.035, -0.012], head); c.rotation.x = o.sp ? -0.14 : -0.2; const v = mesh(new THREE.CylinderGeometry(0.24, 0.25, 0.022, 32, 1, false, -1.15, 2.3), cm, [0, o.sp ? 0.172 : 0.15, o.sp ? 0.11 : 0.14], head); v.rotation.x = o.sp ? 0.06 : 0.2; if (o.sp) v.scale.set(0.95, 1, 1); }
   if (o.style === 'helmet') { const hm = std(o.helmet, { roughness: 0.25 }); hm.side = THREE.DoubleSide; const c = mesh(warp(new THREE.SphereGeometry(1, 48, 28, 0, Math.PI * 2, 0, 1.75), R * 1.22), hm, [0, 0.02, -0.02], head); c.rotation.x = -0.55; const v = mesh(new THREE.SphereGeometry(R * 1.27, 40, 12, Math.PI / 2 - 1.15, 2.3, 0.62, 0.42), std(0x20262e, { roughness: 0.1, transparent: true, opacity: 0.75 }), [0, 0.03, 0], head); v.castShadow = false; }
   // 땀방울
   const swM = new THREE.MeshStandardMaterial({ color: 0x8fd6ff, roughness: 0.08, transparent: true, opacity: 0.88 }); const drops = [[0.83, 0.42], [-0.86, 0.3], [1.02, 0.02]].map(([ax, ay]) => { const d = mesh(new THREE.LatheGeometry([[0, 0], [0.017, 0.008], [0.022, 0.024], [0.015, 0.044], [0.0005, 0.07]].map(p => new THREE.Vector2(...p)), 14), swM, null, head); d.castShadow = false; d.visible = false; return { d, ax, ay }; });
@@ -130,7 +165,7 @@ export function makePerson(o) {
     const set = (T, spin = 0, roll = 0) => { const a = 0.2, b = 0.2, d = T.clone().sub(S0); let L = Math.min(d.length(), a + b - 0.004); d.normalize(); const W = S0.clone().addScaledVector(d, L); const pole = V(s * 0.7, -1, -0.35); pole.addScaledVector(d, -pole.dot(d)).normalize(); const c = (a * a + L * L - b * b) / (2 * a * L), E = S0.clone().addScaledVector(d, a * c).addScaledVector(pole, a * Math.sqrt(Math.max(0, 1 - c * c))); up(S0, E); lo(E, W); el.position.copy(E); cu.position.copy(W); const f = W.clone().sub(E).normalize(); H.position.copy(W).addScaledVector(f, 0.045); H.quaternion.setFromUnitVectors(V(0, 1, 0), f); H.rotateY(spin); H.rotateX(roll); };
     return { set, H, s }; });
   const legs = [-1, 1].map(s => { const L = new THREE.Group(); L.position.set(s * 0.095, 0.5, 0); body.add(L); mesh(new THREE.CylinderGeometry(0.092, 0.07, 0.42, 18), pantM, [0, -0.19, 0], L); const sh = mesh(new RoundedBoxGeometry(0.135, 0.095, 0.235, 5, 0.045), shoeM, [0, -0.45, 0.035], L); mesh(new RoundedBoxGeometry(0.142, 0.028, 0.245, 3, 0.012), std(0xffffff), [0, -0.487, 0.035], L); return L; });
-  const api = { g, body, head, legs, arms, eyes, opt: o };
+  const api = { g, body, head, legs, arms, eyes, ears, opt: o };
   api.hands = (l, r, spin = [0, 0], roll = [0, 0]) => { arms[0].set(Array.isArray(l) ? V(...l) : l, spin[0], roll[0]); arms[1].set(Array.isArray(r) ? V(...r) : r, spin[1], roll[1]); };
   api.rest = () => api.hands([-0.29, 0.56, 0.06], [0.29, 0.56, 0.06]);
   api.walk = (ph, amp = 0.5) => { legs[0].rotation.x = Math.sin(ph) * amp; legs[1].rotation.x = -Math.sin(ph) * amp; body.position.y = Math.abs(Math.cos(ph)) * 0.02 * (amp / 0.5); };
@@ -138,11 +173,12 @@ export function makePerson(o) {
     const A = FACES[prev || face], B = FACES[face], k = u * u * (3 - 2 * u), q = n => lerp(A[n], B[n], k);
     let bl = 0; if (blink) { const c = (t + (o.iris % 7) * 0.3) % 2.7; if (c < 0.16) bl = Math.sin(c / 0.16 * Math.PI); }
     const pop = face !== prev && prev ? 1 + 0.06 * Math.sin(Math.min(1, u) * Math.PI) : 1; // 표정 바뀔 때 살짝 늘었다 줄기
-    head.scale.set(2 - pop, pop, 2 - pop); head.rotation.set(nod, yaw, tilt);
-    for (const e of eyes) { const s = q('e'); e.E.scale.set(0.92 * s, 1.2 * s, 0.36); e.G.rotation.set(-gy * 0.5, gx * 0.55, 0); e.I.scale.setScalar(1); e.I.children.forEach((c, i) => { const r = q('i'); c.scale.set(r, 1, r); c.position.z = er * (1 - 1) + (1 - r) * 0.012; }); e.lid.rotation.x = lerp(Math.max(q('lid') * 0.95, -0.82), 0.92, bl); e.lid.rotation.z = e.s * q('bt') * 0.5; e.low.rotation.x = 1.25 - q('low') * 1.3; }
+    const hs = o.sp && !api.inCar ? 1.18 : 1; head.scale.set((2 - pop) * hs, pop * hs, (2 - pop) * hs); if (hs > 1) head.position.y = 1.345; head.rotation.set(nod, yaw, tilt);
+    for (const e of eyes) { const s = q('e'); e.E.scale.set(0.92 * s, 1.2 * s, 0.36); e.G.rotation.set(-gy * 0.5, gx * 0.55, 0); e.I.scale.setScalar(1); e.I.children.forEach((c, i) => { const r = q('i'); c.userData.wide(o.sp ? Math.min(r, 1.08) : r); }); const L = lerp(Math.max(Math.min(q('lid') * 0.95, 0.42), -0.82), 0.42, bl); e.lid.rotation.x = L; e.lid.rotation.z = e.s * q('bt') * 0.5; e.low.rotation.x = Math.max(lerp(1.25 - q('low') * 1.3, 0.44, Math.max(0, Math.min(1, (L - 0.05) / 0.35))), L > 0.35 ? 0.44 : -1); }
     for (const b of brows) { const p = surf(b.s * 0.38, 0.5 + q('by') * 0.1, 1.035); b.B.position.copy(p); b.B.rotation.set(-0.28, b.s * 0.33, b.s * q('bt') * 0.95); }
     paint(B.m, Math.round(q('blush') * 10) / 10, B.m === 'talk' || B.m === 'shout' ? Math.round(talk * 5) / 5 : 0);
     drops.forEach((d, i) => { const on = i < Math.round(q('sweat')); d.d.visible = on; if (on) { const f = (t * 0.55 + i * 0.37) % 1; const p = surf(d.ax, d.ay - f * 0.34, 1.015); d.d.position.copy(p); d.d.scale.setScalar(0.75 + 0.6 * Math.sin(Math.min(1, f * 1.6) * Math.PI / 2)); d.d.rotation.y = d.ax; } });
+    for (const e of ears) { const s = q('up'), tw = Math.sin(t * 1.9 + e.s) > 0.96 ? 0.12 : 0; e.E.rotation.set(s < 0 ? -0.35 * -s : -0.1 * s, 0, e.z - e.s * (B.m === 'wavy' || B.m === 'frown' ? 0.45 : 0) * k - e.s * tw); }
     if (sprig) { const s = q('up'); const cz = api.inCar ? 0.62 : 1; sprig.scale.set(cz, cz * (1 + 0.45 * s), cz); sprig.rotation.z = (1 - Math.abs(s)) * Math.sin(t * 5) * 0.08 + (s < 0 ? 0.5 * -s : 0); }
   };
   api.rest(); api.act({});
@@ -196,4 +232,4 @@ export function makeCar({ color = 0xe2483a, kind = 'sedan', detail = true, stick
   return api;
 }
 // 운전석(차 왼쪽 = +x)에 앉히기. 손은 핸들에.
-export function seat(car, P) { P.g.position.set(0.38, 0.1, -0.12); P.inCar = true; P.legs.forEach(l => l.visible = false); car.g.add(P.g); P.wheelHands = (a = 0, lift = 0) => { const c = V(0, 1.02, 0.46); const h = s => { const q = a + s * 1.05 + Math.PI / 2; return V(c.x + Math.cos(q) * 0.165, c.y + Math.sin(q) * 0.135 + lift, c.z - Math.sin(q) * 0.09 - 0.045); }; P.hands(h(1), h(-1)); }; P.wheelHands(); return P; }
+export function seat(car, P) { P.g.position.set(0.38, 0.1, -0.12); P.inCar = true; P.body.traverse(m => { if (m.userData.tail) m.visible = false; }); P.head.position.y = 1.3; if (P.opt.sp && P.opt.style !== 'cap' && P.opt.style !== 'helmet') for (const e of P.ears) { e.E.position.set(e.s * 0.275, 0.125, -0.03); e.z = -e.s * 0.95; } P.legs.forEach(l => l.visible = false); car.g.add(P.g); P.wheelHands = (a = 0, lift = 0) => { const c = V(0, 1.02, 0.46); const h = s => { const q = a + s * 1.05 + Math.PI / 2; return V(c.x + Math.cos(q) * 0.165, c.y + Math.sin(q) * 0.135 + lift, c.z - Math.sin(q) * 0.09 - 0.045); }; P.hands(h(1), h(-1)); }; P.wheelHands(); return P; }
