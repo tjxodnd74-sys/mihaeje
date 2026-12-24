@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<link rel="stylesheet" href="fonts/nanum-pen-script/index.css">
+<style>
+@font-face{font-family:P;src:url(Pretendard-Black.woff2) format("woff2");font-weight:900}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#20252b;font-family:P,sans-serif;color:#fff;word-break:keep-all}
+canvas{position:absolute;inset:0}
+#note{position:absolute;left:70px;top:150px;width:940px;padding:34px 40px 30px 92px;z-index:6;transform:rotate(-1.3deg);
+  background:repeating-linear-gradient(#fffdf2 0 84px,#cfe0f2 84px 86px);background-position:0 22px;background-color:#fffdf2;
+  box-shadow:0 14px 30px rgba(0,0,0,.35);border-radius:4px;color:#1d1d1d;font-family:'Nanum Pen Script',cursive;font-size:106px;line-height:86px;white-space:nowrap;letter-spacing:-.01em}
+#note::before{content:"";position:absolute;left:62px;top:0;bottom:0;width:4px;background:#f29a9a}
+#note b{font-weight:400;color:#e0261b}
+.tape{position:absolute;top:-26px;width:170px;height:52px;background:rgba(240,232,200,.82);box-shadow:0 2px 6px rgba(0,0,0,.15)}
+#dood{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:visible}
+.hw{position:absolute;z-index:5;font-family:'Nanum Pen Script',cursive;white-space:nowrap;line-height:1;display:none;
+  -webkit-text-stroke:10px rgba(0,0,0,.85);paint-order:stroke fill;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
+#brand{position:absolute;left:0;right:0;top:1650px;text-align:center;font-family:'Nanum Pen Script',cursive;font-size:70px;color:#fff;-webkit-text-stroke:9px #000;paint-order:stroke fill;opacity:0;z-index:6}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:7;pointer-events:none}
+#pre{position:absolute;left:0;top:0;width:20px;height:20px;overflow:hidden;opacity:0;font-family:'Nanum Pen Script';font-size:40px}
+</style>
+<script type="importmap">{"imports":{"three":"./three/build/three.module.js","three/addons/":"./three/examples/jsm/"}}</script>
+</head><body>
+<div id="note"><div class="tape" style="left:80px;transform:rotate(-5deg)"></div><div class="tape" style="right:70px;transform:rotate(6deg)"></div><span id="noteTx"></span></div>
+<svg id="dood" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<div id="hwBox"></div>
+<div id="brand">로드로그 · 매일 운전 상식 1개</div>
+<div id="flash"></div>
+<div id="pre"></div>
+<script type="module">
+// 12/25 POV: 겨우 찾은 빈자리에 사람이 서 있을 때 — 마트 지하주차장. 출연진·차는 kr_cast.js
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+await document.fonts.load("900 40px P", '0123456789가나다라마바사초보운전저도무서워요출구만차B층 ');
+const { setupLook, makePerson, makeCar, seat, CAST } = await import('./kr_cast.js');
+const S = window.SPEC, M = S.m, W = 1080, H = 1920;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H); document.body.insertBefore(renderer.domElement, document.body.firstChild);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x2b3138); scene.fog = new THREE.Fog(0x39424a, 22, 62); setupLook(renderer, scene, { env: 0.42, exposure: 1.0 });
+const cam = new THREE.PerspectiveCamera(60, W / H, 0.05, 200);
+const $ = id => document.getElementById(id), P3 = (x, y, z) => new THREE.Vector3(x, y, z);
+const lerp = (a, b, u) => a + (b - a) * u, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), easeIO = p => p < 0 ? 0 : p > 1 ? 1 : p * p * (3 - 2 * p);
+const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, ...o });
+const add = (g, m, x, y, z, sh = true) => { const q = new THREE.Mesh(g, m); q.position.set(x, y, z); q.castShadow = sh; q.receiveShadow = true; scene.add(q); return q; };
+const box = (w, h, d, c, x, y, z, o, sh) => add(new THREE.BoxGeometry(w, h, d), mat(c, o), x, y, z, sh);
+const flat = (w, d, c, x, z, y = 0.006) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat(c, { roughness: 0.6 })); m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); m.receiveShadow = true; scene.add(m); return m; };
+const tex = (w, h, fn) => { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d')); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+scene.add(new THREE.HemisphereLight(0xf2f7ff, 0x6e7068, 0.85));
+const sun = new THREE.DirectionalLight(0xfff6ea, 1.55); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -11, right: 11, top: 13, bottom: -13, near: 1, far: 40 }); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.02; sun.shadow.radius = 5; scene.add(sun, sun.target);
+const camL = new THREE.PointLight(0xfff1e0, 0, 6, 1.3); scene.add(camL);
+// ── 지하주차장: 통로 z축(내 차는 -z로), 칸은 양옆 2.5m x 5m, 기둥은 3칸마다
+const Z0 = 36, Z1 = -46; const ZL = Z0 - Z1, ZC = (Z0 + Z1) / 2;
+flat(18, ZL, 0x8fa39b, 0, ZC, 0).material.roughness = 0.42; flat(6.0, ZL, 0x737c84, 0, ZC, 0.003).material.roughness = 0.45;
+for (const s of [-1, 1]) box(0.3, 3.3, ZL, 0xe7e6df, s * 8.45, 1.65, ZC, {}, false), box(0.32, 0.9, ZL, 0x4f8fb8, s * 8.44, 0.45, ZC, {}, false);
+box(18, 3.3, 0.3, 0xe7e6df, 0, 1.65, Z1, {}, false);
+const CEIL = new THREE.Group(); scene.add(CEIL); const cadd = m => { CEIL.add(m); return m; };
+cadd(box(18, 0.2, ZL, 0xb9bcb9, 0, 3.4, ZC, {}, false)); for (const x of [-3.6, 3.6]) cadd(box(0.35, 0.35, ZL, 0xa9adab, x, 3.15, ZC, {}, false)); cadd(add(new THREE.CylinderGeometry(0.09, 0.09, ZL, 14), mat(0xc8372f, { roughness: 0.4 }), -1.9, 3.12, ZC, false)).rotation.x = Math.PI / 2; cadd(add(new THREE.CylinderGeometry(0.16, 0.16, ZL, 16), mat(0xc9ced2, { roughness: 0.3, metalness: 0.5 }), 2.2, 3.08, ZC, false)).rotation.x = Math.PI / 2;
+const lampM = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }); for (let z = Z0 - 3; z > Z1; z -= 5) for (const x of [-0.6]) cadd(add(new THREE.BoxGeometry(0.16, 0.06, 2.6), lampM, x, 3.02, z, false)); for (let z = Z0 - 3; z > Z1; z -= 8.2) for (const x of [-6, 6]) cadd(add(new THREE.BoxGeometry(1.8, 0.06, 0.16), lampM, x, 3.24, z, false));
+const GUIDE = { r: new THREE.MeshBasicMaterial({ color: 0xff3a30, toneMapped: false }), g: new THREE.MeshBasicMaterial({ color: 0x3dff7a, toneMapped: false }) };
+const halo = tex(128, 128, c => { const g = c.createRadialGradient(64, 64, 2, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(0.25, 'rgba(255,255,255,.35)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 128, 128); });
+const glow = (s, c, x, y, z, o = 0.7) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: halo, color: c, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); m.scale.setScalar(s); m.position.set(x, y, z); scene.add(m); return m; };
+const cols = [0xf2f2ef, 0x8c939c, 0x24272c, 0xf5f4f0, 0x3d4550, 0xc9cdd2, 0x2f4a78, 0xe9e4d8, 0x5b626c, 0x7b2f33], kinds = ['suv', 'sedan', 'mini', 'sedan', 'suv', 'sedan', 'suv', 'mini'];
+const nums = ['34나 7120', '158가 2293', '72다 4418', '263라 8051', '19마 3367', '304바 5582', '47사 9026', '126가 3371']; let n = 0; const colLab = ['가', '나', '다', '라'];
+for (let k = -5; k <= 4; k++) for (const s of [-1, 1]) { const zc = k * 8.2;
+  for (const e of [-4.1]) { const z = zc + e; if (z < Z0 && z > Z1) for (const x of [3.35, 7.9]) { const c = add(new RoundedBoxGeometry(0.62, 3.3, 0.62, 3, 0.05), mat(0xf1f0ea), s * x, 1.65, z); if (x < 4) { add(new RoundedBoxGeometry(0.64, 0.62, 0.64, 3, 0.05), mat(0xffc72e), s * x, 0.5, z); const b = add(new RoundedBoxGeometry(0.645, 0.5, 0.645, 3, 0.05), mat(0x2f79b5), s * x, 1.95, z); const lb = tex(256, 200, c => { c.fillStyle = '#2f79b5'; c.fillRect(0, 0, 256, 200); c.fillStyle = '#fff'; c.font = '900 118px P'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(colLab[(s > 0 ? 0 : 1) + (k & 1 ? 2 : 0)] + (k + 7), 128, 108); }); for (const [dx, dz, ry] of [[0, 0.33, 0], [-s * 0.33, 0, -s * Math.PI / 2]]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.44), mat(0xffffff, { map: lb })); p.position.set(s * x + dx, 1.95, z + dz); p.rotation.y = ry; scene.add(p); }
+      const w = add(new THREE.TorusGeometry(0.17, 0.055, 12, 28), mat(0x2f7a3d), s * x - s * 0.36, 2.5, z); w.rotation.y = Math.PI / 2; for (let q = 0; q < 6; q++) add(new THREE.SphereGeometry(0.028, 10, 8), mat([0xe23b34, 0xf5c542][q % 2], { roughness: 0.3 }), s * x - s * 0.42, 2.5 + Math.cos(q * 1.047) * 0.17, z + Math.sin(q * 1.047) * 0.17); } } }
+  for (const o of [-2.5, 0, 2.5]) { const z = zc + o; if (z > Z0 - 2 || z < Z1 + 2) continue; for (const e of [-1.25, 1.25]) flat(5, 0.09, 0xf4f4ee, s * 5.6, z + e); const empty = s > 0 && k === 0 && o === 0;
+    CEIL.add(add(new THREE.SphereGeometry(0.075, 16, 12), empty ? GUIDE.g : GUIDE.r, s * 3.15, 2.86, z, false)); CEIL.add(glow(empty ? 1.5 : 0.6, empty ? 0x3dff7a : 0xff3a30, s * 3.1, 2.86, z, empty ? 0.9 : 0.55));
+    for (const e of [-0.6, 0.6]) add(new RoundedBoxGeometry(0.16, 0.1, 0.62, 3, 0.03), mat(0x222428), s * 7.6, 0.05, z + e);
+    if (!empty) { const c = makeCar({ kind: kinds[(n * 3 + 1) % 8], color: cols[(n * 7 + 2) % 10], detail: false, num: nums[n % 8] }); n++; c.g.position.set(s * (5.55 + ((n * 37) % 5) * 0.03), 0, z + ((n * 13) % 5 - 2) * 0.03); c.g.rotation.y = (n % 4 === 1 ? 1 : -1) * s * Math.PI / 2; c.lights({ head: 0.05 }); scene.add(c.g); } } }
+for (let z = Z0 - 6; z > Z1; z -= 12.3) { const a = tex(200, 400, c => { c.fillStyle = '#f6f6f0'; c.beginPath(); c.moveTo(100, 20); c.lineTo(170, 150); c.lineTo(120, 150); c.lineTo(120, 380); c.lineTo(80, 380); c.lineTo(80, 150); c.lineTo(30, 150); c.fill(); }); const p = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 2.0), mat(0xffffff, { map: a, transparent: true })); p.rotation.x = -Math.PI / 2; p.position.set(-1.6, 0.012, z); p.receiveShadow = true; scene.add(p); }
+{ const t = tex(640, 180, c => { c.fillStyle = '#12161b'; c.fillRect(0, 0, 640, 180); c.font = '900 104px P'; c.textBaseline = 'middle'; c.textAlign = 'center'; c.fillStyle = '#fff'; c.fillText('B2', 120, 96); c.fillStyle = '#ff4b3e'; c.fillText('만차', 400, 96); }); const p = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.54), new THREE.MeshBasicMaterial({ map: t, toneMapped: false })); p.position.set(0.4, 2.68, -9.5); CEIL.add(p); }
+// ── 출연
+const CA = makeCar({ color: 0xe2382c, sticker: true, num: '12가 3456' }), A = seat(CA, makePerson(CAST.hero)); scene.add(CA.g); CA.g.rotation.y = Math.PI;
+const CB = makeCar({ kind: 'suv', color: 0x3b6fcf, num: '87하 5519' }), B = seat(CB, makePerson(CAST.uncle)); scene.add(CB.g); CB.g.rotation.y = Math.PI;
+const CC = makeCar({ kind: 'mini', color: 0xf3efe2, num: '55버 1207' }), C = seat(CC, makePerson({ ...CAST.taxi, style: 'short', hair: 0x5a3a2a, glasses: false, top: 0x6aa58a, iris: 0x4a3324, brow: 0x3c2a20, browW: 1 })); scene.add(CC.g); CC.g.rotation.y = Math.PI;
+const Q = makePerson(CAST.padding); Q.g.scale.setScalar(1.1); scene.add(Q.g);
+const phone = new THREE.Mesh(new RoundedBoxGeometry(0.075, 0.155, 0.016, 3, 0.007), mat(0x15171b, { roughness: 0.3 })); Q.body.add(phone); phone.visible = false;
+const proj = v => { const p = v.clone().project(cam); return [(p.x + 1) / 2 * W, (1 - p.y) / 2 * H, p.z]; };
+const svg = $('dood'); const NS = 'http://www.w3.org/2000/svg';
+const rnd = s => { const x = Math.sin(s * 127.1) * 43758.5453; return x - Math.floor(x); };
+function circlePath(cx, cy, rx, ry, seed) { let d = ''; const n = 40, turns = 1.18, a0 = -2.2 + rnd(seed) * 0.6; for (let i = 0; i <= n; i++) { const a = a0 + i / n * Math.PI * 2 * turns; const j = 1 + (rnd(seed + i) - 0.5) * 0.08 + i / n * 0.07; d += (i ? 'L' : 'M') + (cx + Math.cos(a) * rx * j).toFixed(1) + ' ' + (cy + Math.sin(a) * ry * j).toFixed(1); } return d; }
+function arrowPath(x1, y1, x2, y2, bend) { const mx = (x1 + x2) / 2 - (y2 - y1) * bend, my = (y1 + y2) / 2 + (x2 - x1) * bend; const ang = Math.atan2(y2 - my, x2 - mx); const hl = 46; const h1 = [x2 - Math.cos(ang - 0.45) * hl, y2 - Math.sin(ang - 0.45) * hl], h2 = [x2 - Math.cos(ang + 0.45) * hl, y2 - Math.sin(ang + 0.45) * hl]; return `M${x1} ${y1} Q${mx} ${my} ${x2} ${y2} M${h1[0]} ${h1[1]} L${x2} ${y2} L${h2[0]} ${h2[1]}`; }
+function polyArrow(pts) { let d = ''; pts.forEach((p, i) => d += (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)); const n = pts.length; const [x2, y2] = pts[n - 1], [x1, y1] = pts[n - 3] || pts[0]; const ang = Math.atan2(y2 - y1, x2 - x1), hl = 46; d += `M${x2 - Math.cos(ang - 0.45) * hl} ${y2 - Math.sin(ang - 0.45) * hl}L${x2} ${y2}L${x2 - Math.cos(ang + 0.45) * hl} ${y2 - Math.sin(ang + 0.45) * hl}`; return d; }
+function zig(x, y, w, h, n) { let d = `M${x} ${y}`; for (let i = 1; i <= n; i++) d += `L${x + w * i / n} ${y + (i % 2 ? -h : h)}`; return d; }
+function burst(cx, cy, r1, r2, n, seed) { let d = ''; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + rnd(seed + i) * 0.3; d += `M${(cx + Math.cos(a) * r1).toFixed(1)} ${(cy + Math.sin(a) * r1).toFixed(1)}L${(cx + Math.cos(a) * r2).toFixed(1)} ${(cy + Math.sin(a) * r2).toFixed(1)}`; } return d; }
+const pathEls = {};
+function drawPath(id, d, t, t0, dur, t1, col, wdt, dash) {
+  let el = pathEls[id]; if (!el) { el = document.createElementNS(NS, 'path'); el.setAttribute('fill', 'none'); el.setAttribute('stroke-linecap', 'round'); el.setAttribute('stroke-linejoin', 'round'); svg.appendChild(el); const sh = document.createElementNS(NS, 'path'); sh.setAttribute('fill', 'none'); sh.setAttribute('stroke-linecap', 'round'); sh.setAttribute('stroke-linejoin', 'round'); svg.insertBefore(sh, el); el._sh = sh; pathEls[id] = el; }
+  const on = t >= t0 && t < t1; el.style.display = el._sh.style.display = on ? '' : 'none'; if (!on) return;
+  el.setAttribute('d', d); el._sh.setAttribute('d', d);
+  el.setAttribute('stroke', col); el.setAttribute('stroke-width', wdt); el._sh.setAttribute('stroke', 'rgba(0,0,0,.55)'); el._sh.setAttribute('stroke-width', wdt + 8);
+  const L = el.getTotalLength(); const u = clamp((t - t0) / dur);
+  if (dash) { // dashed: reveal by clipping via mask-like trick: draw dashes then hide tail
+    const seg = 26, gap = 22; const shown = u * L; for (const e of [el, el._sh]) { const arr = []; let s = 0; while (s < L) { const a = Math.min(seg, Math.max(0, shown - s)); arr.push(a, seg - a + gap); s += seg + gap; } e.style.strokeDasharray = arr.join(' '); e.style.strokeDashoffset = 0; }
+    return; }
+  for (const e of [el, el._sh]) { e.style.strokeDasharray = L + 1; e.style.strokeDashoffset = (1 - u) * (L + 1); }
+}
+const hwEls = {};
+function hw(id, txt, t, t0, t1, x, y, size, col, rot = 0, anchor = 'l') {
+  let el = hwEls[id]; if (!el) { el = document.createElement('div'); el.className = 'hw'; $('hwBox').appendChild(el); hwEls[id] = el; }
+  if (txt && el._t !== txt) { el.innerHTML = txt; el._t = txt; }
+  const on = t >= t0 && t < t1; el.style.display = on ? 'block' : 'none'; if (!on) return;
+  el.style.fontSize = (size * 1.3) + 'px'; el.style.color = col;
+  const u = clamp((t - t0) / Math.max(0.25, txt.length * 0.045));
+  el.style.left = x + 'px'; el.style.top = y + 'px';
+  const tx = anchor === 'c' ? 'translateX(-50%) ' : anchor === 'r' ? 'translateX(-100%) ' : '';
+  el.style.transform = tx + `rotate(${rot}deg)`;
+  el.style.clipPath = `inset(-30px ${(1 - u) * 100}% -30px -30px)`;
+}
+const off = (...ids) => { for (const k of ids) { if (k.startsWith('t')) hw(k, '', 0, 99, 99, 0, 0, 10, '#fff'); else drawPath(k, 'M0 0', 0, 99, 1, 99, '#fff', 10); } };
+
+
+M.shotT = name => { for (const [a, n] of M.shots) if (n === name) return a; return 0; };
+const nextT = name => { for (let i = 0; i < M.shots.length; i++) if (M.shots[i][1] === name) return (M.shots[i + 1] || [99])[0]; return 99; };
+const curShot = t => { let s = M.shots[0]; for (const x of M.shots) if (t >= x[0]) s = x; return s; };
+const headW = K => { const v = new THREE.Vector3(); K.head.getWorldPosition(v); return v; };
+// 내 차 앞머리 z 위치: 빈칸(z=0) 앞에서 멈춤 → 11.6초에 다시 출발
+const zA = t => t < M.stop ? 3.1 + 0.5 * 1.15 * (M.stop - t) ** 2 : t < M.leave ? 3.1 : 3.1 - 0.5 * 2.2 * (t - M.leave) ** 2;
+const zB = t => { const s = 8.5; return t < 6.5 ? s + 0.5 * 1.6 * (6.5 - t) ** 2 : t < M.leave + 0.5 ? s : Math.max(3.25, s - 0.5 * 2.6 * (t - M.leave - 0.5) ** 2); };
+const zC = t => 13.7 + (t < 7 ? 0.5 * 1.2 * (7 - t) ** 2 : 0) - (t > M.leave + 0.9 ? Math.min(5.2, 0.5 * 2.2 * (t - M.leave - 0.9) ** 2) : 0);
+const exprAt = (K, t) => { let i = 0; for (let j = 0; j < K.length; j++) if (t >= K[j][0]) i = j; return { face: K[i][1], prev: i ? K[i - 1][1] : K[i][1], u: clamp((t - K[i][0]) / 0.22) }; };
+const inR = (R, t) => R.some(r => t >= r[0] && t < r[1]);
+function placeCam(ty, nm, t) { const u = t - M.shotT(nm), a = CA.g.position; let cp, ct, fov = 55;
+  if (ty === 'open') { const k = easeIO(t / 2.1); cp = P3(lerp(-1.75, -1.45, k), lerp(2.85, 2.7, k), lerp(8.9, 6.9, k)); ct = P3(lerp(1.5, 2.55, k), lerp(0.75, 0.85, k), lerp(-0.6, 0.2, k)); fov = lerp(60, 55, k); }
+  else if (ty === 'faceA' || ty === 'faceB') { const q = headW(ty === 'faceA' ? A : B); cp = q.clone().add(P3(-0.12 + u * 0.03, 0.27, -(ty === 'faceA' ? 1.95 : 2.0) + u * 0.06)); ct = q.clone().add(P3(0.0, -0.06, 0)); fov = 50; }
+  else if (ty === 'man') { cp = P3(1.35 + u * 0.12, 1.55, 0.35); ct = P3(4.6, 1.12, 0); fov = 58; }
+  else if (ty === 'phone') { cp = P3(1.95 + u * 0.08, 1.6, -0.75); ct = P3(4.5, 1.3, -0.02); fov = 50; }
+  else if (ty === 'queue') { cp = P3(-2.35, 2.25 + u * 0.04, -2.7 + u * 0.12); ct = P3(0.55, 0.75, 5.0); fov = 58; }
+  else if (ty === 'top') { cp = P3(1.4, 14.5 - u * 0.2, 4.4); ct = P3(1.6, 0, 1.2); fov = 56; }
+  return { cp, ct, fov }; }
+window.seek = async t => {
+  const [st, nm] = curShot(t), ty = nm.replace(/\d+$/, '');
+  const za = zA(t), zb = zB(t), zc = zC(t); CA.g.position.set(-0.1, 0, za); CB.g.position.set(-0.05, 0, zb); CC.g.position.set(-0.15, 0, zc); CA.roll(-za); CB.roll(-zb); CC.roll(-zc);
+  const ph = (t * 2.4 % 1) < 0.55 ? 1 : 0, honk = inR(M.honks, t), fl = honk && Math.sin(t * 36) > 0;
+  CA.lights({ head: 1.1, brake: t > 0.4 && t < M.leave ? 1 : 0, blinkR: t < M.leave ? ph : 0 }); CB.lights({ head: fl ? 5 : 1.1, brake: t < M.leave + 0.5 || t > M.leave + 2.2 ? 1 : 0 }); CC.lights({ head: 1.0, brake: 1 });
+  const lk = ty === 'open' || ty === 'queue' ? -0.55 : 0;
+  A.act({ ...exprAt(M.faceA, t), t, gx: ty === 'faceA' ? (nm === 'faceA3' ? Math.sign(Math.sin((t - st) * 7)) * 0.9 : nm === 'faceA' ? (t > st + 0.45 ? -0.85 : 0) : nm === 'faceA2' ? -0.5 : 0) : -0.6, gy: nm === 'faceA4' ? -0.3 : 0, yaw: lk + (nm === 'faceA' && t > st + 0.45 ? -0.28 : nm === 'faceA3' ? Math.sign(Math.sin((t - st) * 7)) * 0.16 : 0), tilt: nm === 'faceA4' ? 0.14 : nm === 'faceA2' ? -0.05 : Math.sin(t * 2) * 0.02, nod: nm === 'faceA4' ? -0.05 : 0 });
+  const trem = nm === 'faceA3' ? Math.sin(t * 55) * 0.006 : 0; A.body.position.set(trem, nm === 'faceA4' ? 0.02 : 0, 0); A.wheelHands(nm === 'faceA3' ? trem * 5 : 0);
+  B.act({ ...exprAt(M.faceB, t), t, talk: 0.5 + 0.5 * Math.sin(t * 17), tilt: Math.sin(t * 6) * 0.05, gx: 0 }); if (t > M.honks[0][0] && t < M.leave) { B.wheelHands(Math.sin(t * 8) * 0.12, honk ? 0.015 : 0); } else B.wheelHands();
+  C.act({ face: 'puzzled', t });
+  // 롱패딩 남자: 뛰어 들어와 팔 벌리고 막기
+  const run = clamp(t / 0.95), ru = 1 - (1 - run) ** 1.5, qx = lerp(2.0, 4.25, easeIO(run)), hop = t < 0.95 ? 1 : 0; Q.g.position.set(qx, 0, lerp(-4.6, 0, ru)); Q.g.rotation.y = lerp(0.35, -Math.PI / 2, easeIO((t - 0.6) / 0.4)) + (ty === 'top' ? 0 : nm === 'phone' ? -0.15 : 0.0) + (t > M.leave + 1 ? 0.0 : 0);
+  Q.walk(hop ? t * 19 : 0, hop ? 0.55 : 0); const wv = Math.sin(t * 9) * 0.035, onp = t >= M.shotT('phone') && t < M.leave; phone.visible = onp;
+  if (hop) Q.hands([-0.34, 1.05 + Math.sin(t * 19) * 0.12, 0.2], [0.36, 1.3, 0.1]); else if (onp) { Q.hands([-0.47, 0.98 + wv, 0.14], [0.375, 1.13, 0.17], [0, Math.PI / 2]); phone.position.set(0.345, 1.235, 0.13); phone.rotation.set(0.35, 0.9, -0.1); } else Q.hands([-0.475, 0.98 + wv, 0.14], [0.475, 0.98 - wv, 0.14], [Math.PI / 2, -Math.PI / 2]);
+  Q.act({ ...exprAt(M.faceQ, t), t, talk: 0.5 + 0.5 * Math.sin(t * 15), gx: onp ? 0.5 : 0, yaw: onp ? 0.1 : 0, tilt: onp ? -0.1 : Math.sin(t * 5) * 0.03 });
+  CEIL.visible = ty !== 'top'; scene.fog.near = ty === 'top' ? 60 : 22; scene.fog.far = ty === 'top' ? 140 : 62;
+  const { cp, ct, fov } = placeCam(ty, nm, t), sh = honk && ty.startsWith('face') || (honk && ty === 'queue') ? Math.sin(t * 80) * 0.012 : 0;
+  sun.position.set(ct.x - 4, 13, ct.z + (ty === 'faceA' || ty === 'faceB' ? -8 : ty === 'queue' ? -6 : 5)); sun.target.position.copy(ct);
+  cam.position.copy(cp); cam.position.x += sh; cam.fov = fov; cam.updateProjectionMatrix(); cam.lookAt(ct); cam.updateMatrixWorld(); if (ty.startsWith('face')) camL.position.copy(ct).add(P3(0.45, 0.32, -0.95)); else camL.position.copy(cp).add(P3(0.25, 0.45, 0)); camL.intensity = ty.startsWith('face') ? 0.9 : ty === 'man' || ty === 'phone' ? 5 : 0;
+  renderer.render(scene, cam);
+  // ── 손글씨
+  const RED = '#ff3b30', YW = '#ffd60a', WHT = '#ffffff', at = (K, y = 1.7) => proj(P3(K.g.position.x, y, K.g.position.z)), T = M.shotT;
+  if (ty === 'open') { const [ax, ay] = at(CA, 2.0); hw('tMe', '나', t, 0.1, nextT(nm), clamp(ax - 60, 130, 420), Math.max(ay - 150, 620), 116, YW, -5, 'c'); const [qx2, qy] = proj(headW(Q)); hw('tDash', '다다다다', t, -0.5, 0.95, clamp(qx2, 260, 800), Math.max(qy - 230, 420), 112, WHT, -6, 'c'); hw('tEh', '자리 있어요!!', t, 1.0, nextT(nm), clamp(qx2 - 20, 330, 740), qy - 280, 128, RED, -5, 'c'); } else off('tMe', 'tDash', 'tEh');
+  hw('tHuh', '어…? 사람이…?', t, T('faceA') + 0.5, nextT('faceA'), 540, 1330, 128, WHT, -3, 'c');
+  hw('tM1', '여기 자리 있어요!', t, T('man') + 0.1, nextT('man'), 540, 440, 128, RED, -4, 'c'); hw('tM2', '차 거의 다 왔어요~', t, T('man') + 0.85, nextT('man'), 540, 1400, 118, WHT, 3, 'c');
+  hw('t30', '나 30분 돌았는데…', t, T('faceA2') + 0.12, nextT('faceA2'), 540, 1330, 126, WHT, -3, 'c');
+  if (ty === 'queue') { hw('tH1', '빵! 빵빵!!', t, M.honks[0][0], nextT(nm), 700, 470, 142, RED, -7, 'c'); const [bx, by] = at(CB, 1.3); drawPath('bB', burst(bx, by, 105, 165, 12, 4), t, M.honks[0][0], 0.2, nextT(nm), YW, 11); const [ax, ay] = at(CA, 2.0); hw('tMe2', '나', t, st, nextT(nm), 175, 700, 116, YW, -5, 'c'); } else off('tH1', 'bB', 'tMe2');
+  hw('tB1', '안 댈 거면 빼요!!', t, T('faceB') + 0.1, nextT('faceB'), 540, 1300, 134, RED, -4, 'c'); drawPath('z1', zig(800, 640, 180, 26, 7), t, T('faceB') + 0.1, 0.3, nextT('faceB'), RED, 10); drawPath('z2', zig(110, 690, 170, 24, 6), t, T('faceB') + 0.2, 0.3, nextT('faceB'), RED, 10);
+  hw('tP1', '여보 빨리!! 빨리!!', t, T('phone') + 0.1, nextT('phone'), 540, 440, 130, YW, -4, 'c');
+  hw('tA3', '어쩌라고요…!!', t, T('faceA3') + 0.12, nextT('faceA3'), 540, 1330, 134, WHT, -3, 'c');
+  if (ty === 'top') { const [ax, ay] = at(CA, 1.0); hw('tMe3', '나', t, st, nextT(nm), clamp(ax - 190, 90, 900), Math.max(ay - 70, 420), 110, YW, -4, 'c'); hw('tGo', '결국 한 바퀴 더', t, st + 0.2, nextT(nm), 540, 1690, 128, WHT, -3, 'c'); const [bx, by] = at(CB, 1.0); hw('tNx', '다음 차', t, st + 0.9, nextT(nm), Math.max(bx - 250, 190), Math.min(by - 60, 1500), 104, RED, -4, 'c'); const [px, py] = proj(P3(4.25, 0.5, 0)); drawPath('cQ', circlePath(px + 10, py, 125, 105, 5), t, st + 0.5, 0.35, nextT(nm), RED, 10); } else off('tMe3', 'tGo', 'tNx', 'cQ');
+  hw('tEnd', '하… 메리 크리스마스', t, T('faceA4') + 0.15, 99, 540, 1330, 122, WHT, -3, 'c');
+  $('noteTx').innerHTML = S.text.top; $('brand').style.opacity = t >= M.brandT ? clamp((t - M.brandT) / 0.3) : 0; $('flash').style.opacity = M.honks.some(r => t >= r[0] && t < r[0] + 0.1) ? 0.12 : 0;
+};
+window.ready = async () => { const all = '나다자리있어요!어…?사람이여기차거의왔~30분돌았는데빵안댈거면빼여보빨쩌라고결국한바퀴더음하메크스마로드그·매일운전상식1개POV:겨우찾은에서을때' ; $('pre').textContent = all; await document.fonts.load("40px 'Nanum Pen Script'", all); await document.fonts.ready; };
+window.__ok = true;
+</script></body></html>
