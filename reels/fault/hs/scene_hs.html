@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<link rel="stylesheet" href="fonts/nanum-pen-script/index.css">
+<style>
+/* 12/25 오르막 출발: 손글씨 새 틀 = 화이트보드 + 마커(파랑·빨강·초록) + 자석으로 붙인 사진 + 지우개 자국 + 마커로 그린 2초 타이머 */
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;font-family:'Nanum Pen Script',cursive;word-break:keep-all;color:#1f4fbf;background:#f4f6f5}
+.board{position:absolute;left:0;width:1080px;background:linear-gradient(160deg,#fbfcfc 0%,#eef1f0 55%,#f7f9f8 100%)}
+#top{top:0;height:330px;border-top:22px solid #b9bfc4;box-shadow:inset 0 6px 0 #d9dde0}
+#bot{top:1430px;height:490px}
+.tray{position:absolute;left:0;width:1080px;top:1890px;height:30px;background:#b9bfc4}
+.ghost{position:absolute;opacity:.10;font-size:120px;color:#555;transform:rotate(-4deg);white-space:nowrap}
+canvas{position:absolute;left:28px;top:340px;border:10px solid #fff;box-shadow:0 10px 24px rgba(0,0,0,.28)}
+.mag{position:absolute;width:62px;height:62px;border-radius:50%;z-index:8;box-shadow:inset -6px -8px 0 rgba(0,0,0,.18),0 6px 10px rgba(0,0,0,.35)}
+#title{position:absolute;left:44px;top:96px;z-index:6;white-space:nowrap;font-size:112px;line-height:1;transform:rotate(-1deg);color:#1f4fbf}
+#title r{color:#d8231a}
+#title u{text-decoration:none;color:#d8231a;border-bottom:8px solid #d8231a;padding:0 4px}
+#wipe{position:absolute;top:70px;height:190px;width:420px;z-index:7;display:none;background:radial-gradient(ellipse at center,rgba(170,175,180,.55),rgba(170,175,180,0) 70%)}
+#timer{position:absolute;left:800px;top:40px;width:260px;height:270px;z-index:6;display:none}
+#dood{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:visible}
+.hw{position:absolute;z-index:5;white-space:nowrap;line-height:1;display:none;-webkit-text-stroke:11px rgba(255,255,255,.95);paint-order:stroke fill;filter:drop-shadow(0 5px 8px rgba(0,0,0,.35))}
+.card{position:absolute;z-index:6;background:#fbfcfc;border-radius:14px;box-shadow:0 10px 22px rgba(0,0,0,.35);display:none}
+.card svg{position:absolute;inset:0}
+#cap{position:absolute;left:20px;right:20px;top:1470px;height:160px;display:flex;align-items:center;justify-content:center;text-align:center;z-index:6;font-size:104px;line-height:.92;white-space:nowrap;color:#1f4fbf}
+#cap em{font-style:normal;color:#d8231a}
+#brand{position:absolute;left:0;right:0;top:1668px;text-align:center;font-size:58px;color:#5d6670;opacity:0;z-index:6}
+#pre{position:absolute;width:20px;height:20px;overflow:hidden;opacity:0}
+</style>
+<script type="importmap">{"imports":{"three":"./three/build/three.module.js","three/addons/":"./three/examples/jsm/"}}</script>
+</head><body>
+<div class="board" id="top"></div><div class="board" id="bot"></div><div class="tray"></div>
+<div class="ghost" style="left:560px;top:1690px">→ 2초</div><div class="ghost" style="left:40px;top:1760px;font-size:90px">D ✓</div>
+<div class="mag" style="left:6px;top:316px;background:#e8443a"></div><div class="mag" style="left:1012px;top:316px;background:#2f6fd6"></div>
+<div class="mag" style="left:6px;top:1392px;background:#2c9c5a"></div><div class="mag" style="left:1012px;top:1392px;background:#f2b01e"></div>
+<div id="title"></div><div id="wipe"></div>
+<svg id="timer" viewBox="0 0 260 270"><circle cx="130" cy="138" r="104" fill="#fff" stroke="#1f4fbf" stroke-width="9"/><path id="pie" fill="rgba(47,111,214,.35)"/><path id="hand" stroke="#1f4fbf" stroke-width="9" stroke-linecap="round" fill="none"/><text id="tnum" x="130" y="215" text-anchor="middle" font-family="Nanum Pen Script" font-size="96" fill="#1f4fbf">2초</text><text id="tlab" x="130" y="34" text-anchor="middle" font-family="Nanum Pen Script" font-size="46" fill="#d8231a"></text></svg>
+<svg id="dood" width="1080" height="1920" viewBox="0 0 1080 1920"></svg><div id="hwBox"></div>
+<div class="card" id="gearCard" style="left:60px;top:930px;width:330px;height:430px"><svg viewBox="0 0 330 430" id="gearSvg"></svg></div>
+<div class="card" id="pedCard" style="left:60px;top:990px;width:420px;height:370px"><svg viewBox="0 0 420 370" id="pedSvg"></svg></div>
+<div class="card" id="sumCard" style="left:110px;top:420px;width:860px;height:500px"><svg viewBox="0 0 860 500" id="sumSvg"></svg></div>
+<div id="cap"></div><div id="brand">로드로그 · 매일 운전 상식 1개</div><div id="pre"></div>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { krStreet } from './kr_road.js';
+const S = window.SPEC, M = S.m, D = M.dood;
+const W = 1024, CX = 38, CY = 350, H = 1060;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.insertBefore(renderer.domElement, document.body.firstChild);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0xb3daf4); scene.fog = new THREE.Fog(0xb3daf4, 70, 190);
+const cam = new THREE.PerspectiveCamera(45, W / H, 0.3, 400);
+scene.add(new THREE.HemisphereLight(0xf2f7ff, 0x77796a, 1.5));
+const sun = new THREE.DirectionalLight(0xfff2dc, 1.9); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -34, right: 34, top: 34, bottom: -34, far: 140 }); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.04; scene.add(sun, sun.target);
+// ---------- 언덕: 세계 전체를 x축으로 기울임(앞 = -z 가 오르막)
+const TH = M.theta; const G = new THREE.Group(); G.rotation.x = TH; scene.add(G); G.updateMatrixWorld();
+const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, ...o });
+const box = (w, h, d, c, x, y, z, o) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(c, o)); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; G.add(m); return m; };
+const flat = (w, d, c, x, z, y = 0.03, o = {}) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat(c, { roughness: 1, ...o })); m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); m.receiveShadow = true; G.add(m); return m; };
+flat(600, 600, 0x9db37c, 0, 0, -0.05);
+flat(14, 400, 0x474b52, 0, 0, 0);
+for (const o of [-0.12, 0.12]) flat(0.12, 400, 0xf5c400, o, 0, 0.032);
+for (let z = -200; z < 200; z += 6) for (const x of [-3.5, 3.5]) if (z < -17 || z > -9) flat(0.14, 3, 0xffffff, x, z + 1.5, 0.03);
+// 오르막 노면 글자 대신 '천천히'처럼 보이는 흰 띠 없이, 직진 화살표만
+{ const a = new THREE.Shape(); a.moveTo(-0.25, 0); a.lineTo(0.25, 0); a.lineTo(0.25, -2.4); a.lineTo(0.7, -2.4); a.lineTo(0, -3.6); a.lineTo(-0.7, -2.4); a.lineTo(-0.25, -2.4); a.closePath(); for (const z of [2, 30]) { const m = new THREE.Mesh(new THREE.ShapeGeometry(a), mat(0xf4f4f4)); m.rotation.x = -Math.PI / 2; m.position.set(1.75, 0.031, z); G.add(m); } }
+// 길 양쪽: krStreet(주차 줄·가게·가로수·전봇대·횡단보도)
+const KR = await krStreet(G, { z0: 110, z1: -130, lanes: [-5.25, -1.75, 1.75, 5.25], laneW: 3.5, parkLane: 5.25, keep: [[-6, -20]], hazard: 2, crosswalks: [-14], sides: [1], seed: 31 });
+const KR2 = await krStreet(G, { z0: 110, z1: -130, lanes: [-5.25, -1.75, 1.75, 5.25], laneW: 3.5, parkLane: -5.6, keep: [[-8, -20]], hazard: 1, sides: [-1], seed: 57 });
+// 건물·기둥은 똑바로 서게(언덕에서도 수직), 아래로 늘려 땅에 묻음
+G.children.forEach(m => { if (m.isMesh && m.geometry.type === 'BoxGeometry') { const p = m.geometry.parameters; if (p.height > 3 && m.position.y > 1.4) { m.geometry = new THREE.BoxGeometry(p.width, p.height + 3, p.depth); m.position.y -= 1.5; m.rotation.x = -TH; } } });
+// 신호등(정지선 오른쪽 보도에서 길 위로 팔)
+const SL = -10.8; box(0.25, 6, 0.25, 0x8d949b, 7.6, 3.0, SL - 0.6).rotation.x = -TH; box(5.2, 0.18, 0.18, 0x8d949b, 5.1, 5.7, SL - 0.6);
+const hous = box(1.4, 0.5, 0.4, 0x2a2d33, 3.2, 5.45, SL - 0.6);
+const lampM = c => new THREE.MeshStandardMaterial({ color: 0x222222, emissive: c, emissiveIntensity: 0 });
+const LR = new THREE.Mesh(new THREE.CircleGeometry(0.17, 20), lampM(0xff2a1a)), LG = new THREE.Mesh(new THREE.CircleGeometry(0.17, 20), lampM(0x22dd66)), LY = new THREE.Mesh(new THREE.CircleGeometry(0.17, 20), lampM(0xffb000));
+[[LR, 2.75], [LY, 3.2], [LG, 3.65]].forEach(([m, x]) => { m.position.set(x, 5.45, SL - 0.39); G.add(m); });
+// 오르막 경고 표지(노란 삼각, 글자 없음)
+{ const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#d42a24'; g.beginPath(); g.moveTo(128, 6); g.lineTo(250, 230); g.lineTo(6, 230); g.closePath(); g.fill(); g.fillStyle = '#ffd21e'; g.beginPath(); g.moveTo(128, 30); g.lineTo(226, 214); g.lineTo(30, 214); g.closePath(); g.fill(); g.fillStyle = '#222'; g.beginPath(); g.moveTo(60, 196); g.lineTo(196, 196); g.lineTo(196, 110); g.closePath(); g.fill(); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  box(0.1, 2.6, 0.1, 0x8d949b, 7.5, 1.3, 14).rotation.x = -TH; const sg = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.1), new THREE.MeshBasicMaterial({ map: t, transparent: true })); sg.position.set(7.5, 2.6, 14.06); sg.rotation.x = -TH; G.add(sg); }
+// ---------- GLB 차
+const loader = new GLTFLoader(); const cache = {};
+const load = f => cache[f] || (cache[f] = new Promise(r => loader.load('glb/' + f, g => r(g.scene), undefined, () => r(null))));
+async function glb(file, len, tint) { const src = await load(file); const c = src.clone(true); const bb = new THREE.Box3().setFromObject(c); c.scale.setScalar(len / (bb.max.z - bb.min.z)); c.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.material = o.material.clone(); if (tint) o.material.color.multiply(new THREE.Color(tint)); } }); const g = new THREE.Group(); g.add(c); G.add(g); return g; }
+const place = (g, x, z, hx, hz) => { g.position.set(x, 0, z); g.rotation.y = Math.atan2(hx, hz); };
+const WHC = await glb('taxi.glb', 4.6, 0xffffff);
+const OPP = []; for (const [f, t] of [['sedan.glb', 0x3b3f46], ['suv.glb', 0xe8e2d6], ['van.glb', 0xffffff], ['hatchback-sports.glb', 0x9aa1ab]]) OPP.push(await glb(f, 4.5, t));
+// ---------- 내 차(빨강, 운전석 캐릭터) — 기존 makeCar
+function makeCar(color, shirt, hairC) {
+  const CAR = new THREE.Group(); G.add(CAR);
+  const sm = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.45, ...o });
+  const body = new THREE.Mesh(new RoundedBoxGeometry(1.84, 0.72, 4.1, 4, 0.22), sm(color)); body.position.y = 0.68; CAR.add(body);
+  const glassM = new THREE.MeshStandardMaterial({ color: 0xbfe6ff, transparent: true, opacity: 0.16, roughness: 0.05, depthWrite: false, side: THREE.DoubleSide });
+  const cab = new THREE.Mesh(new THREE.BoxGeometry(1.64, 0.62, 2.0), glassM); cab.position.set(0, 1.34, -0.25); CAR.add(cab);
+  const roof = new THREE.Mesh(new RoundedBoxGeometry(1.7, 0.1, 2.1, 3, 0.04), sm(color)); roof.position.set(0, 1.68, -0.25); CAR.add(roof);
+  const dark = new THREE.Color(color).multiplyScalar(0.8).getHex();
+  for (const [x, z] of [[0.8, 0.72], [-0.8, 0.72], [0.8, -1.22], [-0.8, -1.22]]) { const pl = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.64, 0.08), sm(dark)); pl.position.set(x, 1.36, z); CAR.add(pl); }
+  const wheels = [];
+  for (const [x, z] of [[0.86, 1.3], [-0.86, 1.3], [0.86, -1.32], [-0.86, -1.32]]) { const g = new THREE.Group(); g.position.set(x, 0.36, z); CAR.add(g); const w = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.28, 20), sm(0x22252b)); w.rotation.z = Math.PI / 2; g.add(w); const hc = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.5, 0.08), sm(0xcfd3d8)); g.add(hc); wheels.push(g); }
+  const tails = [];
+  for (const x of [0.55, -0.55]) { const hl = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.14, 0.05), new THREE.MeshBasicMaterial({ color: 0xfff6d0 })); hl.position.set(x, 0.78, 2.06); CAR.add(hl); const tl = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.12, 0.05), new THREE.MeshBasicMaterial({ color: 0x992020 })); tl.position.set(x, 0.82, -2.06); CAR.add(tl); tails.push(tl); }
+  const DRV = new THREE.Group(); DRV.position.set(0.42, 0, -0.1); CAR.add(DRV);
+  const skin = sm(0xffd3ad, { roughness: 0.6 });
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.27, 32, 24), skin); head.position.set(0, 1.3, 0); DRV.add(head);
+  for (const x of [-0.17, 0.17]) { const ear = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 10), skin); ear.position.set(x * 1.45, 1.32, -0.02); DRV.add(ear); }
+  const hair = new THREE.Mesh(new THREE.SphereGeometry(0.296, 32, 20, 0, Math.PI * 2, 0, Math.PI * 0.4), sm(hairC)); hair.position.set(0, 1.31, -0.02); hair.rotation.x = -0.25; DRV.add(hair);
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.25, 6, 12), sm(shirt)); torso.position.set(0, 0.92, -0.05); DRV.add(torso);
+  const SW = new THREE.Group(); SW.position.set(0, 1.0, 0.42); SW.rotation.x = -0.9; DRV.add(SW);
+  SW.add(new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.03, 8, 24), sm(0x22252b)));
+  const fcv = document.createElement('canvas'); fcv.width = fcv.height = 256; const fctx = fcv.getContext('2d');
+  const faceTex = new THREE.CanvasTexture(fcv); faceTex.colorSpace = THREE.SRGBColorSpace;
+  const facePl = new THREE.Mesh(new THREE.CircleGeometry(0.2, 32), new THREE.MeshBasicMaterial({ map: faceTex, transparent: true })); facePl.position.set(0, 1.28, 0.279); DRV.add(facePl);
+  const sweatM = new THREE.MeshStandardMaterial({ color: 0x7cc8ff, roughness: 0.2 });
+  const drops = []; for (const [x, y] of [[0.22, 1.5], [-0.25, 1.42], [0.28, 1.25]]) { const d = new THREE.Mesh(new THREE.SphereGeometry(0.028, 12, 10), sweatM); d.scale.set(1, 1.5, 1); d.position.set(x * 0.9, y, 0.2); DRV.add(d); drops.push(d); }
+  let cur = '';
+  function face(fe) {
+    if (fe === cur) return; cur = fe;
+    const c = fctx; c.clearRect(0, 0, 256, 256); c.lineCap = 'round'; c.strokeStyle = '#000'; c.fillStyle = '#000';
+    const X = v => 128 + v * 0.62, Y = v => 128 + v * 0.62;
+    c.globalAlpha = 0.55; c.fillStyle = '#ff9e9e'; for (const x of [-70, 70]) { c.beginPath(); c.ellipse(X(x), Y(40), 18, 11, 0, 0, Math.PI * 2); c.fill(); } c.globalAlpha = 1; c.fillStyle = '#000';
+    const dot = (x, y, r) => { c.beginPath(); c.arc(X(x), Y(y), r, 0, Math.PI * 2); c.fill(); };
+    const big = (x, y, r, pr) => { c.fillStyle = '#fff'; c.beginPath(); c.arc(X(x), Y(y), r, 0, Math.PI * 2); c.fill(); c.lineWidth = 6; c.stroke(); c.fillStyle = '#000'; dot(x, y, pr); };
+    if (fe === 'calm') { dot(-55, -20, 10); dot(55, -20, 10); c.lineWidth = 7; c.beginPath(); c.moveTo(X(-30), Y(50)); c.quadraticCurveTo(X(0), Y(72), X(30), Y(50)); c.stroke(); }
+    if (fe === 'tense') { dot(-55, -20, 11); dot(55, -20, 11); c.lineWidth = 7; c.beginPath(); c.moveTo(X(-25), Y(56)); c.lineTo(X(25), Y(56)); c.stroke(); }
+    if (fe === 'panic') { big(-55, -28, 23, 5); big(55, -28, 23, 5); c.fillStyle = '#5a1d1d'; c.beginPath(); c.ellipse(X(0), Y(68), 19, 24, 0, 0, Math.PI * 2); c.fill(); c.lineWidth = 6; c.stroke(); }
+    if (fe === 'relief') { c.lineWidth = 8; c.beginPath(); c.moveTo(X(-80), Y(-18)); c.quadraticCurveTo(X(-55), Y(-40), X(-30), Y(-18)); c.moveTo(X(30), Y(-18)); c.quadraticCurveTo(X(55), Y(-40), X(80), Y(-18)); c.stroke(); c.lineWidth = 7; c.beginPath(); c.moveTo(X(-26), Y(58)); c.quadraticCurveTo(X(0), Y(70), X(26), Y(58)); c.stroke(); }
+    faceTex.needsUpdate = true; const n = { calm: 0, tense: 1, panic: 3, relief: 1 }[fe]; drops.forEach((d, i) => d.visible = i < n);
+  }
+  face('calm');
+  return { CAR, DRV, wheels, tails, face };
+}
+const A = makeCar(0xe2483a, 0x4f7dd6, 0x3a2a22); A.CAR.traverse(o => { if (o.isMesh && !o.material.transparent) o.castShadow = true; });
+// ---------- 시간 도구
+const lerp = (a, b, u) => a + (b - a) * u, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), easeIO = p => p < 0 ? 0 : p > 1 ? 1 : p * p * (3 - 2 * p);
+const keyed = (K, t) => { if (t <= K[0][0]) return K[0][1]; for (let i = 0; i < K.length - 1; i++) if (t < K[i + 1][0]) { const u = (t - K[i][0]) / (K[i + 1][0] - K[i][0]); return lerp(K[i][1], K[i + 1][1], easeIO(u)); } return K[K.length - 1][1]; };
+const curShot = t => { let s = M.shots[0]; for (const x of M.shots) if (t >= x[0]) s = x; return s; };
+const shotT = n => { for (const [a, x] of M.shots) if (x === n) return a; return 0; };
+const nextT = n => { for (let i = 0; i < M.shots.length; i++) if (M.shots[i][1] === n) return (M.shots[i + 1] || [99])[0]; return 99; };
+const Z0 = M.z0, WGAP = M.wgap;
+const myZ = t => keyed(M.run[curShot(t)[1]], t);
+const inW = (W, t) => W.some(([a, b]) => t >= a && t < b);
+window.layout = t => { const z = myZ(t), nm = curShot(t)[1]; const wz = whiteZ(t); return { A: [1.75, z, 0, 2.08, 0.95], white: [1.75, wz, 0, 2.3, 0.9] }; };
+function whiteZ(t) { const nm = curShot(t)[1]; const back = Z0 + WGAP; if (nm === 'go' || nm === 'recap' || nm === 'ext' || nm === 'hold') { const z = keyed(M.run[nm], Math.max(shotT(nm), t - 0.9)); return back + Math.min(0, z - Z0); } return back; }
+// ---------- 손글씨 도구
+const $ = id => document.getElementById(id), P3 = (x, y, z) => new THREE.Vector3(x, y, z);
+const pj = (x, y, z) => { const p = G.localToWorld(P3(x, y, z)).project(cam); return [(p.x + 1) / 2 * W + CX, (1 - p.y) / 2 * H + CY]; };
+const svg = $('dood'); const NS = 'http://www.w3.org/2000/svg';
+const rnd = s => { const x = Math.sin(s * 127.1) * 43758.5453; return x - Math.floor(x); };
+function circlePath(cx, cy, rx, ry, seed) { let d = ''; const n = 40, turns = 1.15, a0 = -2.2 + rnd(seed) * 0.6; for (let i = 0; i <= n; i++) { const a = a0 + i / n * Math.PI * 2 * turns; const j = 1 + (rnd(seed + i) - 0.5) * 0.08 + i / n * 0.07; d += (i ? 'L' : 'M') + (cx + Math.cos(a) * rx * j).toFixed(1) + ' ' + (cy + Math.sin(a) * ry * j).toFixed(1); } return d; }
+function arrowPath(x1, y1, x2, y2, bend) { const mx = (x1 + x2) / 2 - (y2 - y1) * bend, my = (y1 + y2) / 2 + (x2 - x1) * bend; const ang = Math.atan2(y2 - my, x2 - mx); const hl = 46; return `M${x1} ${y1} Q${mx} ${my} ${x2} ${y2} M${x2 - Math.cos(ang - 0.45) * hl} ${y2 - Math.sin(ang - 0.45) * hl} L${x2} ${y2} L${x2 - Math.cos(ang + 0.45) * hl} ${y2 - Math.sin(ang + 0.45) * hl}`; }
+const xPath = (x, y, r) => `M${x - r} ${y - r}L${x + r} ${y + r}M${x + r} ${y - r}L${x - r} ${y + r}`;
+const ckPath = (x, y, r) => `M${x - r} ${y}L${x - r * 0.3} ${y + r * 0.7}L${x + r} ${y - r * 0.8}`;
+const pathEls = {};
+function drawPath(id, d, t, t0, dur, t1, col, wdt, host = svg) {
+  let el = pathEls[id]; if (!el) { el = document.createElementNS(NS, 'path'); el.setAttribute('fill', 'none'); el.setAttribute('stroke-linecap', 'round'); el.setAttribute('stroke-linejoin', 'round'); const sh = document.createElementNS(NS, 'path'); sh.setAttribute('fill', 'none'); sh.setAttribute('stroke-linecap', 'round'); sh.setAttribute('stroke-linejoin', 'round'); host.appendChild(sh); host.appendChild(el); el._sh = sh; el._host = host; pathEls[id] = el; }
+  const on = t >= t0 && t < t1; el.style.display = el._sh.style.display = on ? '' : 'none'; if (!on) return;
+  el.setAttribute('d', d); el._sh.setAttribute('d', d); el.setAttribute('stroke', col); el.setAttribute('stroke-width', wdt); el._sh.setAttribute('stroke', host === svg ? 'rgba(255,255,255,.9)' : 'rgba(0,0,0,0)'); el._sh.setAttribute('stroke-width', wdt + 10);
+  const L = el.getTotalLength(); const u = clamp((t - t0) / dur); for (const e of [el, el._sh]) { e.style.strokeDasharray = L + 1; e.style.strokeDashoffset = (1 - u) * (L + 1); }
+}
+const hwEls = {};
+function hw(id, txt, t, t0, t1, x, y, size, col, rot = 0, anchor = 'c', host = 'hwBox', stroke = true) {
+  let el = hwEls[id]; if (!el) { el = document.createElement('div'); el.className = 'hw'; if (!stroke) el.style.webkitTextStroke = '0'; if (!stroke) el.style.filter = 'none'; $(host).appendChild(el); hwEls[id] = el; }
+  if (el._t !== txt) { el.innerHTML = txt; el._t = txt; }
+  const on = t >= t0 && t < t1; el.style.display = on ? 'block' : 'none'; if (!on) return;
+  el.style.fontSize = size + 'px'; el.style.color = col; const u = clamp((t - t0) / Math.max(0.25, txt.length * 0.045));
+  el.style.left = x + 'px'; el.style.top = y + 'px';
+  el.style.transform = (anchor === 'c' ? 'translateX(-50%) ' : anchor === 'r' ? 'translateX(-100%) ' : '') + `rotate(${rot}deg)`;
+  el.style.clipPath = `inset(-40px ${(1 - u) * 100}% -40px -40px)`;
+}
+const BLU = '#1f4fbf', RED = '#d8231a', GRN = '#14903f', BLK = '#22262b';
+// 카드 그림(마커로 그리기): 기어 레버, 페달
+const gsv = $('gearSvg'), psv = $('pedSvg'), ssv = $('sumSvg');
+const T = (host, x, y, s, c, txt, id) => { let e = host.querySelector('#' + id); if (!e) { e = document.createElementNS(NS, 'text'); e.id = id; e.setAttribute('font-family', 'Nanum Pen Script'); e.setAttribute('text-anchor', 'middle'); host.appendChild(e); } e.setAttribute('x', x); e.setAttribute('y', y); e.setAttribute('font-size', s); e.setAttribute('fill', c); e.textContent = txt; return e; };
+// ---------- 카메라 (G 안 좌표로 잡고 월드로)
+function placeCam(nm, t) {
+  const u = t - shotT(nm), z = myZ(t); let cp, ct, fov = 45;
+  if (nm === 'bad') { cp = P3(6.2 - u * 0.15, 4.6, Z0 + 11.5 - u * 0.2); ct = P3(1.6, 0.6, Z0 + 2.6); fov = 44; }
+  else if (nm === 'hold') { cp = P3(-6.6, 3.0, Z0 - 0.8 - u * 0.1); ct = P3(1.75, 0.7, Z0 - 0.8 - u * 0.1); fov = 46; }
+  else if (nm === 'gear') { cp = P3(-0.6, 2.5, Z0 - 7.4 + u * 0.12); ct = P3(1.9, 1.05, Z0 + 0.2); fov = 42; }
+  else if (nm === 'go') { cp = P3(4.8, 6.2, Math.max(Z0 + 7.5, Math.min(Z0 + 11, z + 11))); ct = P3(1.75, 0.6, z - 3); fov = 46; }
+  else if (nm === 'ext') { cp = P3(-7.0, 3.6, Z0 - 4.5); ct = P3(1.75, 0.8, Z0 + 0.6); fov = 42; }
+  else if (nm === 'late') { cp = P3(5.6, 3.9, Z0 + 9.5); ct = P3(1.7, 0.6, Z0 + 2.8); fov = 42; }
+  else { cp = P3(8.5, 13, Z0 + 20 - u * 1.2); ct = P3(1.75, 0.5, Z0 - 8 - u * 2.4); fov = 46; }
+  return { cp: G.localToWorld(cp), ct: G.localToWorld(ct), fov };
+}
+const brakeOn = (nm, t) => inW(M.brake[nm] || [], t);
+let lastT = '', lastWipe = -1;
+window.seek = async t => {
+  const [st, nm] = curShot(t), u = t - st, e = nextT(nm), z = myZ(t);
+  // 내 차
+  A.CAR.position.set(1.75, 0, z); A.CAR.rotation.y = 0; A.wheels.forEach(w => w.rotation.x = -z / 0.36);
+  A.tails.forEach(m => m.material.color.set(brakeOn(nm, t) ? 0xff2a2a : 0x992020));
+  let fa = 'calm'; for (const [a, f] of M.face[nm] || [[0, 'calm']]) if (t >= a) fa = f; A.face(fa);
+  // 뒤 택시·맞은편 차
+  place(WHC, 1.75, whiteZ(t), 0, -1);
+  const oppOn = !['hold', 'ext'].includes(nm); OPP.forEach((g, i) => { place(g, -1.75, -90 + ((t * 9 + i * 47) % 190), 0, 1); g.visible = oppOn; });
+  KR.update(t); KR2.update(t);
+  // 신호
+  const green = inW(M.green, t); LR.material.emissiveIntensity = green ? 0 : 2.6; LG.material.emissiveIntensity = green ? 2.6 : 0;
+  // 카메라
+  const { cp, ct, fov } = placeCam(nm, t); let sh = 0; if (inW(M.shake, t)) sh = Math.sin(t * 90) * 0.05;
+  cam.position.copy(cp); cam.position.x += sh; cam.fov = fov; cam.near = 0.3; cam.updateProjectionMatrix(); cam.up.set(0, 1, 0); cam.lookAt(ct); cam.updateMatrixWorld();
+  const sc = G.localToWorld(P3(1.75, 0, z)); sun.target.position.copy(sc); sun.position.copy(sc).add(P3(18, 40, 16));
+  renderer.render(scene, cam);
+  // ---- 마커 낙서
+  for (const k in pathEls) pathEls[k].style.display = pathEls[k]._sh.style.display = 'none'; for (const k in hwEls) hwEls[k].style.display = 'none';
+  const hd = (id, txt, a, b, x, y, sz, c, r = 0, an = 'c') => hw(id, txt, t, a, b, x, y, sz, c, r, an);
+  const rear = pj(1.75, 0.9, z + 2.2), front = pj(1.75, 0.9, z - 2.4), wfront = pj(1.75, 1.2, whiteZ(t) - 2.3), top = pj(1.75, 2.2, z);
+  const cl = (v, a, b) => clamp(v, a, b);
+  if (nm === 'bad') { drawPath('b1', arrowPath(front[0], front[1] - 40, rear[0] + 60, rear[1] + 20, 0.25), t, D.roll, 0.5, e, RED, 14); hd('b2', '뒤로 스르륵', D.roll + 0.2, e, cl(top[0] - 120, 240, 800), top[1] - 230, 118, RED, -5); { const wr = pj(1.75, 2.0, whiteZ(t) + 0.8); hd('b3', '빵!', D.honk, e, cl(wr[0] - 60, 150, 900), wr[1] - 190, 160, BLK, -8); } drawPath('b4', circlePath((rear[0] + wfront[0]) / 2, (rear[1] + wfront[1]) / 2 + 20, 90, 60, 4), t, D.gap, 0.35, e, RED, 10); }
+  if (nm === 'hold') { const b = pj(1.75, 0.9, Z0 + 2.1); hd('h1', '브레이크에서 발 뗌', D.off, e, 540, 400, 96, BLU, -2); drawPath('h2', ckPath(top[0] - 30, top[1] - 60, 60), t, D.ok, 0.3, D.fwd, GRN, 18); hd('h3', '안 밀림!', D.ok + 0.1, D.fwd, cl(top[0] + 70, 260, 640), top[1] - 120, 120, GRN, -4, 'l'); drawPath('h4', arrowPath(front[0] + 40, front[1] - 70, cl(front[0] - 130, 90, 900), front[1] - 150, -0.15), t, D.fwd, 0.4, e, GRN, 14); hd('h5', '이 기능 = 경사로 밀림 방지', D.name, e, 540, 1270, 84, BLU, -2); }
+  if (nm === 'hold') { const w0 = G.localToWorld(P3(0, 0.05, Z0 + 2.6)), w1 = G.localToWorld(P3(0, 0.05, Z0 - 3.8)); const w2 = P3(w1.x, w0.y, w1.z); const pw = v => { const q = v.clone().project(cam); return [(q.x + 1) / 2 * W + CX, (1 - q.y) / 2 * H + CY]; }; const a0 = pw(w0), a1 = pw(w1), a2 = pw(w2); drawPath('sl1', `M${a0[0]} ${a0[1] + 40}L${a2[0]} ${a2[1] + 40}`, t, st + 0.2, 0.4, D.off, BLK, 6); drawPath('sl2', `M${a0[0]} ${a0[1] + 40}L${a1[0]} ${a1[1] + 40}`, t, st + 0.5, 0.4, D.off, RED, 9); hd('sl3', '오르막', st + 0.8, D.off, cl((a1[0] + a2[0]) / 2, 200, 880), (a1[1] + a2[1]) / 2 + 60, 100, RED, -6); }
+  if (nm === 'late') { drawPath('l1', arrowPath(front[0], front[1] - 40, rear[0] + 50, rear[1] + 20, 0.25), t, D.lroll, 0.4, e, RED, 14); drawPath('l2', xPath(top[0], top[1] - 60, 70), t, D.lx, 0.3, e, RED, 20); hd('l3', '머뭇거리면 ✕', D.lx + 0.1, e, 540, 400, 118, RED, -3); { const wr = pj(1.75, 2.0, whiteZ(t) + 0.8); hd('l4', '빵!', D.lhonk, e, cl(wr[0] - 60, 150, 900), wr[1] - 190, 150, BLK, -8); } }
+  if (nm === 'go') { drawPath('g1', arrowPath(front[0] - 20, front[1] - 50, front[0] - 120, front[1] - 260, -0.2), t, D.gfwd, 0.4, e, GRN, 14); hd('g2', '출발!', D.gfwd + 0.1, e, cl(front[0] + 60, 240, 860), front[1] - 300, 120, GRN, -4, 'l'); }
+  if (nm === 'ext') { hd('x1', '살짝 = 최대 5초', D.soft, e, cl(top[0], 300, 760), cl(top[1] - 260, 380, 1000), 110, BLU, -3); }
+  if (nm === 'gear') { hd('k1', '기어', st, e, cl(top[0] + 140, 400, 880), top[1] - 190, 100, BLU, -3, 'l'); }
+  // 카드: 기어
+  const gOn = nm === 'gear'; $('gearCard').style.display = gOn ? 'block' : 'none';
+  if (gOn) { const L = ['P', 'R', 'N', 'D'], ys = [92, 182, 272, 362]; L.forEach((l, i) => T(gsv, 110, ys[i] + 30, 92, BLK, l, 'gl' + i)); drawPath('gp', 'M210 70 L210 380', t, st, 0.4, e, BLK, 10, gsv); drawPath('gk', 'M190 362 L230 362', t, st + 0.3, 0.2, e, BLK, 22, gsv);
+    drawPath('gD', circlePath(110, 362, 58, 52, 3), t, D.d, 0.35, e, BLU, 9, gsv); drawPath('gP', xPath(110, 92, 44), t, D.pn, 0.3, e, RED, 12, gsv); drawPath('gN', xPath(110, 272, 44), t, D.pn + 0.25, 0.3, e, RED, 12, gsv); T(gsv, 262, 200, 58, t >= D.pn + 0.4 ? RED : 'rgba(0,0,0,0)', '작동✕', 'gt'); T(gsv, 265, 380, 62, t >= D.d + 0.3 ? BLU : 'rgba(0,0,0,0)', '여기', 'gt2'); }
+  // 카드: 페달
+  const pOn = nm === 'go' || nm === 'ext'; $('pedCard').style.display = pOn ? 'block' : 'none';
+  if (pOn) { drawPath('pb', 'M40 140 L190 140 L190 300 L40 300 Z', t, st, 0.35, e, BLK, 9, psv); drawPath('pa', 'M290 90 L360 90 L360 300 L290 300 Z', t, st + 0.2, 0.35, e, BLK, 9, psv); T(psv, 115, 340, 52, BLK, '브레이크', 'pt1'); T(psv, 325, 340, 52, BLK, '가속', 'pt2');
+    const mv = nm === 'go' ? D.move : D.emove; drawPath('pm', arrowPath(140, 120, 320, 70, 0.25), t, mv, 0.45, e, RED, 11, psv); T(psv, 225, 52, 54, t >= mv + 0.3 ? RED : 'rgba(0,0,0,0)', '2초 안에', 'pt3');
+    if (nm === 'ext') { drawPath('ps', 'M325 160 L325 240 M300 215 L325 245 L350 215', t, D.soft, 0.3, e, BLU, 10, psv); T(psv, 325, 140, 50, t >= D.soft + 0.2 ? BLU : 'rgba(0,0,0,0)', '살짝', 'pt4'); } else { T(psv, 325, 140, 50, 'rgba(0,0,0,0)', '살짝', 'pt4'); const ps = pathEls['ps']; if (ps) ps.style.display = ps._sh.style.display = 'none'; } }
+  // 카드: 정리
+  const sOn = nm === 'recap' && t >= D.sum0; $('sumCard').style.display = sOn ? 'block' : 'none';
+  if (sOn) { const L = [['① 기어는 D', BLU], ['② 2초 안에 가속 페달로', BLU], ['③ 살짝 밟으면 최대 5초', BLU]]; L.forEach(([s, c], i) => { const e2 = T(ssv, 60, 130 + i * 140, 92, c, s, 'sl' + i); e2.setAttribute('text-anchor', 'start'); e2.style.opacity = t >= D.sum[i] ? 1 : 0; }); drawPath('su', 'M60 450 L800 440', t, D.sum[2] + 0.4, 0.4, 99, RED, 8, ssv); T(ssv, 430, 490, 0, RED, '', 'sx'); }
+  // 타이머
+  let tm = null; for (const w of M.timer) if (t >= w[0] && t < w[1]) tm = w;
+  $('timer').style.display = tm ? 'block' : 'none';
+  if (tm) { const [a, b, s0, ext, endT, res] = tm; let max = (ext && t >= ext) ? 5 : 2; const el = Math.min(t - s0, max); const run = t >= s0; const done = endT && t >= endT; const frac = run ? clamp(el / max) : 0; const ang = -Math.PI / 2 + frac * Math.PI * 2; const R = 98, cx = 130, cy = 138;
+    const large = frac > 0.5 ? 1 : 0; $('pie').setAttribute('d', frac <= 0 ? '' : frac >= 1 ? `M${cx} ${cy - R}A${R} ${R} 0 1 1 ${cx - 0.01} ${cy - R}Z` : `M${cx} ${cy}L${cx} ${cy - R}A${R} ${R} 0 ${large} 1 ${cx + Math.cos(ang) * R} ${cy + Math.sin(ang) * R}Z`);
+    const expired = res === 'late' && run && el >= max; $('pie').setAttribute('fill', expired ? 'rgba(216,35,26,.45)' : (done ? 'rgba(20,144,63,.35)' : 'rgba(47,111,214,.35)'));
+    $('hand').setAttribute('d', `M${cx} ${cy}L${cx + Math.cos(ang) * 70} ${cy + Math.sin(ang) * 70}`); $('hand').style.display = (frac > 0 && frac < 1) ? '' : 'none';
+    $('tnum').textContent = expired ? '풀림!' : (done ? '✓' : max + '초'); $('tnum').setAttribute('fill', expired ? RED : done ? GRN : BLU); $('tnum').setAttribute('font-size', expired ? 70 : 80); $('tnum').setAttribute('y', done || expired ? 168 : 215);
+    $('tlab').textContent = run ? (expired ? '' : '잡아 주는 중') : '';
+  }
+  // 제목 + 지우개 자국
+  let nt = ''; let ntT = 0; for (const [a, x] of S.text.notes) if (t >= a) { nt = x; ntT = a; } if (nt !== lastT) { $('title').innerHTML = nt; lastT = nt; }
+  const wu = t - ntT; $('wipe').style.display = ntT > 0 && wu < 0.3 ? 'block' : 'none'; if (wu < 0.3) $('wipe').style.left = (lerp(-300, 900, wu / 0.3)) + 'px';
+  $('title').style.clipPath = ntT > 0 ? `inset(-30px ${(1 - clamp(wu / 0.45)) * 100}% -30px -30px)` : 'none';
+  $('title').style.fontSize = (tm ? 96 : 112) + 'px';
+  let cp2 = ''; for (const [a, x, b] of S.caps) if (t >= a && t < b) cp2 = x; const ce = $('cap'); if (ce._t !== cp2) { ce.innerHTML = '<span>' + cp2 + '</span>'; ce._t = cp2; ce.style.fontSize = '104px'; const sw = ce.firstChild.offsetWidth; if (sw > 1020) ce.style.fontSize = Math.floor(104 * 1010 / sw) + 'px'; }
+  $('brand').style.opacity = t >= M.brandT ? clamp((t - M.brandT) / 0.3) : 0;
+};
+window.ready = async () => { const all = document.documentElement.innerHTML.replace(/[^가-힣0-9A-Za-z①②③!?.,·%'=✕✓]/g, '') + JSON.stringify(S) + '기어작동여기브레이크가속2초안에살짝잡아주는중풀림'; $('pre').textContent = [...new Set(all)].join(''); await document.fonts.load("40px 'Nanum Pen Script'", $('pre').textContent); await document.fonts.ready; };
+window.__ok = true;
+</script></body></html>
