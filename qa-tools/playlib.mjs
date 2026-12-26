@@ -24,11 +24,13 @@ export async function launch({ mobile = false } = {}) {
   const browser = await bt.launch();
   const dev = mobile && process.env.MIHAEJE_DEVICE ? pw.devices[process.env.MIHAEJE_DEVICE] : null;
   const ctx = await browser.newContext(dev ? { ...dev } : {
-    viewport: mobile ? { width: 375, height: 812 } : { width: 1280, height: 900 },
-    isMobile: mobile,
-    hasTouch: mobile,
+    // LAND=1: 앱 가로 화면(작은 폰 기준 760x360) — PC 흐름 그대로 걷되 화면만 가로 폰
+    viewport: process.env.LAND ? { width: 760, height: 360 } : mobile ? { width: 375, height: 812 } : { width: 1280, height: 900 },
+    isMobile: mobile || process.env.LAND === '1',
+    hasTouch: mobile || process.env.LAND === '1',
   });
   const page = await ctx.newPage();
+  curPage = page;
   const errors = [];
   page.on('pageerror', (e) => errors.push('PAGEERROR ' + e.message));
   // 방문 통계 스크립트(cloudflareinsights)는 검사에서 막는다 — 테스트 방문이 통계에 잡히지 않게, 컨테이너에선 어차피 못 받음
@@ -168,8 +170,11 @@ export async function fresh(page, path) {
   await sleep(800);
 }
 export function log(...a) { console.log(...a); }
+let curPage = null, shotN = 0;
 export function check(cond, msg) {
   console.log((cond ? 'PASS ' : 'FAIL ') + msg);
+  // SHOTS=폴더: 검사할 때마다 화면을 찍어 둔다 (가로 화면 눈검사용)
+  if (process.env.SHOTS && curPage && !curPage.isClosed()) { const n = String(++shotN).padStart(4, '0'); curPage.screenshot({ path: `${process.env.SHOTS}/${n}.jpg`, type: 'jpeg', quality: 70 }).catch(() => {}); }
   if (!cond) process.exitCode = 1;
 }
 // Press the device's main confirm button (mechanic62 commit or story-primary in actions footer)

@@ -14,7 +14,7 @@ const store = (S) => { try { localStorage.setItem(KEY, JSON.stringify(S)); } cat
 const click = () => { try { if (localStorage.getItem('mihaeje-v2-sound') === '0') return; const a = new Audio('assets/sounds/switch-on-v24.wav'); a.volume = 0.7; a.play().catch(() => {}); } catch {} };
 // 아래 대사창에 새 문장을 띄운다 (엔진의 대사창을 그대로 쓴다)
 function say(text) {
-  const stage = document.querySelector('.v2-stage'); const talk = stage?.querySelector('.v2-talk'); if (!talk) return;
+  const stage = document.querySelector('.v2-stage'); const talk = document.querySelector('.v2-talk'); if (!talk) return;
   const line = talk.querySelector('.v2-talk-line');
   line.replaceChildren(...[...text].map((ch, i) => { const s = document.createElement('span'); s.textContent = ch; s.style.animationDelay = (i * 28) + 'ms'; return s; }));
   talk.classList.remove('gone', 'typed');

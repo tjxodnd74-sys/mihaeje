@@ -146,6 +146,8 @@ async function main() {
     return h;
   }
 
+  // 폰을 돌려 가로·세로가 바뀌면 장면을 다시 그린다 (열린 창이 없을 때만 — 창 안 입력을 지키려고)
+  try { matchMedia('(orientation:landscape) and (max-height:500px)').addEventListener('change', () => { if (S.screen === 'play' && !document.querySelector('dialog[open]')) render(); }); } catch (e) {}
   function render() {
     root.replaceChildren(header());
     armMusic(ep);

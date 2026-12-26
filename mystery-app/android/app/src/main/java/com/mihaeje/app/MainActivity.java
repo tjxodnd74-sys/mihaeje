@@ -1,5 +1,6 @@
 package com.mihaeje.app;
 
+import android.content.pm.ActivityInfo;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
@@ -24,6 +25,7 @@ import com.getcapacitor.WebViewListener;
  * 2. 화면 꺼짐 방지: 플레이 화면(play.html)에 있을 때만, 그리고 10분 동안 손대지 않으면 풀어 준다
  * 3. 상태바·내비게이션바: 웹 화면을 바 안쪽으로 줄이고 바 자리는 바탕색(app-info.json backgroundColor)으로 칠한다
  *    — 웹 CSS 가 safe-area 를 몰라도 글자·버튼이 바 밑에 깔리지 않는다
+ * 4. 화면 방향: 플레이 화면(play.html)은 가로, 나머지는 세로
  * (외부 링크는 Capacitor 가 알아서 바깥 브라우저로 연다 · 진동은 navigator.vibrate + VIBRATE 권한)
  */
 public class MainActivity extends BridgeActivity {
@@ -80,6 +82,9 @@ public class MainActivity extends BridgeActivity {
         String path = url == null ? "" : String.valueOf(Uri.parse(url).getPath());
         onPlayPage = path.endsWith("/play.html");
         setKeepScreenOn(onPlayPage);
+        // 이야기 안은 가로로, 홈·설정 등 나머지는 세로로 (가로는 폰을 어느 쪽으로 눕혀도 됨)
+        int want = onPlayPage ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_PORTRAIT;
+        if (getRequestedOrientation() != want) setRequestedOrientation(want);
     }
 
     private void setKeepScreenOn(boolean on) {

@@ -2991,3 +2991,23 @@ html[data-case="radio"] .buzzbox{background:#1d1b1a}
 
 /* P1 휴대폰: 누름 자리는 아무리 작아도 지름 64px */
 @media (max-width:640px),(orientation:landscape) and (max-height:500px){.v2-pan .v2-hotspot{min-width:64px}}
+
+/* ===== 가로로 눕힌 휴대폰: 그림을 화면 높이 가득, 나머지는 오른쪽 한 칸에 =====
+   (앱은 이야기 안에서 늘 가로 — 그림이 한눈에 들어와 옆으로 밀 일이 없다) */
+@media (orientation:landscape) and (max-height:500px){
+  .v2-play:has(> .v2-stage-box.side-talk){--stw:calc(100svh * 1024 / 688);max-width:none;margin:0;padding:0 calc(8px + var(--sa-r)) 0 var(--sa-l);display:grid;grid-template-columns:var(--stw) minmax(0,1fr);grid-template-rows:48px auto minmax(0,1fr) auto auto;column-gap:12px;height:100svh;overflow:hidden}
+  .v2-play:has(> .v2-stage-box.side-talk) > .v2-stage-box{display:contents}
+  .v2-stage-box.side-talk .v2-stage,.v2-stage-box.side-talk.has-travel .v2-stage{grid-column:1;grid-row:1 / -1;width:var(--stw);height:100svh}
+  .v2-play:has(> .v2-stage-box.side-talk) > .v2-hud{grid-column:2;grid-row:2;flex-wrap:wrap;gap:6px 8px;padding:0 0 6px}
+  .v2-play:has(> .v2-stage-box.side-talk) .v2-traces{order:3;flex:1 0 100%;flex-wrap:nowrap;overflow:hidden;min-width:0;font-size:12px}
+  .v2-play:has(> .v2-stage-box.side-talk) .v2-hud-tools{margin-left:auto}
+  .v2-stage-box.side-talk .v2-talk{grid-column:2;grid-row:3;margin:14px 0 0;align-self:start}
+  .v2-stage-box.side-talk .v2-talk-line{max-height:calc(100svh - 262px);overflow:auto}
+  .v2-stage-box.side-talk .v2-travel-row{grid-column:2;grid-row:4;position:static;justify-content:flex-start;padding:6px 0 0}
+  .v2-play:has(> .v2-stage-box.side-talk) > .v2-foot{grid-column:2;grid-row:5;margin:0;gap:8px;justify-content:space-between}
+  .v2-play:has(> .v2-stage-box.side-talk) .v2-foot-btn{font-size:12px;min-height:36px;padding:4px 2px}
+  body:has(.v2-stage-box.side-talk){overflow:hidden}
+  body:has(.v2-stage-box.side-talk) .v2-header{position:fixed;top:0;right:calc(8px + var(--sa-r));left:calc(var(--sa-l) + 100svh * 1024 / 688 + 12px);z-index:6;min-height:0;height:48px;padding:2px 0;border-bottom:0;background:none;gap:8px}
+  body:has(.v2-stage-box.side-talk) .v2-logo{display:none}
+  body:has(.v2-stage-box.side-talk) .v2-header-right{margin-left:auto}
+}
