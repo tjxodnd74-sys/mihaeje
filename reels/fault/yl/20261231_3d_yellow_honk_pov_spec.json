@@ -1,0 +1,6 @@
+{"page": "scene_yl.html", "total": 15.0, "narrOffset": 0, "m": {"yT": 0.35, "rT": 3.3, "gT": 12.5, "xT": 4.4, "bT": 0.55, "goT": 13.1, "angryT": 4.8,
+ "shots": [[0, "air"], [2.4, "faceA"], [4.8, "faceB"], [6.4, "faceA2"], [8.9, "cross"], [10.9, "rear"], [12.3, "faceA3"]],
+ "faceA": [[0, "calm"], [2.9, "scared"], [3.6, "tense"], [6.4, "scared"], [7.7, "panic"], [12.55, "tense"], [13.3, "relief"]],
+ "honks": [[2.9, 3.25], [4.9, 5.2], [5.4, 5.8], [7.7, 8.85], [11.3, 11.65]],
+ "dood": {"me": 0.15, "ss": 0.55, "stopA": 1.45, "stopB": 1.85}, "brandT": 14.0},
+ "text": {"top": "POV: 노란불에 섰는데<br>뒤차가 <b>빵빵</b>거릴 때"}, "caps": []}
