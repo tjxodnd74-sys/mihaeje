@@ -1,0 +1,7 @@
+{"page": "scene_zm.html", "total": 15.0, "narrOffset": 0, "m": {"bT": 1.0, "stopZ": -27, "goT": 12.9, "gT0": 11.4, "angryT": 4.9, "hazT": 13.9,
+ "shots": [[0, "air"], [2.5, "faceA"], [4.9, "faceB"], [6.6, "faceA2"], [9.0, "side"], [10.9, "rear"], [12.1, "faceA3"]],
+ "faceA": [[0, "calm"], [3.0, "tense"], [4.55, "scared"], [5.2, "tense"], [7.5, "scared"], [8.2, "panic"], [12.1, "tense"], [12.5, "scared"], [13.9, "relief"]],
+ "honks": [[4.55, 4.85, "S"], [5.15, 5.5, "S"], [7.5, 8.6, "B"], [9.7, 9.95, "S2"], [11.3, 11.65, "B"]],
+ "gFlash": [[12.4, 12.55], [12.7, 12.85]],
+ "dood": {"me": 0.15, "cone": 0.6, "blink": 1.2, "jam": 1.7}, "brandT": 14.2},
+ "text": {"top": "POV: 차로가 줄어드는데<br>아무도 안 <b>끼워 줄</b> 때"}, "caps": []}
